@@ -1,1481 +1,963 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="pt-BR">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Lima — Redator Inteligente</title>
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%2322D3EE%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%230E7490%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22100%22%20height%3D%22100%22%20rx%3D%2226%22%20fill%3D%22%230B1120%22%2F%3E%3Crect%20x%3D%225%22%20y%3D%225%22%20width%3D%2290%22%20height%3D%2290%22%20rx%3D%2223%22%20fill%3D%22url%28%23g%29%22%2F%3E%3Cpath%20d%3D%22M19%2034c12-6%2022-4%2031%204v38c-9-8-19-10-31-4V34Z%22%20fill%3D%22none%22%20stroke%3D%22%23F8FAFC%22%20stroke-width%3D%225%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M81%2034c-12-6-22-4-31%204v38c9-8%2019-10%2031-4V34Z%22%20fill%3D%22none%22%20stroke%3D%22%23F8FAFC%22%20stroke-width%3D%225%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22m62%2024%2011%2011-23%2023-12%203%203-12%2021-25Z%22%20fill%3D%22%23FBBF24%22%20stroke%3D%22%230B1120%22%20stroke-width%3D%222%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22m38%2061-3%2012%2012-3%22%20fill%3D%22%23FBBF24%22%2F%3E%3C%2Fsvg%3E" />
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#08111f">
+<meta name="description" content="SecPulse Studio 4.0 — plataforma modular de segurança, risco e conformidade com prova auditável, multi-workspace e inteligência local.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 96'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2322d3ee'/%3E%3Cstop offset='1' stop-color='%230e7490'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='96' height='96' rx='22' fill='%2308111f'/%3E%3Cg transform='translate(12,10)' fill='none' stroke='url(%23g)' stroke-width='5' stroke-linejoin='round'%3E%3Cpath d='M36 4 C36 4 60 13 68 18 C68 44 61 62 36 74 C11 62 4 44 4 18 C12 13 36 4 36 4 Z'/%3E%3C/g%3E%3Cpath d='M28 50 L38 50 L41 43 L46 58 L51 50 L70 50' fill='none' stroke='%236ef0c0' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<title>SecPulse Studio 4.0</title>
 <style>
-  /* =========================================
-     DESIGN SYSTEM & VARIÁVEIS
-     ========================================= */
-  :root {
-    --bg-main: #0B1120;
-    --bg-panel: #1E293B;
-    --bg-input: #0F172A;
-    --bg-hover: #334155;
-    
-    --text-main: #F8FAFC;
-    --text-muted: #94A3B8;
-    
-    --accent: #0EA5E9;
-    --accent-hover: #0284C7;
-    --accent-light: rgba(14, 165, 233, 0.15);
-    
-    --success: #10B981;
-    --success-bg: rgba(16, 185, 129, 0.1);
-    --danger: #EF4444;
-    --danger-bg: rgba(239, 68, 68, 0.1);
-    --warning: #F59E0B;
-    --warning-bg: rgba(245, 158, 11, 0.1);
-    
-    --border: #334155;
-    --radius-sm: 6px;
-    --radius-md: 10px;
-    --radius-lg: 16px;
-    
-    --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
-    --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
-    --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.3), 0 4px 6px -2px rgba(0, 0, 0, 0.1);
-    --glow: 0 0 15px rgba(14, 165, 233, 0.3);
-  }
-
-  * { box-sizing: border-box; }
-  html, body { margin: 0; padding: 0; }
-  
-  body {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    background-color: var(--bg-main);
-    color: var(--text-main);
-    line-height: 1.5;
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-    -webkit-font-smoothing: antialiased;
-  }
-
-  /* =========================================
-     HEADER & LOGO
-     ========================================= */
-  header {
-    background-color: var(--bg-panel);
-    padding: 0 24px;
-    height: 64px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    border-bottom: 1px solid var(--border);
-    position: sticky;
-    top: 0;
-    z-index: 100;
-  }
-  .brand-logo {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    text-decoration: none;
-    color: inherit;
-  }
-  .brand-logo svg {
-    display: block;
-    height: 42px;
-    width: auto;
-    filter: drop-shadow(0 3px 10px rgba(34, 211, 238, 0.10));
-  }
-  .badge {
-    background-color: var(--warning-bg);
-    color: var(--warning);
-    font-size: 0.7rem;
-    padding: 4px 10px;
-    border-radius: 999px;
-    font-weight: 700;
-    letter-spacing: 0.5px;
-    border: 1px solid rgba(245, 158, 11, 0.3);
-  }
-  .user-info {
-    font-size: 0.9rem;
-    color: var(--text-muted);
-  }
-  .user-info strong { color: var(--text-main); }
-
-  /* =========================================
-     LAYOUT & CARDS
-     ========================================= */
-  main {
-    flex: 1;
-    max-width: 1200px;
-    width: 100%;
-    margin: 0 auto;
-    padding: 32px 24px;
-  }
-  .screen { display: none; animation: fadeIn 0.3s ease; }
-  .screen.active { display: block; }
-  
-  @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-
-  .card {
-    background-color: var(--bg-panel);
-    border-radius: var(--radius-lg);
-    padding: 32px;
-    margin-bottom: 24px;
-    border: 1px solid var(--border);
-    box-shadow: var(--shadow-lg);
-  }
-
-  /* =========================================
-     TIPOGRAFIA & FORMULÁRIOS
-     ========================================= */
-  h2 { margin-top: 0; font-size: 1.4rem; font-weight: 700; color: var(--text-main); margin-bottom: 16px; letter-spacing: -0.5px; }
-  h3 { font-size: 1.1rem; margin: 20px 0 10px; color: var(--text-main); }
-  p { margin: 0 0 16px 0; color: var(--text-muted); }
-  .muted { color: var(--text-muted); font-size: 0.9rem; }
-
-  label { display: block; font-size: 0.85rem; font-weight: 600; color: var(--text-main); margin: 16px 0 6px; }
-  
-  input, select, textarea {
-    width: 100%;
-    padding: 12px 14px;
-    border-radius: var(--radius-md);
-    border: 1px solid var(--border);
-    background-color: var(--bg-input);
-    color: var(--text-main);
-    font-family: inherit;
-    font-size: 0.95rem;
-    transition: border-color 0.2s, box-shadow 0.2s;
-  }
-  input:focus, select:focus, textarea:focus {
-    outline: none;
-    border-color: var(--accent);
-    box-shadow: 0 0 0 3px var(--accent-light);
-  }
-  textarea { resize: vertical; min-height: 240px; line-height: 1.6; }
-
-  /* =========================================
-     BOTÕES
-     ========================================= */
-  button {
-    padding: 12px 24px;
-    border-radius: var(--radius-md);
-    border: none;
-    cursor: pointer;
-    font-weight: 600;
-    font-size: 0.95rem;
-    background-color: var(--accent);
-    color: #fff;
-    transition: all 0.2s ease;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-  }
-  button:hover:not(:disabled) {
-    background-color: var(--accent-hover);
-    box-shadow: var(--glow);
-    transform: translateY(-1px);
-  }
-  button:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-  }
-  button.secondary {
-    background-color: transparent;
-    color: var(--text-main);
-    border: 1px solid var(--border);
-  }
-  button.secondary:hover {
-    background-color: var(--bg-hover);
-    box-shadow: none;
-  }
-  button.ghost {
-    background-color: transparent;
-    color: var(--accent);
-    padding: 8px 12px;
-  }
-  button.ghost:hover {
-    background-color: var(--accent-light);
-    box-shadow: none;
-  }
-  button.small { padding: 6px 12px; font-size: 0.8rem; border-radius: var(--radius-sm); }
-  button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-
-  /* =========================================
-     COMPONENTES ESPECÍFICOS
-     ========================================= */
-  .row { display: flex; gap: 16px; flex-wrap: wrap; }
-  .row > * { flex: 1; min-width: 240px; }
-  .actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 24px; }
-
-  /* Tabs */
-  .tabs { display: flex; gap: 8px; margin-bottom: 24px; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
-  .tab {
-    padding: 8px 16px;
-    border-radius: var(--radius-sm);
-    cursor: pointer;
-    background: transparent;
-    border: none;
-    font-size: 0.95rem;
-    color: var(--text-muted);
-    font-weight: 600;
-    transition: all 0.2s;
-  }
-  .tab.active { background-color: var(--accent-light); color: var(--accent); }
-  .tab:hover:not(.active) { background-color: var(--bg-hover); color: var(--text-main); }
-
-  /* Upload Dropzone */
-  .dropzone {
-    border: 2px dashed var(--border);
-    border-radius: var(--radius-md);
-    padding: 40px 20px;
-    text-align: center;
-    color: var(--text-muted);
-    transition: all 0.2s;
-    cursor: pointer;
-  }
-  .dropzone:hover, .dropzone.over {
-    border-color: var(--accent);
-    background-color: var(--accent-light);
-    color: var(--text-main);
-  }
-  .dropzone strong { display: block; margin-bottom: 8px; font-size: 1.1rem; color: var(--text-main); }
-  .dropzone small { font-size: 0.85rem; }
-  .file-label { display: inline-block; margin-top: 12px; font-weight: 600; color: var(--accent); cursor: pointer; }
-  .file-label:hover { text-decoration: underline; }
-
-  /* Resultados */
-  .score-box {
-    display: flex; align-items: center; gap: 24px; flex-wrap: wrap;
-    background: linear-gradient(135deg, var(--bg-panel) 0%, var(--bg-input) 100%);
-    padding: 24px; border-radius: var(--radius-lg); border: 1px solid var(--border);
-  }
-  .score-number { font-size: 3.5rem; font-weight: 800; color: var(--accent); line-height: 1; letter-spacing: -1px; }
-  .score-max { font-size: 1rem; color: var(--text-muted); font-weight: 500; }
-  
-  .bar { height: 10px; background-color: var(--bg-hover); border-radius: 999px; overflow: hidden; flex: 1; min-width: 150px; box-shadow: inset 0 1px 3px rgba(0,0,0,0.2); }
-  .bar > i { display: block; height: 100%; background: linear-gradient(90deg, var(--accent), #38BDF8); transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1); }
-  
-  .crit { margin-bottom: 16px; }
-  .crit-head { display: flex; justify-content: space-between; font-size: 0.9rem; margin-bottom: 6px; font-weight: 600; }
-  
-  .strength, .weakness, .suggestion { padding: 16px; border-radius: var(--radius-md); margin-bottom: 12px; font-size: 0.95rem; border: 1px solid transparent; }
-  .strength { background-color: var(--success-bg); border-color: rgba(16, 185, 129, 0.2); border-left: 4px solid var(--success); }
-  .weakness { background-color: var(--danger-bg); border-color: rgba(239, 68, 68, 0.2); border-left: 4px solid var(--danger); }
-  .suggestion { background-color: var(--accent-light); border-color: rgba(14, 165, 233, 0.2); border-left: 4px solid var(--accent); }
-  .strength strong, .weakness strong, .suggestion strong { display: block; margin-bottom: 4px; color: var(--text-main); }
-  .quote { font-style: italic; color: var(--text-muted); margin-top: 8px; padding-left: 12px; border-left: 2px solid var(--border); }
-
-  /* Alertas */
-  .alert { padding: 12px 16px; border-radius: var(--radius-md); font-size: 0.9rem; margin: 16px 0; border: 1px solid transparent; }
-  .alert.err { background-color: var(--danger-bg); border-color: rgba(239, 68, 68, 0.3); color: #FCA5A5; }
-  .alert.ok { background-color: var(--success-bg); border-color: rgba(16, 185, 129, 0.3); color: #6EE7B7; }
-  .alert.warn { background-color: var(--warning-bg); border-color: rgba(245, 158, 11, 0.3); color: #FCD34D; }
-  .disclaimer { font-size: 0.8rem; color: var(--text-muted); margin-top: 16px; padding: 12px; background-color: var(--bg-input); border-radius: var(--radius-md); border: 1px solid var(--border); }
-
-  /* Tabela de Histórico */
-  table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
-  th, td { text-align: left; padding: 12px 16px; border-bottom: 1px solid var(--border); }
-  th { color: var(--text-muted); font-weight: 600; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.5px; }
-  tr:hover { background-color: var(--bg-input); }
-
-  /* Área Legal */
-  .legal { max-height: 60vh; overflow-y: auto; padding-right: 16px; margin-top: 16px; }
-  .legal h3 { margin-top: 24px; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
-  .legal p, .legal li { color: var(--text-muted); font-size: 0.95rem; }
-  .legal ul { padding-left: 20px; margin-bottom: 16px; }
-  
-  /* Checkbox Customizado */
-  .check { display: flex; align-items: flex-start; gap: 12px; margin: 20px 0; font-size: 0.9rem; }
-  .check input[type="checkbox"] {
-    width: 18px; height: 18px; margin-top: 2px; cursor: pointer; accent-color: var(--accent);
-  }
-  .check label { margin: 0; color: var(--text-muted); font-weight: normal; cursor: pointer; }
-  .link-btn {
-    background: none; border: none; padding: 0; color: var(--accent); text-decoration: none; font-weight: 600; cursor: pointer; font-size: inherit; font-family: inherit;
-  }
-  .link-btn:hover { text-decoration: underline; box-shadow: none; transform: none; }
-
-  /* =========================================
-     LOGIN ESPECÍFICO
-     ========================================= */
-  .login-container { max-width: 440px; margin: 40px auto; }
-  .login-logo { display: block; margin: 0 auto 24px; height: 104px; width: auto; filter: drop-shadow(0 8px 22px rgba(34, 211, 238, 0.10)); }
-  .login-header { text-align: center; margin-bottom: 32px; }
-  .login-header h2 { font-size: 1.6rem; margin-bottom: 8px; }
-  .login-header p { font-size: 0.95rem; }
-
-  /* Skip Link */
-  .skip-link { position: absolute; left: -9999px; top: 0; background: var(--accent); color: #fff; padding: 12px 24px; z-index: 999; border-radius: 0 0 8px 0; text-decoration: none; font-weight: 600; }
-  .skip-link:focus { left: 0; }
-
-  /* =========================================
-     IMPRESSÃO (PDF)
-     ========================================= */
-  @media print {
-    @page { size: A4; margin: 20mm; }
-    body { background: #fff !important; color: #111 !important; display: block !important; }
-    header, footer, .actions, .tabs, .skip-link, #teacherCard, #screen-login, #screen-editor, #screen-history, #screen-legal, .no-print { display: none !important; }
-    #screen-result { display: block !important; }
-    #screen-result .card { background: #fff !important; border: 1px solid #ddd !important; box-shadow: none !important; padding: 20px !important; }
-    #screen-result h2 { color: #0EA5E9 !important; border-bottom: 1px solid #ddd; padding-bottom: 8px; }
-    .score-box { background: #f8fafc !important; border: 1px solid #ddd; }
-    .score-number { color: #0EA5E9 !important; }
-    .bar { background: #e2e8f0 !important; }
-    .bar > i { background: #0EA5E9 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-    .strength { background: #f0fff4 !important; border-left-color: #16a34a !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-    .weakness { background: #fef2f2 !important; border-left-color: #dc2626 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-    .suggestion { background: #eff6ff !important; border-left-color: #2563eb !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-    .muted, .quote { color: #555 !important; }
-    .disclaimer { background: #f8fafc !important; border: 1px solid #ddd; color: #333 !important; }
-    .print-header { display: block !important; margin-bottom: 24px; border-bottom: 2px solid #0EA5E9; padding-bottom: 12px; }
-    .print-header .print-logo { height: 48px; width: auto; display: block; margin-bottom: 12px; }
-  }
-  .print-header { display: none; }
-
-  /* Responsividade */
-  @media (max-width: 600px) {
-    main { padding: 16px; }
-    .card { padding: 20px; }
-    .score-number { font-size: 2.5rem; }
-    .brand-logo svg { height: 32px; }
-    .user-info { display: none; }
-  }
+:root{
+  color-scheme:dark;
+  --bg:#070f1a;--panel:#0f1b2d;--panel2:#14233a;--line:#22354e;
+  --text:#e8f1ff;--muted:#93a8c2;--accent:#42c5f5;--accent2:#6ef0c0;
+  --green:#55d6a5;--amber:#ffc56b;--red:#ff6b85;--purple:#b18cff;
+  --radius:14px;--radius-sm:10px;--shadow:0 8px 24px -8px rgba(0,0,0,.6);
+}
+*{box-sizing:border-box}html,body{height:100%}
+body{margin:0;background:radial-gradient(ellipse at top left,#102742 0,transparent 42%),var(--bg);color:var(--text);font:15px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);border-radius:var(--radius-sm);padding:10px 14px;background:#18314d;color:var(--text);font-weight:650;transition:border-color .15s,background .15s,transform .1s}
+button:hover:not(:disabled){border-color:var(--accent)}
+button:active:not(:disabled){transform:translateY(1px)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--accent);color:#062033;border-color:transparent}
+button.primary:hover:not(:disabled){background:#5fd3ff}
+button.ghost{background:transparent;border-color:var(--line)}
+button.danger{border-color:#7e3045;color:#ffb6c5;background:#2a1420}
+input,select,textarea{width:100%;border:1px solid var(--line);border-radius:var(--radius-sm);background:#081625;color:var(--text);padding:11px;transition:border-color .15s}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(66,197,245,.15)}
+textarea{min-height:95px;resize:vertical}
+label{display:block;color:var(--muted);font-size:13px;margin:0 0 6px;font-weight:550}
+code{font:12px ui-monospace,SFMono-Regular,Menlo,monospace;background:#0a1728;padding:2px 6px;border-radius:6px;border:1px solid var(--line);word-break:break-all}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+header{position:sticky;top:0;z-index:20;background:#091422f2;backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding:10px clamp(12px,3vw,24px);display:flex;align-items:center;gap:14px;justify-content:space-between;min-width:0}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brand .logo{height:38px;width:auto;display:block;flex:0 0 auto}
+.brand .logo-mono{display:none}
+.brand b{font-size:17px;letter-spacing:.04em;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand small{display:block;color:var(--muted);font-size:11px}
+.header-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.layout{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:calc(100vh - 68px)}
+nav{border-right:1px solid var(--line);padding:16px 10px;background:#091422aa;overflow-y:auto}
+nav button{display:flex;align-items:center;width:100%;text-align:left;gap:10px;margin:3px 0;background:transparent;border-color:transparent;color:var(--muted);font-weight:550;padding:10px 12px}
+nav button:hover{background:#12253d;color:var(--text)}
+nav button.active{background:#17314c;color:var(--text);border-color:#2b4b6b}
+nav button[aria-current="page"]{box-shadow:inset 3px 0 0 var(--accent)}
+nav .nav-label{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:#5b7697;padding:14px 12px 6px;font-weight:700}
+main{padding:24px;min-width:0;max-width:1500px;width:100%;margin:0 auto}
+.page{display:none;animation:fade .2s ease}
+.page.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.hero{padding:22px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(120deg,#132b45,#101b2d);margin-bottom:20px}
+.hero h1{margin:0 0 6px;font-size:clamp(22px,3.5vw,32px);line-height:1.2}
+.hero p{margin:0;color:var(--muted);max-width:850px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px;min-width:0;box-shadow:var(--shadow)}
+.card h2,.card h3{margin:0 0 8px}
+.card p{color:var(--muted);margin:0 0 12px}
+.metric{font-size:clamp(26px,4vw,32px);font-weight:750;letter-spacing:-.04em;line-height:1}
+.metric small{font-size:13px;color:var(--muted);font-weight:500;letter-spacing:0}
+.muted{color:var(--muted)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.row>*{flex:1;min-width:0}
+.row.auto>*{flex:0 0 auto}
+.stack{display:grid;gap:12px}
+.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.wide{grid-column:1/-1}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:#20374f;color:#aee5ff;font-size:12px;font-weight:600;white-space:nowrap}
+.pill.green{background:#123a2e;color:#9ff5d3}
+.pill.amber{background:#3a2e12;color:#ffe0ad}
+.pill.red{background:#3a1622;color:#ffb6c5}
+.pill.purple{background:#2a1e3f;color:#d8c8ff}
+.list{display:grid;gap:10px;margin-top:14px}
+.item{border:1px solid var(--line);background:#0b1929;border-radius:12px;padding:14px}
+.item strong{display:block;margin-bottom:2px}
+.item small{color:var(--muted);font-size:12px}
+.empty{padding:22px;border:1px dashed var(--line);border-radius:12px;color:var(--muted);text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px}
+.empty .ico{font-size:32px;opacity:.5}
+.notice{border-left:3px solid var(--amber);padding:10px 14px;background:#2b251a;border-radius:8px;color:#ffe0ad;margin:14px 0;font-size:14px}
+.notice.ok{border-left-color:var(--green);background:#102b27;color:#b9f7df}
+.notice.danger{border-left-color:var(--red);background:#2b151c;color:#ffc0cd}
+.notice.info{border-left-color:var(--accent);background:#0e2436;color:#bfe8ff}
+.iframe-wrap{height:calc(100vh - 160px);min-height:520px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#0b1726}
+.iframe-wrap iframe{width:100%;height:100%;border:0;background:#fff}
+.footer{margin-top:28px;border-top:1px solid var(--line);padding:16px 0;color:var(--muted);font-size:12px;line-height:1.6;display:flex;gap:8px;align-items:flex-start;flex-wrap:wrap}
+.footer .mini-logo{width:20px;height:20px;flex:0 0 auto;margin-top:2px}
+.checkline{display:flex;gap:9px;align-items:flex-start}
+.checkline input{width:auto;margin-top:5px;flex:0 0 auto}
+.bar{height:8px;background:#20354c;border-radius:99px;overflow:hidden;margin-top:8px}
+.bar span{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .4s ease}
+.module-actions{display:flex;gap:8px;flex-wrap:wrap}
+.module-link{display:inline-flex;align-items:center;padding:10px 14px;border-radius:10px;border:1px solid #2b4b6b;background:#17314c;color:#dff3ff;text-decoration:none;font-weight:650}
+.module-link:hover{border-color:var(--accent)}
+.small{font-size:12px}.hide{display:none!important}
+.search{position:relative}.search input{padding-left:36px}
+.search::before{content:"⌕";position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:16px;pointer-events:none}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+details summary{cursor:pointer;font-weight:650;padding:4px 0}
+details[open] summary{margin-bottom:8px}
+.banner-demo{background:linear-gradient(90deg,#3a2e12,#2b251a);border-bottom:1px solid #5a4316;color:#ffe0ad;text-align:center;padding:6px 12px;font-size:13px;font-weight:650}
+.toast-stack{position:fixed;right:16px;bottom:16px;z-index:100;display:flex;flex-direction:column;gap:8px;max-width:min(360px,calc(100vw - 32px))}
+.toast{background:#12253d;border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:10px;padding:12px 14px;box-shadow:var(--shadow);animation:slidein .25s ease;font-size:14px}
+.toast.ok{border-left-color:var(--green)}.toast.err{border-left-color:var(--red)}
+@keyframes slidein{from{transform:translateX(20px);opacity:0}to{transform:none;opacity:1}}
+.badge-role{font-size:11px;padding:3px 8px;border-radius:999px;background:#2a1e3f;color:#d8c8ff;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.sig-box{font:11px ui-monospace,monospace;background:#0a1728;border:1px solid var(--line);border-radius:8px;padding:10px;word-break:break-all;color:#9fd8ff;max-height:160px;overflow:auto}
+@media(max-width:900px){
+  .layout{grid-template-columns:1fr}
+  nav{display:flex;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line);padding:8px;gap:5px;scrollbar-width:thin;scroll-snap-type:x proximity;position:sticky;top:60px;z-index:15;background:#091422ee;backdrop-filter:blur(8px)}
+  nav .nav-label{display:none}
+  nav button{width:auto;flex:0 0 auto;white-space:nowrap;margin:0;padding:9px 12px;scroll-snap-align:start;font-size:13px}
+  nav button[aria-current="page"]{box-shadow:inset 0 -3px 0 var(--accent)}
+  main{padding:16px}.formgrid{grid-template-columns:1fr}.wide{grid-column:auto}
+}
+@media(max-width:560px){
+  header{padding:8px 12px;gap:8px}
+  .brand .logo{height:32px}
+  .brand small{font-size:10px}
+  .header-actions .pill{display:none}
+  header button{padding:8px 10px;font-size:13px}
+  .hero{padding:16px}main{padding:12px}.card{padding:14px}
+  .iframe-wrap{min-height:440px;height:calc(100vh - 190px)}
+  .toast-stack{left:12px;right:12px;bottom:12px;max-width:none}
+}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+@media print{.brand .logo{height:28px}header{position:static}}
 </style>
 </head>
 <body>
-<a class="skip-link" href="#main">Pular para o conteúdo</a>
-
-<!-- =========================================
-     BIBLIOTECA SVG — IDENTIDADE VISUAL LIMA
-     Livro aberto + pena de escrita + ponto de luz
-     ========================================= -->
-<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
-  <defs>
-    <linearGradient id="lima-mark-gradient" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#22D3EE" />
-      <stop offset="100%" stop-color="#0E7490" />
-    </linearGradient>
-    <linearGradient id="lima-pen-gradient" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#FDE68A" />
-      <stop offset="100%" stop-color="#F59E0B" />
-    </linearGradient>
-    <symbol id="lima-symbol" viewBox="0 0 100 100">
-      <rect x="3" y="3" width="94" height="94" rx="25" fill="#0B1120" />
-      <rect x="7" y="7" width="86" height="86" rx="22" fill="url(#lima-mark-gradient)" />
-      <path d="M18 37c11-6 21-4 32 4v35c-10-8-21-10-32-5V37Z" fill="none" stroke="#F8FAFC" stroke-width="4.8" stroke-linecap="round" stroke-linejoin="round" />
-      <path d="M82 37c-11-6-21-4-32 4v35c10-8 21-10 32-5V37Z" fill="none" stroke="#F8FAFC" stroke-width="4.8" stroke-linecap="round" stroke-linejoin="round" />
-      <path d="m63 19 13 13-24 24-13 4 4-13 20-28Z" fill="url(#lima-pen-gradient)" stroke="#0B1120" stroke-width="2.8" stroke-linejoin="round" />
-      <path d="m39 60-3 12 12-4" fill="#FDE68A" />
-      <path d="m76 15 2.5-6 2.5 6 6 2.5-6 2.5-2.5 6-2.5-6-6-2.5 6-2.5Z" fill="#FDE68A" />
-    </symbol>
-    <symbol id="lima-lockup" viewBox="0 0 400 100">
-      <use href="#lima-symbol" x="0" y="0" width="100" height="100" />
-      <text x="119" y="55" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="43" font-weight="850" fill="#F8FAFC" letter-spacing="-1.8">Lima</text>
-      <rect x="121" y="66" width="28" height="3" rx="1.5" fill="#22D3EE" />
-      <text x="121" y="84" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="11.5" font-weight="700" fill="#A5F3FC" letter-spacing="2.25">REDATOR INTELIGENTE</text>
-    </symbol>
-  </defs>
-</svg>
-
-<!-- =========================================
-     HEADER
-     ========================================= -->
+<div id="demo-banner" class="banner-demo hide" role="status">MODO DEMONSTRAÇÃO — dados simulados, não usar em produção. Desative em Configurações.</div>
 <header>
-  <a class="brand-logo" href="#" aria-label="Lima — Redator Inteligente, ir para o início">
-    <svg viewBox="0 0 380 100" role="img" aria-label="Lima — Redator Inteligente"><use href="#lima-lockup"/></svg>
-  </a>
-  <div class="user-info" id="userInfo" aria-live="polite">Desconectado</div>
+  <div class="brand">
+    <!-- Logomarca inline: escudo aberto + pulso + tipografia -->
+    <svg class="logo" viewBox="0 0 360 96" role="img" aria-label="SecPulse Studio">
+      <defs>
+        <linearGradient id="spGrad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#22d3ee"/><stop offset="1" stop-color="#0e7490"/>
+        </linearGradient>
+        <linearGradient id="spPulse" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#22d3ee"/><stop offset="1" stop-color="#6ef0c0"/>
+        </linearGradient>
+      </defs>
+      <g transform="translate(6,6)">
+        <path d="M44 4 C44 4 72 14 82 20 C82 48 74 70 44 84 C14 70 6 48 6 20 C16 14 44 4 44 4 Z"
+              fill="none" stroke="url(#spGrad)" stroke-width="6" stroke-linejoin="round"/>
+        <path d="M18 46 L30 46 L34 38 L40 56 L46 46 L70 46"
+              fill="none" stroke="url(#spPulse)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+      <g font-family="Segoe UI, Roboto, Helvetica, Arial, sans-serif" fill="#e8f1ff">
+        <text x="104" y="46" font-size="30" font-weight="900" letter-spacing="-0.5">SEC</text>
+        <text x="164" y="46" font-size="30" font-weight="600" letter-spacing="-0.5" fill="url(#spGrad)">PULSE</text>
+        <text x="104" y="66" font-size="11" font-weight="700" letter-spacing="6" fill="#93a8c2">STUDIO</text>
+      </g>
+    </svg>
+    <div>
+      <b class="sr-only">SecPulse Studio 4.0</b>
+      <small id="brand-sub">Modular Security &amp; Compliance · prova auditável</small>
+    </div>
+  </div>
+  <div class="header-actions row auto">
+    <span class="badge-role" id="role-badge" title="Papel no workspace atual">admin</span>
+    <span class="pill green" id="pill-status" title="Armazenamento local + webhook">● local-first</span>
+    <button id="btn-backup" title="Exportar backup JSON (Ctrl+B)">⭳ Backup</button>
+  </div>
 </header>
 
-<main id="main">
+<div class="layout">
+<nav aria-label="Módulos" role="navigation">
+  <div class="nav-label">Operação</div>
+  <button class="active" data-page="home" aria-current="page">◈ Visão geral</button>
+  <button data-page="scanner">⌕ Scanner SecPulse</button>
+  <button data-page="inventory">▤ Inventário Digital</button>
+  <button data-page="remediation">✓ Correções</button>
+  <div class="nav-label">Governança</div>
+  <button data-page="compliance">▣ Conformidade Docs</button>
+  <button data-page="evidence">◆ Evidências</button>
+  <button data-page="monitor">↻ Monitor de mudanças</button>
+  <button data-page="incidents">⚑ Playbooks</button>
+  <div class="nav-label">Sistema</div>
+  <button data-page="acceptance">✍ Aceite</button>
+  <button data-page="workspace">◫ Workspace / RBAC</button>
+  <button data-page="settings">⚙ Configurações</button>
+</nav>
 
-  <!-- ============ LOGIN ============ -->
-  <section class="screen active" id="screen-login" aria-labelledby="login-title">
-    <div class="card login-container">
-      <svg class="login-logo" viewBox="0 0 380 100" role="img" aria-label="Lima — Redator Inteligente"><use href="#lima-lockup"/></svg>
-      
-      <div class="login-header">
-        <h2 id="login-title">Bem-vindo(a)</h2>
-        <p>Acesse sua conta para começar a escrever.</p>
-      </div>
-
-      <label for="loginName">Nome</label>
-      <input id="loginName" type="text" placeholder="Ex.: Ana Silva" autocomplete="name" />
-      
-      <label for="loginRole">Perfil de acesso</label>
-      <select id="loginRole">
-        <option value="student">Estudante</option>
-        <option value="teacher">Professor</option>
-      </select>
-      
-      <div class="check">
-        <input type="checkbox" id="acceptTerms" />
-        <label for="acceptTerms">Li e aceito os <button class="link-btn" data-legal="terms">Termos de Uso</button> e a <button class="link-btn" data-legal="privacy">Política de Privacidade</button>.</label>
-      </div>
-
-      <div id="authStatus" class="muted" role="status" aria-live="polite" style="margin:12px 0;">Marque o aceite dos termos para entrar com sua conta Google ou usar o modo local.</div>
-      <div class="actions" style="flex-direction:column;">
-        <button id="btnGoogleLogin" type="button" disabled style="width:100%;background:#fff;color:#1f2937;border:1px solid #cbd5e1;">Continuar com Google</button>
-        <button id="btnLogin" type="button" disabled class="secondary" style="width:100%;">Entrar no modo local</button>
-      </div>
-      
-      <div class="disclaimer">
-        <strong>Importante:</strong> com a conta Google conectada e o serviço configurado, a redação será enviada ao serviço de IA para avaliação aprofundada. No modo local, são usados apenas indicadores textuais. Em ambos os casos, a devolutiva é orientativa e requer revisão humana.
-      </div>
-      <div style="text-align: center; font-size: 0.75rem; color: var(--text-muted); margin-top: 16px;">
-        © Nailson Lima · Lima — Redator Inteligente.
-      </div>
+<main>
+<section class="page active" id="page-home" aria-labelledby="home-title">
+  <div class="hero">
+    <h1 id="home-title">Segurança com evidências, não apenas alertas.</h1>
+    <p>Priorize achados com motor de risco defensável, registre correções com SLA, gere relatórios assinados e mantenha trilha de auditoria. Dados locais por workspace; Scanner e Inventário mantêm seus próprios serviços.</p>
+    <div class="module-actions" style="margin-top:14px">
+      <button class="primary" data-go="inventory">Abrir inventário</button>
+      <button data-go="remediation">Registrar correção</button>
+      <button data-go="compliance">Gerar documento</button>
+      <button data-go="acceptance">Registrar aceite</button>
     </div>
-  </section>
-
-  <!-- ============ EDITOR ============ -->
-  <section class="screen" id="screen-editor" aria-labelledby="editor-title">
-    <div class="card">
-      <h2 id="editor-title">Nova redação</h2>
-      <div class="tabs" role="tablist" aria-label="Modo de entrada">
-        <button class="tab active" role="tab" id="tab-editor" aria-selected="true" aria-controls="pane-editor" tabindex="0" data-tab="editor">✏️ Escrever no app</button>
-        <button class="tab" role="tab" aria-selected="false" aria-controls="pane-upload" tabindex="-1" data-tab="upload">📤 Enviar arquivo</button>
-      </div>
-
-      <div id="pane-editor" role="tabpanel" aria-labelledby="tab-editor">
-        <div class="row">
-          <div>
-            <label for="fmt">Formato da redação</label>
-            <select id="fmt">
-              <option value="dissertativa-argumentativa">Dissertativa-argumentativa</option>
-              <option value="dissertativa">Dissertativa</option>
-              <option value="narrativa">Narrativa</option>
-              <option value="descritiva">Descritiva</option>
-            </select>
-          </div>
-          <div>
-            <label for="theme">Tema (opcional)</label>
-            <input id="theme" type="text" placeholder="Ex.: Desafios da mobilidade urbana" />
-          </div>
-        </div>
-        <label for="essay">Texto</label>
-        <textarea id="essay" placeholder="Escreva ou cole seu texto aqui…" aria-describedby="essayHelp"></textarea>
-        <div class="muted" id="essayHelp"><span id="charCount">0</span> caracteres · <span id="wordCountLive">0</span> palavras · máx. 10.000 caracteres</div>
-        <div class="muted" id="draftStatus" role="status" aria-live="polite">Rascunho salvo automaticamente neste navegador.</div>
-        <div class="actions">
-          <button class="secondary" id="btnGenerate">✨ Gerar exemplo</button>
-          <button class="ghost" id="btnClearDraft" type="button">Limpar rascunho</button>
-          <button id="btnEvaluateEditor">🔍 Analisar redação</button>
-        </div>
-      </div>
-
-      <div id="pane-upload" class="hidden" role="tabpanel" aria-labelledby="tab-upload">
-        <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Selecionar ou arrastar arquivo para upload">
-          <strong>Arraste um arquivo aqui ou clique para selecionar</strong>
-          <small>TXT, DOCX, PDF (nativo ou escaneado), PNG, JPG · máx. 5 MB</small>
-        </div>
-        <label class="file-label" for="fileInput">Ou selecione pelo botão</label>
-        <input type="file" id="fileInput" accept=".txt,.docx,.pdf,.png,.jpg,.jpeg" class="hidden" />
-        <div id="uploadStatus" aria-live="polite"></div>
-        <label for="uploadedText">Texto extraído (editável antes de analisar)</label>
-        <textarea id="uploadedText" placeholder="O texto extraído aparecerá aqui…"></textarea>
-        <div class="muted" id="uploadedMeta"></div>
-        <div class="actions"><button id="btnEvaluateUpload">🔍 Analisar redação enviada</button></div>
-      </div>
-
-      <label for="rubric" style="margin-top:24px;">Critérios de Avaliação (Rubrica)</label>
-      <select id="rubric"></select>
-      <div id="rubricInfo" class="muted" style="margin-top:8px;"></div>
-    </div>
-  </section>
-
-  <!-- ============ RESULTADO ============ -->
-  <section class="screen" id="screen-result" aria-labelledby="result-title">
-    <div class="print-header" id="printHeader"></div>
-
-    <div class="card">
-      <h2 id="result-title">Resultado da análise</h2>
-      <div class="score-box">
-        <div>
-          <div class="score-number" id="scoreValue" aria-live="polite">--</div>
-          <div class="score-max">de 100 pontos</div>
-        </div>
-        <div class="bar" aria-hidden="true"><i id="scoreBar" style="width:0%"></i></div>
-        <div>
-          <div class="muted">Formato: <strong id="resFormat">—</strong></div>
-          <div class="muted">Fonte: <strong id="resSource">—</strong></div>
-          <div class="muted">Rubrica: <strong id="resRubric">—</strong></div>
-          <div class="muted">Tema: <strong id="resTheme">Não informado</strong></div>
-        </div>
-      </div>
-      <div class="disclaimer" id="aiDisclaimer">Análise automatizada por indicadores textuais locais. Revisão humana recomendada.</div>
-    </div>
-
-    <div class="card"><h2>Competências</h2><div id="criteriaList"></div></div>
-    <div class="card"><h2>Pontos fortes</h2><div id="strengthsList"></div></div>
-    <div class="card"><h2>Pontos a melhorar</h2><div id="weaknessesList"></div></div>
-    <div class="card"><h2>Sugestões</h2><div id="suggestionsList"></div></div>
-
-    <div class="card hidden" id="teacherCard">
-      <h2>Revisão do professor</h2>
-      <p class="muted">A nota automática é preservada para consulta. A nota do professor, se informada, prevalece no histórico.</p>
-      <label for="teacherScore">Nota do professor (0–100)</label>
-      <input id="teacherScore" type="number" min="0" max="100" step="0.1" />
-      <label for="teacherComment">Comentário</label>
-      <textarea id="teacherComment" style="min-height:100px;" placeholder="Observações pedagógicas…"></textarea>
-      <div class="actions"><button id="btnTeacherSave">Salvar revisão</button></div>
-      <div id="teacherStatus" aria-live="polite"></div>
-    </div>
-
-    <div class="actions no-print">
-      <button class="secondary" id="btnBackEditor">← Nova análise</button>
-      <button class="ghost" id="btnExportMD">⬇️ Exportar Markdown</button>
-      <button class="ghost" id="btnExportPDF">🖨️ Exportar PDF</button>
-      <button class="secondary" id="btnHistory">📚 Histórico</button>
-    </div>
-  </section>
-
-  <!-- ============ HISTÓRICO ============ -->
-  <section class="screen" id="screen-history" aria-labelledby="history-title">
-    <div class="card">
-      <h2 id="history-title">Histórico de Avaliações</h2>
-      <div id="historyTableWrap" aria-live="polite" style="overflow-x: auto;"><p class="muted">Nenhuma avaliação registrada.</p></div>
-      <div class="actions">
-        <button class="secondary" id="btnBackFromHistory">← Voltar</button>
-        <button class="ghost" id="btnClearHistory" style="color: var(--danger);">🗑️ Limpar histórico</button>
-      </div>
-    </div>
-  </section>
-
-  <!-- ============ LEGAL ============ -->
-  <section class="screen" id="screen-legal" aria-labelledby="legal-title">
-    <div class="card">
-      <h2 id="legal-title" tabindex="-1">Documento legal</h2>
-      <div class="legal" id="legalContent"></div>
-      <div class="actions" style="border-top: 1px solid var(--border); padding-top: 20px;">
-        <button class="secondary" id="btnBackFromLegal">← Voltar</button>
-      </div>
-    </div>
-  </section>
-
-</main>
-
-<footer style="text-align: center; padding: 32px 20px; font-size: 0.85rem; color: var(--text-muted); border-top: 1px solid var(--border); margin-top: auto;">
-  <div>© Nailson Lima · <strong>Lima — Redator Inteligente</strong>. Todos os direitos reservados.</div>
-  <div style="margin-top: 12px; display: flex; gap: 16px; justify-content: center;">
-    <button class="link-btn" data-legal="terms" style="font-size: 0.85rem;">Termos de Uso</button>
-    <span>·</span>
-    <button class="link-btn" data-legal="privacy" style="font-size: 0.85rem;">Política de Privacidade</button>
   </div>
-</footer>
+  <div class="grid">
+    <div class="card"><small class="muted">Correções abertas</small><div class="metric" id="m-open">0</div><div class="bar"><span id="bar-open" style="width:0%"></span></div><p class="small muted" style="margin-top:6px" id="m-open-hint">Nenhuma tarefa registrada</p></div>
+    <div class="card"><small class="muted">Risco agregado</small><div class="metric" id="m-risk">—</div><p class="small muted" id="m-risk-hint">Calculado a partir de tarefas locais</p></div>
+    <div class="card"><small class="muted">Evidências</small><div class="metric" id="m-evidence">0</div><p class="small muted">Metadados + SHA-256</p></div>
+    <div class="card"><small class="muted">Aceites registrados</small><div class="metric" id="m-accept">0</div><p class="small muted">Trilha com hash</p></div>
+  </div>
+  <div class="grid-2" style="margin-top:14px">
+    <div class="card">
+      <h2>Fluxo recomendado</h2>
+      <div class="row auto" style="gap:6px"><span class="pill">1 · Identificar</span><span class="pill">2 · Priorizar</span><span class="pill">3 · Corrigir</span><span class="pill">4 · Evidenciar</span><span class="pill">5 · Documentar</span></div>
+      <p class="muted" style="margin-top:12px">O score de prioridade combina severidade, explorabilidade, exposição, criticidade dos dados e controles compensatórios. É heurístico e não substitui avaliação especializada.</p>
+    </div>
+    <div class="card">
+      <h2>Resumo inteligente</h2>
+      <div id="insights" class="stack" aria-live="polite"></div>
+    </div>
+  </div>
+  <div class="card" style="margin-top:14px">
+    <div class="row auto" style="justify-content:space-between;margin-bottom:6px">
+      <h2 style="margin:0">Atividades recentes</h2>
+      <button class="ghost small" id="btn-clear-log">Limpar log</button>
+    </div>
+    <div id="recent" class="list"><div class="empty"><span class="ico">◌</span>Ainda não há atividade registrada neste workspace.</div></div>
+  </div>
+</section>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<section class="page" id="page-scanner" aria-labelledby="scanner-title">
+  <div class="hero">
+    <h1 id="scanner-title">Scanner SecPulse</h1>
+    <p>Módulo independente preservado. Use apenas em ativos próprios ou com autorização formal. Análise heurística; domínio requer backend endurecido.</p>
+    <div class="notice info">Antes de produção: allowlist, bloqueio de SSRF/DNS rebinding, rate limit, autenticação e logs sem segredos.</div>
+    <div class="module-actions" style="margin-top:10px"><a class="module-link" href="modules/secpulse/index.html" target="_blank" rel="noopener">Abrir em nova aba ↗</a></div>
+  </div>
+  <div class="iframe-wrap"><iframe title="SecPulse Scanner" src="modules/secpulse/index.html" loading="lazy" sandbox="allow-scripts allow-same-origin allow-forms allow-popups"></iframe></div>
+</section>
+
+<section class="page" id="page-inventory" aria-labelledby="inv-title">
+  <div class="hero">
+    <h1 id="inv-title">Inventário Digital Lima Virtual</h1>
+    <p>Aplicação oficial Lima Virtual. Autenticação, licença, armazenamento e API permanecem gerenciados pelo Inventário Digital — nada é migrado ou duplicado aqui.</p>
+    <div class="notice">Antes de produção: valide duas contas, upload/download, restauração, lixeira, retenção de 30 dias e exclusão permanente.</div>
+    <div class="module-actions" style="margin-top:10px"><a class="module-link" href="https://lima-virtual-pro.github.io/lima-virtual-inventory/" target="_blank" rel="noopener">Abrir em nova aba ↗</a></div>
+  </div>
+  <div class="iframe-wrap"><iframe title="Inventário Digital Lima Virtual" src="https://lima-virtual-pro.github.io/lima-virtual-inventory/" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+</section>
+
+<section class="page" id="page-remediation" aria-labelledby="rem-title">
+  <div class="hero"><h1 id="rem-title">Remediation Hub</h1><p>Transforme achados em ações com responsável, prazo, prioridade e verificação. O motor local calcula risco combinando severidade, explorabilidade, exposição, dados e controles compensatórios.</p></div>
+  <div class="card">
+    <form id="task-form" class="formgrid" novalidate>
+      <input type="hidden" id="task-id">
+      <div class="wide"><label for="task-title">Achado / tarefa *</label><input id="task-title" required maxlength="180" placeholder="Ex.: Revogar token exposto no GitHub"></div>
+      <div><label for="task-priority">Severidade base</label>
+        <select id="task-priority"><option value="Crítica">Crítica (CVSS ≥ 9)</option><option value="Alta" selected>Alta (7–8.9)</option><option value="Média">Média (4–6.9)</option><option value="Baixa">Baixa (&lt; 4)</option></select></div>
+      <div><label for="task-status">Status</label>
+        <select id="task-status"><option>Aberta</option><option>Em andamento</option><option>Aguardando validação</option><option>Concluída</option></select></div>
+      <div><label for="task-exploit">Explorabilidade</label>
+        <select id="task-exploit"><option value="1.0">Público / trivial</option><option value="0.7" selected>Autenticado / condicional</option><option value="0.4">Interno / difícil</option></select></div>
+      <div><label for="task-exposure">Exposição</label>
+        <select id="task-exposure"><option value="1.0">Internet</option><option value="0.6" selected>VPN / parceiro</option><option value="0.3">Rede interna</option></select></div>
+      <div><label for="task-data">Criticidade dos dados</label>
+        <select id="task-data"><option value="1.2">PII / segredos / financeiro</option><option value="1.0" selected>Operacional</option><option value="0.7">Público</option></select></div>
+      <div><label for="task-controls">Controles compensatórios (0–5)</label><input id="task-controls" type="number" min="0" max="5" value="0"></div>
+      <div><label for="task-owner">Responsável</label><input id="task-owner" maxlength="100" placeholder="Equipe ou pessoa"></div>
+      <div><label for="task-due">Prazo (SLA sugerido se vazio)</label><input id="task-due" type="date"></div>
+      <div class="wide"><label for="task-asset">Ativo / referência</label><input id="task-asset" maxlength="180" placeholder="Repo, domínio, host, serviço"></div>
+      <div class="wide"><label for="task-notes">Plano de correção e evidência do reteste</label><textarea id="task-notes" maxlength="3000"></textarea></div>
+      <div class="wide row auto"><button class="primary" type="submit" id="task-submit">Salvar tarefa</button><button type="button" id="task-clear" class="ghost">Limpar</button><span class="small muted" id="task-hint"></span></div>
+    </form>
+  </div>
+  <div class="card" style="margin-top:14px">
+    <div class="row auto" style="justify-content:space-between;flex-wrap:wrap;gap:8px">
+      <h2 style="margin:0">Tarefas</h2>
+      <div class="row auto">
+        <div class="search" style="flex:1;min-width:180px"><input id="task-filter" placeholder="Filtrar por título, ativo, responsável…" aria-label="Filtrar tarefas"></div>
+        <select id="task-sort" aria-label="Ordenar" style="width:auto"><option value="risk">Maior risco</option><option value="due">Prazo mais próximo</option><option value="recent">Mais recentes</option></select>
+      </div>
+    </div>
+    <div id="tasks" class="list"></div>
+  </div>
+</section>
+
+<section class="page" id="page-compliance" aria-labelledby="comp-title">
+  <div class="hero"><h1 id="comp-title">Compliance Docs</h1><p>Gere relatórios de apoio à conformidade relacionando controles, evidências e lacunas. Todo relatório é assinado com SHA-256 + HMAC e timestamp UTC.</p></div>
+  <div class="card">
+    <form id="doc-form" class="formgrid">
+      <div><label for="org">Organização / cliente</label><input id="org" maxlength="180" placeholder="Nome da organização"></div>
+      <div><label for="scope">Escopo avaliado</label><input id="scope" maxlength="250" placeholder="Aplicações, ativos, período"></div>
+      <div><label for="framework">Referencial</label><select id="framework"><option>LGPD — apoio à avaliação</option><option>NIST CSF 2.0</option><option>ISO/IEC 27001/27002</option><option>CIS Controls</option><option>OWASP ASVS</option><option>Controles internos</option></select></div>
+      <div><label for="assessor">Responsável pela avaliação</label><input id="assessor" maxlength="120"></div>
+      <div class="wide"><label for="controls">Controles e resultados — um por linha: <code>ID | status | evidência | lacuna/ação</code></label><textarea id="controls" required placeholder="AC-01 | Parcial | Política de acesso v2 | Revisar privilégios&#10;CR-02 | Implementado | Backup semanal testado | Manter"></textarea></div>
+      <div class="wide"><label for="doc-notes">Conclusão / limitações</label><textarea id="doc-notes" placeholder="Limitações, itens não avaliados, recomendações…"></textarea></div>
+      <div class="wide row auto"><button class="primary" type="submit">Gerar relatório assinado</button><button type="button" id="doc-print" class="ghost">Imprimir / salvar PDF</button></div>
+    </form>
+    <div class="notice">Documento de apoio — não é certificação, parecer jurídico ou auditoria independente. A assinatura HMAC demonstrativa é local; em produção deve ser emitida por backend com chave do fornecedor.</div>
+  </div>
+  <div id="doc-result" class="list"></div>
+</section>
+
+<section class="page" id="page-evidence" aria-labelledby="ev-title">
+  <div class="hero"><h1 id="ev-title">Evidence Vault</h1><p>Registre metadados e SHA-256 de evidências. O arquivo não é enviado nem salvo automaticamente — mantenha-o em repositório protegido e faça backup.</p></div>
+  <div class="card">
+    <form id="evidence-form" class="formgrid">
+      <div><label for="ev-file">Arquivo para calcular hash</label><input id="ev-file" type="file"></div>
+      <div><label for="ev-title">Descrição *</label><input id="ev-title" required maxlength="180" placeholder="Captura, log, relatório…"></div>
+      <div><label for="ev-source">Origem / ativo</label><input id="ev-source" maxlength="180"></div>
+      <div><label for="ev-control">Controle relacionado</label><input id="ev-control" maxlength="100"></div>
+      <div class="wide"><label for="ev-notes">Observações</label><textarea id="ev-notes" maxlength="2000"></textarea></div>
+      <div class="wide"><button class="primary" type="submit">Registrar evidência</button></div>
+    </form>
+    <div class="notice info" id="ev-crypto-warn" style="display:none">WebCrypto indisponível neste contexto (file://). Abra via HTTPS/localhost para calcular SHA-256.</div>
+  </div>
+  <div id="evidence-list" class="list"></div>
+</section>
+
+<section class="page" id="page-monitor" aria-labelledby="mon-title">
+  <div class="hero"><h1 id="mon-title">Monitor de mudanças</h1><p>Snapshots manuais com diff visual. Monitoramento automático em segundo plano não está ativado nesta versão.</p></div>
+  <div class="card">
+    <form id="snap-form" class="formgrid">
+      <div class="wide"><label for="snap-name">Nome do snapshot *</label><input id="snap-name" required maxlength="150" placeholder="Ex.: Ativos externos — 27/11"></div>
+      <div class="wide"><label for="snap-data">Lista de ativos / estado (um por linha)</label><textarea id="snap-data" required placeholder="app.exemplo.com&#10;api.exemplo.com&#10;Certificado vence em 2027-01-15"></textarea></div>
+      <div class="wide row auto"><button class="primary" type="submit">Salvar snapshot</button><button type="button" id="snap-compare" class="ghost">Comparar dois últimos</button></div>
+    </form>
+    <div id="snap-result" class="list"></div>
+  </div>
+  <div id="snap-list" class="list"></div>
+</section>
+
+<section class="page" id="page-incidents" aria-labelledby="inc-title">
+  <div class="hero"><h1 id="inc-title">Incident Playbooks</h1><p>Guias defensivos com registro local. Preserve evidências e acione responsáveis antes de ações destrutivas.</p></div>
+  <div class="grid">
+    <div class="card"><h3>Possível segredo exposto</h3><p>Revogar e rotacionar credencial; revisar logs de uso; remover segredo do repositório e histórico; verificar dependências.</p><button data-play="secret" data-play-label="Segredo exposto">Registrar playbook</button></div>
+    <div class="card"><h3>Vulnerabilidade crítica</h3><p>Confirmar escopo e impacto; aplicar mitigação segura; corrigir; retestar; documentar risco residual e aprovação.</p><button data-play="vuln" data-play-label="Vulnerabilidade crítica">Registrar playbook</button></div>
+    <div class="card"><h3>Suspeita de invasão</h3><p>Acionar resposta interna; preservar logs; isolar com autorização; proteger backups; avaliar obrigações de comunicação.</p><button data-play="incident" data-play-label="Suspeita de invasão">Registrar playbook</button></div>
+  </div>
+  <div id="play-log" class="list"></div>
+</section>
+
+<section class="page" id="page-acceptance" aria-labelledby="acc-title">
+  <div class="hero"><h1 id="acc-title">Aceite eletrônico e trilha de auditoria</h1><p>Registre aceite com prova: UUID, versão e hash SHA-256 dos documentos, timestamp UTC, ação afirmativa, identidade declarada e comprovante verificável.</p></div>
+  <div class="card">
+    <form id="accept-form" class="formgrid">
+      <div><label for="acc-name">Nome / razão social *</label><input id="acc-name" required maxlength="180"></div>
+      <div><label for="acc-email">E-mail *</label><input id="acc-email" type="email" required maxlength="180"></div>
+      <div><label for="acc-plan">Plano</label><select id="acc-plan"><option>Individual</option><option>Profissional</option><option>MSP / Parceiro</option></select></div>
+      <div><label for="acc-value">Valor (R$)</label><input id="acc-value" type="number" min="0" step="0.01" value="1290"></div>
+      <div class="wide"><label for="acc-docs">Documentos aceitos (um por linha: nome=conteúdo ou nome|URL)</label><textarea id="acc-docs" required placeholder="Termos de Uso=v1.1 27/11/2026&#10;Política de Privacidade=v1.1 27/11/2026&#10;Contrato de Licença=v1.1 27/11/2026"></textarea></div>
+      <div class="wide checkline">
+        <input type="checkbox" id="acc-check" required>
+        <label for="acc-check" style="margin:0;color:var(--text);font-size:14px">Li e aceito integralmente o Contrato de Licença, os Termos de Uso e a Política de Privacidade, e declaro ter autorização sobre os ativos que serão analisados.</label>
+      </div>
+      <div class="wide row auto"><button class="primary" type="submit">Aceitar e registrar</button><button type="button" id="acc-reset" class="ghost">Limpar</button></div>
+    </form>
+    <div class="notice info">A assinatura HMAC demonstrativa é local. Em produção, o comprovante deve ser emitido por backend, persistido imutavelmente e enviado por e-mail ao cliente.</div>
+  </div>
+  <div id="acc-result" class="list"></div>
+</section>
+
+<section class="page" id="page-workspace" aria-labelledby="ws-title">
+  <div class="hero"><h1 id="ws-title">Workspaces e papéis</h1><p>Multi-tenant local: cada workspace tem seus próprios dados. Papéis controlam o que pode ser feito no shell. Em produção, RBAC deve ser aplicado no backend.</p></div>
+  <div class="card">
+    <div class="formgrid">
+      <div><label for="ws-name">Novo workspace</label><input id="ws-name" maxlength="100" placeholder="Nome do cliente / projeto"></div>
+      <div><label for="ws-role">Papel inicial do usuário atual</label><select id="ws-role"><option>admin</option><option>analista</option><option>leitor</option><option>auditor</option></select></div>
+      <div class="wide row auto"><button class="primary" id="ws-create">Criar workspace</button></div>
+    </div>
+    <div class="notice info">Papéis: <b>admin</b> (tudo), <b>analista</b> (criar/editar, sem apagar workspace), <b>leitor</b> (somente leitura), <b>auditor</b> (leitura + aceite, sem edição de tarefas).</div>
+  </div>
+  <div id="ws-list" class="list"></div>
+</section>
+
+<section class="page" id="page-settings" aria-labelledby="set-title">
+  <div class="hero"><h1 id="set-title">Configurações e governança</h1><p>Dados locais por workspace. Inventário e Scanner têm serviços e políticas próprios.</p></div>
+  <div class="card stack">
+    <div>
+      <h3>Backup e restauração</h3>
+      <p>Exporta tarefas, evidências, snapshots, aceites e logs do workspace atual. Inclui metadados de schema para migração segura.</p>
+      <div class="row auto">
+        <button id="btn-backup2" class="primary">⭳ Exportar backup JSON</button>
+        <label class="row auto" style="margin:0;gap:6px;cursor:pointer"><span class="small">Restaurar backup</span><input type="file" id="restore" accept="application/json" style="width:auto;padding:6px"></label>
+      </div>
+      <div id="settings-message" class="notice hide" role="status"></div>
+    </div>
+    <div>
+      <h3>Modo demonstração</h3>
+      <p>Quando ativo, exibe banner permanente e bloqueia operações de produção (aceite e exportação de dossiê).</p>
+      <label class="checkline"><input type="checkbox" id="demo-toggle"> Ativar modo demonstração</label>
+    </div>
+    <div>
+      <h3>Política de retenção</h3>
+      <p>Define por quantos dias logs e atividades são mantidos. Expurgo automático ao abrir o painel.</p>
+      <div class="row auto"><input id="retention-days" type="number" min="1" max="3650" value="180" style="width:120px"><button id="retention-save" class="ghost">Salvar</button><span class="small muted" id="retention-hint"></span></div>
+    </div>
+    <div>
+      <h3>Webhook (opcional)</h3>
+      <p>Envia eventos de tarefa para uma URL HTTPS. Em produção, use backend com assinatura. Aqui é apenas registro local da configuração.</p>
+      <div class="row auto"><input id="webhook-url" placeholder="https://hooks.exemplo.com/..." style="flex:1;min-width:200px"><button id="webhook-save" class="ghost">Salvar</button></div>
+    </div>
+    <div>
+      <h3>Privacidade</h3>
+      <p>Não insira segredos reais em notas ou documentos. O localStorage não é criptografado por padrão.</p>
+      <button class="danger" id="clear-local">Apagar dados do workspace atual</button>
+    </div>
+    <div>
+      <h3>Diagnóstico</h3>
+      <div class="row auto"><button class="ghost" id="diag-run">Executar diagnóstico</button><button class="ghost" id="diag-export">Exportar diagnóstico</button></div>
+      <div id="diag-result" class="list"></div>
+    </div>
+  </div>
+</section>
+
+<div class="footer">
+  <svg class="mini-logo" viewBox="0 0 96 96" aria-hidden="true">
+    <defs>
+      <linearGradient id="mfG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22d3ee"/><stop offset="1" stop-color="#0e7490"/></linearGradient>
+    </defs>
+    <rect width="96" height="96" rx="22" fill="#08111f"/>
+    <g transform="translate(12,10)"><path d="M36 4 C36 4 60 13 68 18 C68 44 61 62 36 74 C11 62 4 44 4 18 C12 13 36 4 36 4 Z" fill="none" stroke="url(#mfG)" stroke-width="5" stroke-linejoin="round"/></g>
+    <path d="M28 50 L38 50 L41 43 L46 58 L51 50 L70 50" fill="none" stroke="#6ef0c0" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>
+  <span>SecPulse Studio 4.0 · © Nailson Rodrigues de Lima (Nailson Lima) · onsite.limavirtual@gmail.com<br>Plataforma de apoio à segurança e conformidade. Não é certificação nem substitui avaliação especializada. <span id="footer-state"></span></span>
+</div>
+</main></div>
+<div class="toast-stack" id="toasts" aria-live="polite" aria-atomic="false"></div>
+
 <script>
 "use strict";
-
-/* ============================================================
-   MARCA + ESTADO
-   ============================================================ */
-// Configure somente a URL e a chave PUBLICÁVEL do Supabase. Nunca coloque service_role
-// nem OPENAI_API_KEY neste arquivo. A chave da OpenAI fica nos Secrets da Edge Function.
-const LIMA_CONFIG = {
-  supabaseUrl: "https://xacuawtdrdqjoyxmkykg.supabase.co",
-  supabaseAnonKey: "sb_publishable_qUzG5jwnLhnvl1Y_kjspBA_iOtQzR4C",
-  aiFunctionName: "essay-review",
-  localModeAllowed: true
+const APP = {
+  schema: 4,
+  key: 'secpulse.studio.v4',
+  demoKey: 'secpulse.studio.v4.demo',
+  retentionKey: 'secpulse.studio.v4.retention',
+  webhookKey: 'secpulse.studio.v4.webhook',
+  version: '4.0.0'
 };
-const BRAND = { name: "Lima", tagline: "Redator Inteligente", full: "Lima — Redator Inteligente" };
-const COPYRIGHT = "© Nailson Lima · Lima — Redator Inteligente. Todos os direitos reservados.";
-const STORAGE_KEY = "redacao_plus_state_v1";
-const DRAFT_KEY = "lima_redator_draft_v1";
-const DEFAULT_RUBRICS = [
-  { id:"padrao-v1", name:"Rubrica padrão (5 competências)", owner:null, criteria:[
-    { name:"Domínio da norma culta", weight:0.20, description:"Gramática, ortografia, pontuação." },
-    { name:"Compreensão do tema", weight:0.20, description:"Aderência ao tema e ao formato." },
-    { name:"Argumentação", weight:0.25, description:"Coerência, progressão e defesa de ponto de vista." },
-    { name:"Coesão e coerência", weight:0.20, description:"Conectivos, paragrafação, referenciação." },
-    { name:"Proposta de intervenção", weight:0.15, description:"Solução viável, detalhada e respeitosa." }
-  ]},
-  { id:"narrativa-v1", name:"Rubrica narrativa", owner:null, criteria:[
-    { name:"Estrutura narrativa", weight:0.25, description:"Situação inicial, conflito, clímax, desfecho." },
-    { name:"Personagens e foco", weight:0.20, description:"Consistência e ponto de vista." },
-    { name:"Linguagem e estilo", weight:0.20, description:"Adequação vocabular e ritmo." },
-    { name:"Coesão e coerência", weight:0.20, description:"Encadeamento dos fatos." },
-    { name:"Criatividade", weight:0.15, description:"Originalidade e verossimilhança." }
-  ]}
-];
-function cloneRubrics(list){ return list.map(r => ({ id:r.id, name:r.name, owner:r.owner||null, criteria:r.criteria.map(c => ({...c})) })); }
-function isValidRubric(r){
-  return r && typeof r.id === "string" && typeof r.name === "string"
-    && Array.isArray(r.criteria) && r.criteria.length > 0
-    && r.criteria.every(c => c && typeof c.name === "string"
-      && typeof c.weight === "number" && c.weight >= 0 && c.weight <= 1
-      && typeof c.description === "string");
+const $ = (s, el=document) => el.querySelector(s);
+const $$ = (s, el=document) => [...el.querySelectorAll(s)];
+const esc = (s='') => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = () => (crypto.randomUUID ? crypto.randomUUID() : 'id-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10));
+const nowISO = () => new Date().toISOString();
+const fmt = d => d ? new Date(d).toLocaleString('pt-BR') : '—';
+const days = n => n*24*60*60*1000;
+const hasCrypto = !!(window.crypto && crypto.subtle && crypto.subtle.digest);
+const brl = n => (Number(n)||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0});
+
+function toast(msg, kind='', ms=3200){
+  const t = document.createElement('div');
+  t.className = 'toast '+(kind||'');
+  t.textContent = msg;
+  $('#toasts').appendChild(t);
+  setTimeout(()=>{ t.style.opacity='0'; t.style.transition='opacity .3s'; setTimeout(()=>t.remove(),300); }, ms);
+}
+async function sha256Hex(text){
+  if(!hasCrypto) throw new Error('WebCrypto indisponível');
+  const buf = new TextEncoder().encode(text);
+  const h = await crypto.subtle.digest('SHA-256', buf);
+  return [...new Uint8Array(h)].map(b=>b.toString(16).padStart(2,'0')).join('');
+}
+async function hmacHex(text, secret='demo-secret-local'){
+  if(!hasCrypto) throw new Error('WebCrypto indisponível');
+  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(secret), {name:'HMAC', hash:'SHA-256'}, false, ['sign']);
+  const sig = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(text));
+  return [...new Uint8Array(sig)].map(b=>b.toString(16).padStart(2,'0')).join('');
+}
+
+function blankWorkspace(name){
+  return { id: uid(), name: name||'Workspace padrão', role:'admin', createdAt: nowISO(), tasks:[], evidence:[], snaps:[], acceptances:[], logs:[] };
+}
+function defaultState(){
+  const ws = blankWorkspace();
+  return { schema: APP.schema, version: APP.version, activeWorkspace: ws.id, workspaces:[ws] };
 }
 function loadState(){
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) throw new Error("empty");
-    const parsed = JSON.parse(raw);
-    const rubrics = Array.isArray(parsed.rubrics) ? parsed.rubrics.filter(isValidRubric) : [];
-    const evaluations = Array.isArray(parsed.evaluations) ? parsed.evaluations.filter(e =>
-      e && typeof e.id === "string" && typeof e.score === "number"
-      && typeof e.text === "string" && Array.isArray(e.criteria)) : [];
-    return {
-      user: parsed.user && parsed.user.name
-        ? { id:parsed.user.id || null, name:String(parsed.user.name).slice(0,80), email:parsed.user.email || "",
-            provider:parsed.user.provider === "google" ? "google" : "local",
-            role: parsed.user.role === "teacher" ? "teacher" : "student" }
-        : null,
-      rubrics: rubrics.length ? rubrics : cloneRubrics(DEFAULT_RUBRICS),
-      evaluations,
-      termsAcceptedAt: parsed.termsAcceptedAt || null
-    };
-  } catch (e) {
-    return { user:null, rubrics: cloneRubrics(DEFAULT_RUBRICS), evaluations: [], termsAcceptedAt: null };
-  }
+  try{
+    const raw = localStorage.getItem(APP.key);
+    if(!raw) return defaultState();
+    const obj = JSON.parse(raw);
+    if(!obj || !Array.isArray(obj.workspaces) || !obj.workspaces.length) return defaultState();
+    return migrate(obj);
+  }catch(e){ console.warn('Falha ao ler estado', e); return defaultState(); }
+}
+function migrate(obj){
+  obj.workspaces.forEach(w=>{
+    w.tasks ??= []; w.evidence ??= []; w.snaps ??= []; w.acceptances ??= []; w.logs ??= [];
+    w.role ??= 'admin'; w.createdAt ??= nowISO();
+  });
+  obj.schema = APP.schema; obj.version = APP.version;
+  if(!obj.activeWorkspace || !obj.workspaces.some(w=>w.id===obj.activeWorkspace)) obj.activeWorkspace = obj.workspaces[0].id;
+  return obj;
 }
 let state = loadState();
-function saveState(){
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
-  catch (e) { console.warn("Falha ao salvar estado", e); }
+function save(){ try{ localStorage.setItem(APP.key, JSON.stringify(state)); }catch(e){ toast('Falha ao salvar: '+e.message,'err'); } refresh(); }
+function ws(){ return state.workspaces.find(w=>w.id===state.activeWorkspace) || state.workspaces[0]; }
+function log(text, type){
+  const w = ws();
+  w.logs.unshift({ id: uid(), text, type: type||'info', at: nowISO() });
+  w.logs = w.logs.slice(0, 200);
+  save();
+}
+function role(){ return (ws() && ws().role) || 'admin'; }
+function can(perm){
+  const r = role();
+  const map = { admin:['read','write','delete','accept','export','settings'], analista:['read','write','export','accept'], leitor:['read'], auditor:['read','accept','export'] };
+  return (map[r]||map.admin).includes(perm);
+}
+function guard(perm, action){ if(can(perm)) return true; toast('Papel "'+role()+'" não pode '+action+'.','err'); return false; }
+
+function demoOn(){ return localStorage.getItem(APP.demoKey) === '1'; }
+function setDemo(on){ localStorage.setItem(APP.demoKey, on?'1':'0'); $('#demo-banner').classList.toggle('hide', !on); }
+function retentionDays(){ return Math.max(1, parseInt(localStorage.getItem(APP.retentionKey)||'180',10)); }
+function webhookURL(){ return localStorage.getItem(APP.webhookKey)||''; }
+function purgeOld(){
+  const limit = Date.now() - days(retentionDays());
+  const w = ws();
+  const before = w.logs.length;
+  w.logs = w.logs.filter(l => new Date(l.at).getTime() >= limit);
+  if(w.logs.length !== before) save();
+}
+async function fireWebhook(event, payload){
+  const url = webhookURL();
+  if(!url || !/^https:\/\//i.test(url)) return;
+  try{
+    await fetch(url, { method:'POST', mode:'no-cors', headers:{'Content-Type':'application/json'}, body: JSON.stringify({event, at: nowISO(), workspace: ws().name, payload}) });
+    toast('Webhook disparado: '+event,'ok');
+  }catch(e){ toast('Webhook falhou: '+e.message,'err'); }
 }
 
-/* ============================================================
-   UTILITÁRIOS
-   ============================================================ */
-const $ = (id) => document.getElementById(id);
-const escapeHtml = (s) => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const sanitizeFileName = (n) => String(n||"").replace(/[\u0000-\u001F\u007F]/g,"").slice(0,200);
-const sanitizeText = (s) => String(s||"").replace(/\u0000/g,"").replace(/[\u0001-\u0008\u000B\u000C\u000E-\u001F]/g,"").slice(0,10000);
-const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,8);
-const fmtNum = (n) => (Math.round(n*10)/10).toFixed(1);
-function show(id){
-  document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
-  $(id).classList.add("active");
-  window.scrollTo({ top:0, behavior:"smooth" });
+function go(page){
+  $$('.page').forEach(x=>x.classList.toggle('active', x.id==='page-'+page));
+  $$('nav button[data-page]').forEach(b=>{
+    const on = b.dataset.page===page;
+    b.classList.toggle('active', on);
+    if(on) b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current');
+  });
+  window.scrollTo({top:0, behavior:'smooth'});
+  if(page==='home') renderInsights();
+  if(page==='workspace') renderWorkspaces();
+}
+$$('nav button[data-page]').forEach(b=>b.addEventListener('click', ()=>go(b.dataset.page)));
+document.addEventListener('click', e=>{ const t = e.target.closest('[data-go]'); if(t){ e.preventDefault(); go(t.dataset.go); } });
+
+const SEV = { 'Crítica': 10, 'Alta': 7, 'Média': 4, 'Baixa': 1 };
+const SLA_DAYS = { 'Crítica': 7, 'Alta': 30, 'Média': 90, 'Baixa': 180 };
+function computeRisk(t){
+  const sev = SEV[t.priority] ?? 4;
+  const expl = parseFloat(t.exploit ?? 0.7);
+  const expo = parseFloat(t.exposure ?? 0.6);
+  const data = parseFloat(t.dataFactor ?? 1.0);
+  const ctrl = Math.max(0, Math.min(5, parseInt(t.controls ?? 0, 10)));
+  return Math.max(0, Math.min(10, Math.round((sev*expl*expo*data/(ctrl+1))*10)/10));
+}
+function slaDue(t){
+  if(t.due) return t.due;
+  const base = new Date(t.created || nowISO());
+  base.setDate(base.getDate() + (SLA_DAYS[t.priority]||30));
+  return base.toISOString().slice(0,10);
+}
+function riskClass(v){ return v>=8 ? 'red' : v>=5 ? 'amber' : v>=3 ? 'purple' : 'green'; }
+function isOverdue(t){
+  if(t.status==='Concluída') return false;
+  const d = slaDue(t); if(!d) return false;
+  return new Date(d+'T23:59:59') < new Date();
 }
 
-/* ============================================================
-   DOCUMENTOS LEGAIS
-   ============================================================ */
-const LEGAL = {
-  terms: {
-    title: "Termos de Uso — " + BRAND.full,
-    html: `
-      <p><strong>Última atualização:</strong> ${new Date().toLocaleDateString("pt-BR")}</p>
-      <p>${COPYRIGHT}</p>
-      <h3>1. Objeto</h3>
-      <p>O <strong>${BRAND.full}</strong> é uma ferramenta web de apoio à escrita e à análise de redações. Quando habilitada, a análise utiliza IA generativa por meio de serviço externo acessado via servidor seguro. O modo local utiliza indicadores textuais no navegador. Nenhum resultado substitui a correção humana.</p>
-      <h3>2. Uso permitido</h3>
-      <ul><li>Uso pessoal e educacional, por estudantes e professores.</li>
-      <li>Proibição de uso para fraude acadêmica, plágio ou submissão de conteúdo gerado como se fosse de autoria humana sem a devida transparência.</li></ul>
-      <h3>3. Limitações</h3>
-      <p>O sistema pode conter erros, imprecisões e indisponibilidades. Não há garantia de adequação a finalidades específicas. O resultado da análise deve ser revisado por um humano antes de qualquer uso avaliativo oficial.</p>
-      <h3>4. Propriedade intelectual</h3>
-      <p>O código, a marca, a logomarca, a interface e os textos do ${BRAND.full} pertencem a Nailson Lima. É vedada a reprodução sem autorização, salvo uso pessoal de estudo.</p>
-      <h3>5. Isenção de responsabilidade</h3>
-      <p>O autor não se responsabiliza por decisões tomadas com base nas saídas do sistema, nem por perdas decorrentes do uso da ferramenta.</p>
-      <h3>6. Foro</h3>
-      <p>Eventuais controvérsias serão resolvidas conforme a legislação brasileira aplicável.</p>
-    `
-  },
-  privacy: {
-    title: "Política de Privacidade — " + BRAND.full,
-    html: `
-      <p><strong>Última atualização:</strong> ${new Date().toLocaleDateString("pt-BR")}</p>
-      <p>${COPYRIGHT}</p>
-      <h3>1. Dados coletados</h3>
-      <p>Quando o login Google é utilizado, nome, e-mail e identificador da conta são tratados pelo Supabase Auth. Quando a análise por IA é utilizada, o texto, tema e rubrica são enviados ao Supabase e encaminhados à OpenAI para gerar a devolutiva. O histórico permanece no <code>localStorage</code> deste dispositivo:</p>
-      <ul><li>Dados básicos da conta Google (nome e e-mail), quando o login social é utilizado.</li>
-      <li>Textos, tema, rubrica e resultados enviados à IA quando a função estiver habilitada.</li>
-      <li>Histórico local e data de aceite dos termos.</li></ul>
-      <h3>2. Finalidade</h3>
-      <p>Para autenticação e fornecimento da análise. Quando a IA é utilizada, os dados da redação são processados pela Supabase e OpenAI conforme os termos e políticas desses provedores. Não venda dados pessoais. Publique prazos de retenção, base legal, contato do controlador e procedimento para exercício dos direitos do titular antes da produção.</p>
-      <h3>3. Base legal (LGPD)</h3>
-      <p>Consentimento do titular, manifestado pelo aceite no login.</p>
-      <h3>4. Seus direitos</h3>
-      <ul><li>Excluir todos os dados a qualquer momento: botão "Limpar histórico" ou limpar o <code>localStorage</code> do navegador.</li>
-      <li>Revogar o consentimento: basta não aceitar os termos ou limpar os dados.</li></ul>
-      <h3>5. Segurança</h3>
-      <p>O acesso à função de IA exige sessão autenticada e a chave do provedor fica no servidor. Ainda assim, a segurança depende da configuração do projeto e dos provedores. Configure controles de acesso, retenção mínima, contratos aplicáveis e medidas adequadas à LGPD antes da produção.</p>
-      <h3>6. Contato</h3>
-      <p>Responsável: Nailson Lima. Para exercer direitos, utilize os canais oficiais de contato do projeto.</p>
-    `
+function refresh(){
+  purgeOld();
+  const w = ws();
+  const open = w.tasks.filter(t=>t.status!=='Concluída').length;
+  $('#m-open').textContent = open;
+  $('#bar-open').style.width = Math.min(100, open*10)+'%';
+  $('#m-open-hint').textContent = open ? (open+' em aberto · '+w.tasks.filter(isOverdue).length+' vencidas') : 'Nenhuma tarefa registrada';
+  const scores = w.tasks.filter(t=>t.status!=='Concluída').map(computeRisk);
+  const avg = scores.length ? (scores.reduce((a,b)=>a+b,0)/scores.length) : 0;
+  $('#m-risk').innerHTML = scores.length ? avg.toFixed(1)+'<small>/10</small>' : '—';
+  $('#m-risk-hint').textContent = scores.length ? 'Média das tarefas abertas' : 'Calculado a partir de tarefas locais';
+  $('#m-evidence').textContent = w.evidence.length;
+  $('#m-accept').textContent = w.acceptances.length;
+  $('#role-badge').textContent = role();
+  $('#pill-status').textContent = demoOn() ? '● demo' : '● local-first';
+  $('#footer-state').textContent = 'Workspace: '+w.name;
+  renderRecent(); renderTasks(); renderEvidence(); renderSnaps(); renderPlayLogs(); renderAcceptances(); renderWorkspaces(); renderInsights();
+}
+
+function renderRecent(){
+  const el = $('#recent'); const w = ws();
+  el.innerHTML = w.logs.length ? w.logs.slice(0,8).map(x=>`<div class="item"><strong>${esc(x.text)}</strong><small>${fmt(x.at)} · ${esc(x.type||'info')}</small></div>`).join('') : '<div class="empty"><span class="ico">◌</span>Ainda não há atividade registrada neste workspace.</div>';
+}
+
+function renderInsights(){
+  const el = $('#insights'); const w = ws();
+  const open = w.tasks.filter(t=>t.status!=='Concluída');
+  const overdue = open.filter(isOverdue);
+  const critical = open.filter(t=>t.priority==='Crítica' || computeRisk(t)>=8);
+  const noOwner = open.filter(t=>!t.owner);
+  const items = [];
+  if(!w.tasks.length) items.push({t:'Nenhuma tarefa ainda',d:'Registre achados para priorizar com o motor de risco.',k:'info'});
+  if(critical.length) items.push({t:critical.length+' tarefa(s) de risco crítico',d:'Priorize mitigação imediata e revise controles compensatórios.',k:'danger'});
+  if(overdue.length) items.push({t:overdue.length+' tarefa(s) vencida(s) de SLA',d:'Reatribua prazo ou registre aceite de risco residual.',k:'danger'});
+  if(noOwner.length) items.push({t:noOwner.length+' tarefa(s) sem responsável',d:'Defina responsável para evitar perda de rastreabilidade.',k:'info'});
+  if(w.evidence.length===0) items.push({t:'Sem evidências registradas',d:'Anexe metadados + SHA-256 para sustentar relatórios.',k:'info'});
+  if(w.acceptances.length===0) items.push({t:'Nenhum aceite registrado',d:'Registre aceite eletrônico antes de liberar acesso comercial.',k:'info'});
+  if(!items.length) items.push({t:'Operação em dia',d:'Nenhum alerta local. Continue registrando evidências e revisões.',k:'ok'});
+  el.innerHTML = items.map(i=>`<div class="notice ${i.k==='danger'?'danger':i.k==='ok'?'ok':'info'}" style="margin:0">${esc(i.t)}<div class="small" style="margin-top:2px">${esc(i.d)}</div></div>`).join('');
+}
+
+function renderTasks(){
+  const el = $('#tasks'); const w = ws();
+  const filter = ($('#task-filter')?.value||'').toLowerCase().trim();
+  const sort = $('#task-sort')?.value || 'risk';
+  let list = w.tasks.slice();
+  if(filter) list = list.filter(t => [t.title,t.asset,t.owner,t.notes].some(v => (v||'').toLowerCase().includes(filter)));
+  list.sort((a,b)=>{
+    if(sort==='risk') return computeRisk(b)-computeRisk(a);
+    if(sort==='due') return slaDue(a).localeCompare(slaDue(b));
+    return (b.updated||b.created||'').localeCompare(a.updated||a.created||'');
+  });
+  el.innerHTML = list.length ? list.map(t=>{
+    const r = computeRisk(t); const rc = riskClass(r);
+    const due = slaDue(t); const late = isOverdue(t);
+    return `<div class="item">
+      <div class="row auto" style="justify-content:space-between">
+        <div style="flex:1;min-width:0">
+          <strong>${esc(t.title)}</strong>
+          <small>${esc(t.asset||'Ativo não informado')} · ${esc(t.owner||'Sem responsável')} · prazo ${esc(due||'não definido')}${late?' <span class="pill red" style="margin-left:6px">vencida</span>':''}</small>
+        </div>
+        <span class="pill ${rc}">risco ${r.toFixed(1)}</span>
+        <span class="pill">${esc(t.priority)}</span>
+        <span class="pill">${esc(t.status)}</span>
+      </div>
+      ${t.notes ? `<p class="small" style="margin:8px 0 0">${esc(t.notes)}</p>`:''}
+      <div class="module-actions" style="margin-top:8px">
+        <button data-edit="${t.id}" ${can('write')?'':'disabled'}>Editar</button>
+        <button data-done="${t.id}" ${can('write')?'':'disabled'}>Concluir</button>
+        <button class="danger" data-del="${t.id}" ${can('delete')?'':'disabled'}>Excluir</button>
+      </div>
+    </div>`;
+  }).join('') : '<div class="empty"><span class="ico">◌</span>Nenhuma tarefa registrada. Use o formulário acima.</div>';
+
+  el.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>{
+    if(!guard('write','editar')) return;
+    const t = w.tasks.find(x=>x.id===b.dataset.edit); if(!t) return;
+    ['title','priority','exploit','exposure','dataFactor','controls','owner','due','status','asset','notes'].forEach(k=>{
+      const elm = document.getElementById('task-'+k); if(elm) elm.value = t[k] ?? elm.value;
+    });
+    $('#task-id').value = t.id;
+    $('#task-hint').textContent = 'Editando tarefa existente';
+    go('remediation');
+  });
+  el.querySelectorAll('[data-done]').forEach(b=>b.onclick=()=>{
+    if(!guard('write','concluir')) return;
+    const t = w.tasks.find(x=>x.id===b.dataset.done);
+    if(t){ t.status='Concluída'; t.updated=nowISO(); log('Tarefa concluída: '+t.title,'task'); fireWebhook('task.completed', t); }
+  });
+  el.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{
+    if(!guard('delete','excluir')) return;
+    if(confirm('Excluir esta tarefa local?')){
+      w.tasks = w.tasks.filter(x=>x.id!==b.dataset.del);
+      log('Tarefa removida','task');
+    }
+  });
+}
+
+$('#task-form').addEventListener('submit', e=>{
+  e.preventDefault();
+  if(!guard('write','salvar tarefa')) return;
+  const title = $('#task-title').value.trim();
+  if(!title){ toast('Informe o título do achado.','err'); $('#task-title').focus(); return; }
+  const id = $('#task-id').value;
+  const t = { id: id||uid(), title, priority: $('#task-priority').value, status: $('#task-status').value, exploit: $('#task-exploit').value, exposure: $('#task-exposure').value, dataFactor: $('#task-data').value, controls: parseInt($('#task-controls').value||'0',10), owner: $('#task-owner').value.trim(), due: $('#task-due').value, asset: $('#task-asset').value.trim(), notes: $('#task-notes').value.trim(), created: nowISO(), updated: nowISO() };
+  const w = ws();
+  const idx = w.tasks.findIndex(x=>x.id===t.id);
+  if(idx>=0){ t.created = w.tasks[idx].created; w.tasks[idx]=t; } else w.tasks.unshift(t);
+  e.target.reset(); $('#task-id').value=''; $('#task-hint').textContent='';
+  log((idx>=0?'Tarefa atualizada: ':'Tarefa criada: ')+t.title,'task');
+  fireWebhook(idx>=0?'task.updated':'task.created', t);
+  toast('Tarefa salva. Risco calculado: '+computeRisk(t).toFixed(1),'ok');
+});
+$('#task-clear').onclick = ()=>{ $('#task-form').reset(); $('#task-id').value=''; $('#task-hint').textContent=''; };
+$('#task-filter')?.addEventListener('input', renderTasks);
+$('#task-sort')?.addEventListener('change', renderTasks);
+
+$('#evidence-form').addEventListener('submit', async e=>{
+  e.preventDefault();
+  if(!guard('write','registrar evidência')) return;
+  const title = $('#ev-title').value.trim();
+  if(!title){ toast('Informe a descrição da evidência.','err'); return; }
+  const f = $('#ev-file').files[0];
+  let hash='', fileName='', fileSize=0;
+  if(f){
+    fileName=f.name; fileSize=f.size;
+    try{ const buf = await f.arrayBuffer(); const h = await crypto.subtle.digest('SHA-256', buf); hash = [...new Uint8Array(h)].map(b=>b.toString(16).padStart(2,'0')).join(''); }
+    catch(err){ toast('Falha ao calcular SHA-256: '+err.message,'err'); return; }
   }
+  ws().evidence.unshift({ id: uid(), title, source: $('#ev-source').value.trim(), control: $('#ev-control').value.trim(), notes: $('#ev-notes').value.trim(), fileName, fileSize, hash, at: nowISO() });
+  e.target.reset();
+  log('Evidência registrada: '+title,'evidence');
+  toast('Evidência registrada.','ok');
+});
+function renderEvidence(){
+  const el = $('#evidence-list'); const w = ws();
+  el.innerHTML = w.evidence.length ? w.evidence.map(x=>`
+    <div class="item">
+      <strong>${esc(x.title)}</strong>
+      <small>${esc(x.source||'Origem não informada')} · ${esc(x.control||'Controle não informado')} · ${fmt(x.at)}</small>
+      <p class="small">${esc(x.fileName||'Sem arquivo anexado')} ${x.fileSize?('· '+Math.round(x.fileSize/1024)+' KB'):''}</p>
+      <div class="sig-box">${esc(x.hash||'Hash não calculado')}</div>
+      <div class="module-actions" style="margin-top:8px"><button class="danger" data-evidence-del="${x.id}" ${can('delete')?'':'disabled'}>Remover</button></div>
+    </div>`).join('') : '<div class="empty"><span class="ico">◌</span>Nenhuma evidência registrada.</div>';
+  el.querySelectorAll('[data-evidence-del]').forEach(b=>b.onclick=()=>{
+    if(!guard('delete','remover evidência')) return;
+    if(confirm('Remover metadados desta evidência?')){
+      w.evidence = w.evidence.filter(x=>x.id!==b.dataset.evidenceDel);
+      log('Registro de evidência removido','evidence');
+    }
+  });
+}
+$('#ev-crypto-warn').style.display = hasCrypto ? 'none' : 'block';
+
+$('#snap-form').addEventListener('submit', e=>{
+  e.preventDefault();
+  if(!guard('write','salvar snapshot')) return;
+  const name = $('#snap-name').value.trim();
+  const lines = [...new Set($('#snap-data').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean))].sort();
+  if(!name || !lines.length){ toast('Informe nome e ao menos uma linha.','err'); return; }
+  ws().snaps.unshift({ id: uid(), name, lines, at: nowISO() });
+  e.target.reset();
+  log('Snapshot salvo: '+name,'snap');
+});
+function renderSnaps(){
+  const el = $('#snap-list'); const w = ws();
+  el.innerHTML = w.snaps.length ? w.snaps.map(s=>`
+    <div class="item">
+      <strong>${esc(s.name)}</strong>
+      <small>${fmt(s.at)} · ${s.lines.length} entradas</small>
+      <p class="small">${s.lines.slice(0,12).map(esc).join('<br>')}${s.lines.length>12?'…':''}</p>
+      <div class="module-actions" style="margin-top:8px"><button class="danger" data-snap-del="${s.id}" ${can('delete')?'':'disabled'}>Excluir</button></div>
+    </div>`).join('') : '<div class="empty"><span class="ico">◌</span>Nenhum snapshot salvo.</div>';
+  el.querySelectorAll('[data-snap-del]').forEach(b=>b.onclick=()=>{
+    if(!guard('delete','excluir snapshot')) return;
+    ws().snaps = ws().snaps.filter(x=>x.id!==b.dataset.snapDel);
+    log('Snapshot removido','snap');
+  });
+}
+$('#snap-compare').onclick = ()=>{
+  const w = ws(); const el = $('#snap-result');
+  if(w.snaps.length < 2){ el.innerHTML = '<div class="notice">Salve pelo menos dois snapshots para comparar.</div>'; return; }
+  const [a,b] = w.snaps;
+  const added = a.lines.filter(x=>!b.lines.includes(x));
+  const removed = b.lines.filter(x=>!a.lines.includes(x));
+  el.innerHTML = `<div class="item">
+    <strong>Comparação</strong>
+    <small>Novo: ${esc(a.name)} (${fmt(a.at)}) × Base: ${esc(b.name)} (${fmt(b.at)})</small>
+    <div class="grid-2" style="margin-top:10px">
+      <div><div class="pill green">+ ${added.length} adicionados</div><p class="small">${added.map(esc).join('<br>')||'nenhum'}</p></div>
+      <div><div class="pill red">− ${removed.length} removidos</div><p class="small">${removed.map(esc).join('<br>')||'nenhum'}</p></div>
+    </div></div>`;
+  log('Snapshots comparados','snap');
 };
-function openLegal(kind){
-  const doc = LEGAL[kind];
-  if (!doc) return;
-  $("legal-title").textContent = doc.title;
-  $("legalContent").innerHTML = doc.html;
-  show("screen-legal");
-  setTimeout(() => $("legal-title").focus?.(), 50);
+
+$$('[data-play]').forEach(b=>b.onclick=()=>{
+  if(!guard('write','registrar playbook')) return;
+  const label = b.dataset.playLabel || b.dataset.play;
+  log('Playbook registrado: '+label,'playbook');
+  toast('Playbook registrado: '+label,'ok');
+});
+function renderPlayLogs(){
+  const el = $('#play-log'); const w = ws();
+  const logs = w.logs.filter(x=>x.type==='playbook');
+  el.innerHTML = logs.length ? logs.slice(0,20).map(x=>`<div class="item"><strong>${esc(x.text)}</strong><small>${fmt(x.at)}</small></div>`).join('') : '<div class="empty"><span class="ico">◌</span>Nenhum playbook registrado.</div>';
 }
-document.querySelectorAll('[data-legal]').forEach(a => {
-  a.addEventListener("click", (e) => { e.preventDefault(); openLegal(a.dataset.legal); });
-});
-$("btnBackFromLegal").addEventListener("click", () => {
-  if (state.user) show("screen-editor"); else show("screen-login");
-});
 
-/* ============================================================
-   LOGIN
-   ============================================================ */
-$("acceptTerms").addEventListener("change", () => {
-  const accepted = $("acceptTerms").checked;
-  $("btnLogin").disabled = !accepted;
-  // O botão fica clicável após o aceite; o próprio clique informa se o SDK
-  // do Supabase não carregou, em vez de parecer que está travado.
-  if ($("btnGoogleLogin")) $("btnGoogleLogin").disabled = !accepted;
-});
-let supabaseClient = null;
-let authSession = null;
-const supabaseConfigured = () => window.supabase?.createClient
-  && /^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(LIMA_CONFIG.supabaseUrl)
-  && !LIMA_CONFIG.supabaseUrl.includes("SEU-PROJETO")
-  && LIMA_CONFIG.supabaseAnonKey && !LIMA_CONFIG.supabaseAnonKey.includes("SUA_CHAVE");
-
-if (supabaseConfigured()) {
-  supabaseClient = window.supabase.createClient(LIMA_CONFIG.supabaseUrl, LIMA_CONFIG.supabaseAnonKey, {
-    auth: { persistSession:true, autoRefreshToken:true, detectSessionInUrl:true, flowType:"pkce" }
+$('#doc-form').addEventListener('submit', async e=>{
+  e.preventDefault();
+  if(!guard('export','gerar relatório')) return;
+  const org = $('#org').value.trim(), scope = $('#scope').value.trim();
+  const fw = $('#framework').value, ass = $('#assessor').value.trim();
+  const raw = $('#controls').value, notes = $('#doc-notes').value.trim();
+  const rows = raw.split(/\r?\n/).filter(x=>x.trim()).map(line=>{
+    const p = line.split('|').map(x=>x.trim());
+    return { control:p[0]||'', status:p[1]||'Não avaliado', evidence:p[2]||'Não informada', action:p[3]||'A definir' };
   });
-  // O evento INITIAL_SESSION só chega depois que o Supabase termina
-  // de recuperar/trocar o código OAuth e restaurar a sessão persistida.
-  // Mantemos um único fluxo de inicialização para evitar corrida entre
-  // getSession() e onAuthStateChange() na volta do Google.
-  supabaseClient.auth.onAuthStateChange((event, session) => {
-    authSession = session;
-    if (session?.user) {
-      const u = session.user;
-      state.user = { id:u.id, name:(u.user_metadata?.full_name || u.user_metadata?.name || u.email || "Usuário").slice(0,80),
-        email:u.email || "", role:"student", provider:"google" };
-      state.termsAcceptedAt = state.termsAcceptedAt || new Date().toISOString();
-      saveState(); renderUser();
-      if (event === "SIGNED_IN" || event === "INITIAL_SESSION" || event === "TOKEN_REFRESHED") show("screen-editor");
-    } else if (event === "INITIAL_SESSION" || event === "SIGNED_OUT") {
-      state.user = null; saveState(); renderUser(); show("screen-login");
-    }
-  });
-} else {
-  $("authStatus").textContent = "Supabase ainda não configurado. O modo local permanece disponível.";
-  $("btnGoogleLogin").disabled = !$("acceptTerms").checked;
-  $("btnGoogleLogin").title = "O login Google depende do carregamento do Supabase.";
-}
-$("btnGoogleLogin").addEventListener("click", async () => {
-  if (!$("acceptTerms").checked) { alert("Aceite os Termos de Uso e a Política de Privacidade para continuar."); return; }
-  if (!supabaseClient) { alert("Configure a URL e a chave publicável do Supabase no arquivo."); return; }
-  $("btnGoogleLogin").disabled = true;
-  $("authStatus").textContent = "Redirecionando para autenticação Google…";
-  const { error } = await supabaseClient.auth.signInWithOAuth({
-    provider:"google",
-    options:{ redirectTo:"https://lima-virtual-pro.github.io/Lima-Redator-Inteligente/", queryParams:{ access_type:"offline", prompt:"select_account" } }
-  });
-  if (error) { $("authStatus").textContent = "Falha no login: " + error.message; $("btnGoogleLogin").disabled=false; }
-});
-$("btnLogin").addEventListener("click", () => {
-  if (!$("acceptTerms").checked) return;
-  const name = $("loginName").value.trim() || ($("loginRole").value === "teacher" ? "Professor(a)" : "Estudante");
-  state.user = { name:name.slice(0,80), role:$("loginRole").value, provider:"local" };
-  state.termsAcceptedAt = new Date().toISOString();
-  saveState(); renderUser(); show("screen-editor"); renderRubricOptions();
-});
-function renderUser(){
-  const el = $("userInfo");
-  if (state.user) {
-    const method = state.user.provider === "google" ? "Google" : "modo local";
-    el.innerHTML = 'Olá, <strong>' + escapeHtml(state.user.name) + '</strong> · ' + method +
-      ' <button type="button" class="link-btn" id="btnLogout" style="margin-left:8px;">Sair</button>';
-    $("btnLogout")?.addEventListener("click", async () => {
-      if (supabaseClient && authSession) await supabaseClient.auth.signOut();
-      else { state.user=null; saveState(); renderUser(); show("screen-login"); }
-    });
-  } else el.textContent = "Desconectado";
-}
-
-/* ============================================================
-   TABS
-   ============================================================ */
-const tabs = Array.from(document.querySelectorAll(".tab"));
-function activateTab(tab){
-  tabs.forEach(t => {
-    const on = t === tab;
-    t.classList.toggle("active", on);
-    t.setAttribute("aria-selected", on ? "true" : "false");
-    t.tabIndex = on ? 0 : -1;
-  });
-  $("pane-editor").classList.toggle("hidden", tab.dataset.tab !== "editor");
-  $("pane-upload").classList.toggle("hidden", tab.dataset.tab !== "upload");
-}
-tabs.forEach(tab => {
-  tab.addEventListener("click", () => activateTab(tab));
-  tab.addEventListener("keydown", (e) => {
-    const i = tabs.indexOf(tab);
-    if (e.key === "ArrowRight" || e.key === "ArrowDown") { e.preventDefault(); const j=(i+1)%tabs.length; tabs[j].focus(); activateTab(tabs[j]); }
-    else if (e.key === "ArrowLeft" || e.key === "ArrowUp") { e.preventDefault(); const j=(i-1+tabs.length)%tabs.length; tabs[j].focus(); activateTab(tabs[j]); }
-    else if (e.key === "Home") { e.preventDefault(); tabs[0].focus(); activateTab(tabs[0]); }
-    else if (e.key === "End") { e.preventDefault(); tabs[tabs.length-1].focus(); activateTab(tabs[tabs.length-1]); }
-  });
-});
-
-/* ============================================================
-   RUBRICAS
-   ============================================================ */
-function renderRubricOptions(){
-  const sel = $("rubric"); sel.innerHTML = "";
-  state.rubrics.forEach(r => {
-    const opt = document.createElement("option");
-    opt.value = r.id; opt.textContent = r.name; sel.appendChild(opt);
-  });
-  updateRubricInfo();
-}
-$("rubric").addEventListener("change", updateRubricInfo);
-function updateRubricInfo(){
-  const r = state.rubrics.find(x => x.id === $("rubric").value);
-  if (!r) { $("rubricInfo").textContent = ""; return; }
-  const total = r.criteria.reduce((a,c) => a + c.weight, 0);
-  $("rubricInfo").textContent = r.criteria.length + " critérios · soma dos pesos: " + total.toFixed(2);
-}
-
-/* ============================================================
-   CONTADORES
-   ============================================================ */
-function updateEssayMetrics(){
-  const value = $("essay").value;
-  const words = value.trim() ? value.trim().split(/\s+/).length : 0;
-  $("charCount").textContent = value.length.toLocaleString("pt-BR");
-  $("wordCountLive").textContent = words.toLocaleString("pt-BR");
-}
-function saveDraft(){
-  try {
-    localStorage.setItem(DRAFT_KEY, JSON.stringify({ text:$("essay").value, theme:$("theme").value, format:$("fmt").value, updatedAt:new Date().toISOString() }));
-    $("draftStatus").textContent = "Rascunho salvo automaticamente neste navegador.";
-  } catch(e) { $("draftStatus").textContent = "Não foi possível salvar o rascunho. Exporte seu texto para evitar perdas."; }
-}
-$("essay").addEventListener("input", () => {
-  if ($("essay").value.length > 10000) $("essay").value = $("essay").value.slice(0,10000);
-  updateEssayMetrics(); saveDraft();
-});
-$("theme").addEventListener("input", saveDraft);
-$("fmt").addEventListener("change", saveDraft);
-try {
-  const draft = JSON.parse(localStorage.getItem(DRAFT_KEY) || "null");
-  if (draft && typeof draft.text === "string" && !$("essay").value) {
-    $("essay").value = draft.text.slice(0,10000);
-    $("theme").value = typeof draft.theme === "string" ? draft.theme.slice(0,120) : "";
-    if (["dissertativa-argumentativa","dissertativa","narrativa","descritiva"].includes(draft.format)) $("fmt").value = draft.format;
-    updateEssayMetrics();
-  }
-} catch(e) { console.warn("Rascunho anterior indisponível", e); }
-$("uploadedText").addEventListener("input", () => {
-  if ($("uploadedText").value.length > 10000) $("uploadedText").value = $("uploadedText").value.slice(0,10000);
-});
-
-/* ============================================================
-   GERAR RASCUNHO
-   ============================================================ */
-$("btnClearDraft").addEventListener("click", () => {
-  if (!confirm("Apagar o texto e o tema deste rascunho? O histórico de avaliações será mantido.")) return;
-  $("essay").value = ""; $("theme").value = "";
-  try { localStorage.removeItem(DRAFT_KEY); } catch(e) {}
-  updateEssayMetrics(); $("draftStatus").textContent = "Rascunho apagado deste navegador.";
-});
-
-$("btnGenerate").addEventListener("click", () => {
-  if ($("essay").value.trim() && !confirm("Substituir o texto atual pelo rascunho de exemplo?")) return;
-  const fmt = $("fmt").value;
-  const theme = ($("theme").value.trim() || "desafios contemporâneos da sociedade brasileira").slice(0,120);
-  const exemplos = {
-    "dissertativa-argumentativa":
-`A questão dos ${theme} constitui um desafio que exige análise cuidadosa. Em primeiro lugar, é fundamental compreender que esse problema não se resolve apenas com medidas pontuais, mas com políticas públicas estruturadas e participação social.\n\nPor um lado, a ausência de investimento adequado agrava o cenário e perpetua desigualdades. Por outro, iniciativas locais demonstram que é possível transformar a realidade quando há articulação entre poder público e comunidade.\n\nPortanto, faz-se necessária a implementação de programas integrados, com metas mensuráveis, acompanhamento transparente e ampla divulgação. Dessa forma, será possível construir uma sociedade mais justa e preparada para os desafios do presente.`,
-    "dissertativa":
-`Os ${theme} representam um tema central para o debate contemporâneo. A análise desse fenômeno revela dimensões econômicas, sociais e culturais que se entrelaçam.\n\nCompreender essas dimensões exige olhar atento para as desigualdades existentes e para as possibilidades de superação. A educação, nesse contexto, ocupa papel estratégico.`,
-    "narrativa":
-`O sol nascia quando Marina percebeu que algo havia mudado. As ruas, antes vazias, agora pulsavam com vozes e passos apressados. Ela caminhou até a praça central, onde uma multidão se reunia em torno de um pequeno palco improvisado.\n\n— Precisamos começar por algum lugar — disse alguém ao microfone.\n\nMarina sorriu. Pela primeira vez em anos, sentiu que o futuro era possível.`,
-    "descritiva":
-`A cidade se estendia diante dos olhos como um mosaico de luzes e sombras. Telhados antigos se misturavam a prédios de vidro, e o cheiro de pão quente escapava das padarias. Nas calçadas, pessoas de todos os tipos cruzavam caminhos, cada uma carregando suas histórias.`
-  };
-  $("essay").value = exemplos[fmt] || exemplos["dissertativa-argumentativa"];
-  $("essay").dispatchEvent(new Event("input"));
-});
-
-/* ============================================================
-   UPLOAD + EXTRAÇÃO (com OCR)
-   ============================================================ */
-const dropzone = $("dropzone");
-const fileInput = $("fileInput");
-dropzone.addEventListener("click", () => fileInput.click());
-dropzone.addEventListener("keydown", (e) => {
-  if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fileInput.click(); }
-});
-["dragenter","dragover"].forEach(ev => dropzone.addEventListener(ev, e => { e.preventDefault(); dropzone.classList.add("over"); }));
-["dragleave","drop"].forEach(ev => dropzone.addEventListener(ev, e => { e.preventDefault(); dropzone.classList.remove("over"); }));
-dropzone.addEventListener("drop", e => {
-  const f = e.dataTransfer.files[0]; if (f) handleFile(f);
-});
-fileInput.addEventListener("change", e => {
-  const f = e.target.files[0]; if (f) handleFile(f);
-});
-
-function setUploadStatus(html){ $("uploadStatus").innerHTML = html; }
-
-async function handleFile(file){
-  setUploadStatus("");
-  $("uploadedText").value = "";
-  $("uploadedMeta").textContent = "";
-  const MAX = 5 * 1024 * 1024;
-  if (file.size > MAX) {
-    setUploadStatus('<div class="alert err">Arquivo maior que 5 MB. Envie um arquivo menor.</div>');
-    return;
-  }
-  const name = sanitizeFileName(file.name).toLowerCase();
-  const ext = name.split(".").pop();
-  const supported = ["txt","docx","pdf","png","jpg","jpeg"];
-  if (!supported.includes(ext)) {
-    setUploadStatus('<div class="alert err">Formato não suportado. Use TXT, DOCX, PDF, PNG ou JPG.</div>');
-    return;
-  }
-  setUploadStatus('<div class="alert warn">Processando <strong>' + escapeHtml(sanitizeFileName(file.name)) + '</strong>…</div>');
-  try {
-    let text = "";
-    let usedOcr = false;
-
-    if (ext === "txt") {
-      text = await readTxt(file);
-    } else if (ext === "docx") {
-      text = await readDocx(file);
-    } else if (ext === "pdf") {
-      const result = await readPdfWithFallbackOcr(file);
-      text = result.text;
-      usedOcr = result.usedOcr;
-    } else if (["png","jpg","jpeg"].includes(ext)) {
-      text = await readImageWithOcr(file);
-      usedOcr = true;
-    }
-
-    text = sanitizeText(text).trim();
-    if (!text) {
-      setUploadStatus('<div class="alert err">Não foi possível extrair texto do arquivo. Verifique se a imagem/PDF tem conteúdo legível.</div>');
-      return;
-    }
-    $("uploadedText").value = text;
-    const meta = text.length.toLocaleString("pt-BR") + " caracteres extraídos · " + sanitizeFileName(file.name) + (usedOcr ? " · OCR aplicado" : "");
-    $("uploadedMeta").textContent = meta;
-    setUploadStatus('<div class="alert ok">Arquivo processado' + (usedOcr ? ' com OCR' : '') + '. Revise o texto extraído antes de analisar.</div>');
-  } catch (err) {
-    console.error(err);
-    setUploadStatus('<div class="alert err">Falha ao processar o arquivo: ' + escapeHtml(err.message || "erro desconhecido") + '.</div>');
-  }
-}
-
-function readTxt(file){
-  return new Promise((resolve, reject) => {
-    const r = new FileReader();
-    r.onload = () => resolve(String(r.result || ""));
-    r.onerror = () => reject(new Error("leitura do TXT falhou"));
-    r.readAsText(file, "UTF-8");
-  });
-}
-
-async function readDocx(file){
-  if (typeof DecompressionStream === "undefined") {
-    throw new Error("navegador sem suporte a DecompressionStream — use navegador moderno");
-  }
-  const buf = await file.arrayBuffer();
-  const entries = parseZip(buf);
-  const doc = entries.find(e => e.name === "word/document.xml");
-  if (!doc) throw new Error("document.xml não encontrado no DOCX");
-  const xmlBytes = await inflateRaw(doc.compressedData, doc.method);
-  const xml = new TextDecoder("UTF-8").decode(xmlBytes);
-  return docxXmlToText(xml);
-}
-
-function docxXmlToText(xml){
-  const paragraphs = xml.split(/<w:p[ >]/).slice(1);
-  const out = paragraphs.map(p => {
-    const texts = Array.from(p.matchAll(/<w:t[^>]*>([\s\S]*?)<\/w:t>/g)).map(m => m[1]);
-    return texts.join("");
-  }).filter(t => t.trim() !== "");
-  return out.join("\n\n");
-}
-
-async function readPdfWithFallbackOcr(file){
-  if (!window.pdfjsLib) {
-    throw new Error("PDF.js não carregou (sem internet?). O processamento de PDF depende do carregamento da biblioteca externa.");
-  }
-  const buf = await file.arrayBuffer();
-  const pdf = await window.pdfjsLib.getDocument({ data: buf }).promise;
-
-  let nativeText = "";
-  for (let i = 1; i <= pdf.numPages; i++) {
-    const page = await pdf.getPage(i);
-    const content = await page.getTextContent();
-    nativeText += content.items.map(it => it.str).join(" ") + "\n\n";
-  }
-  nativeText = nativeText.replace(/\s+/g, " ").trim();
-
-  const minCharsPerPage = 50;
-  if (nativeText.length >= pdf.numPages * minCharsPerPage) {
-    return { text: nativeText, usedOcr: false };
-  }
-
-  if (!window.Tesseract) {
-    throw new Error("PDF parece escaneado, mas Tesseract.js não carregou (sem internet?). OCR indisponível.");
-  }
-  setUploadStatus('<div class="alert warn">PDF escaneado detectado. Aplicando OCR (pode demorar)…</div>');
-  const text = await ocrPdf(pdf);
-  return { text, usedOcr: true };
-}
-
-async function ocrPdf(pdf){
-  const worker = await Tesseract.createWorker("por");
-  let fullText = "";
-  try {
-    for (let i = 1; i <= pdf.numPages; i++) {
-      setUploadStatus('<div class="alert warn">OCR na página ' + i + ' de ' + pdf.numPages + '…</div>');
-      const page = await pdf.getPage(i);
-      const viewport = page.getViewport({ scale: 2.0 });
-      const canvas = document.createElement("canvas");
-      const ctx = canvas.getContext("2d");
-      canvas.width = viewport.width;
-      canvas.height = viewport.height;
-      await page.render({ canvasContext: ctx, viewport }).promise;
-      const { data: { text } } = await worker.recognize(canvas);
-      fullText += text + "\n\n";
-    }
-  } finally {
-    await worker.terminate();
-  }
-  return fullText;
-}
-
-async function readImageWithOcr(file){
-  if (!window.Tesseract) {
-    throw new Error("Tesseract.js não carregou (sem internet?). OCR indisponível.");
-  }
-  setUploadStatus('<div class="alert warn">Aplicando OCR na imagem…</div>');
-  const worker = await Tesseract.createWorker("por");
-  try {
-    const url = URL.createObjectURL(file);
-    const { data: { text } } = await worker.recognize(url);
-    URL.revokeObjectURL(url);
-    return text;
-  } finally {
-    await worker.terminate();
-  }
-}
-
-function parseZip(arrayBuffer){
-  const bytes = new Uint8Array(arrayBuffer);
-  const dv = new DataView(arrayBuffer);
-  const entries = [];
-  let eocd = -1;
-  for (let i = bytes.length - 22; i >= 0 && i >= bytes.length - 65558; i--) {
-    if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
-  }
-  if (eocd < 0) throw new Error("ZIP inválido (EOCD não encontrado)");
-  const cdOffset = dv.getUint32(eocd + 16, true);
-  const cdCount = dv.getUint16(eocd + 10, true);
-  let p = cdOffset;
-  for (let i = 0; i < cdCount; i++) {
-    if (dv.getUint32(p, true) !== 0x02014b50) break;
-    const compMethod = dv.getUint16(p + 10, true);
-    const compSize = dv.getUint32(p + 20, true);
-    const nameLen = dv.getUint16(p + 28, true);
-    const extraLen = dv.getUint16(p + 30, true);
-    const commentLen = dv.getUint16(p + 32, true);
-    const localOffset = dv.getUint32(p + 42, true);
-    const name = new TextDecoder("UTF-8").decode(bytes.slice(p + 46, p + 46 + nameLen));
-    if (dv.getUint32(localOffset, true) !== 0x04034b50) throw new Error("Local header inválido em " + name);
-    const lNameLen = dv.getUint16(localOffset + 26, true);
-    const lExtraLen = dv.getUint16(localOffset + 28, true);
-    const dataStart = localOffset + 30 + lNameLen + lExtraLen;
-    const compressedData = bytes.slice(dataStart, dataStart + compSize);
-    entries.push({ name, method: compMethod, compressedData });
-    p += 46 + nameLen + extraLen + commentLen;
-  }
-  return entries;
-}
-
-async function inflateRaw(data, method){
-  if (method === 0) return data;
-  if (method !== 8) throw new Error("Método de compressão não suportado: " + method);
-  const ds = new DecompressionStream("deflate-raw");
-  const stream = new Blob([data]).stream().pipeThrough(ds);
-  const buf = await new Response(stream).arrayBuffer();
-  return new Uint8Array(buf);
-}
-
-/* ============================================================
-   MOTOR DE ANÁLISE TEXTUAL LOCAL
-   ============================================================ */
-function analyzeText(text, rubric, format){
-  const clean = text.replace(/\s+/g, " ").trim();
-  const paragraphs = text.split(/\n{2,}/).map(p => p.trim()).filter(Boolean);
-  const words = clean ? clean.split(/\s+/) : [];
-  const sentences = clean.split(/[.!?]+/).map(s => s.trim()).filter(Boolean);
-  const wordCount = words.length;
-  const uniqueWords = new Set(words.map(w => w.toLowerCase().replace(/[^\wÀ-ÿ]/g, "")));
-  const lexicalDiversity = wordCount ? uniqueWords.size / wordCount : 0;
-  const avgSentenceLen = sentences.length ? wordCount / sentences.length : 0;
-  const hasConnectives = /\b(portanto|assim|além disso|por outro lado|em primeiro lugar|dessa forma|contudo|entretanto|logo|pois|porque)\b/i.test(clean);
-  const hasProposal = /\b(propõe|propõe-se|faz-se necess[áa]rio|recomenda-se|sugere-se|implementa[çc][ãa]o|pol[íi]tica p[úu]blica|programa)\b/i.test(clean);
-  const hasNarrative = /\b(disse|percebeu|caminhou|sorriu|olhou|sentiu|ent[ãa]o|depois)\b/i.test(clean);
-
-  const baseScore = Math.min(100, 30 + wordCount / 5 + paragraphs.length * 4);
-  const criteriaScores = rubric.criteria.map(c => {
-    let s = baseScore;
-    const n = c.name.toLowerCase();
-    if (n.includes("norma") || n.includes("gram") || n.includes("linguagem")) s = baseScore - (avgSentenceLen > 40 ? 10 : 0);
-    if (n.includes("tema") || n.includes("compreens")) s = hasNarrative || hasProposal || wordCount >= 100 ? baseScore : baseScore - 20;
-    if (n.includes("argument")) s = hasConnectives ? baseScore : baseScore - 12;
-    if (n.includes("coes") || n.includes("coer")) s = hasConnectives ? baseScore : baseScore - 15;
-    if (n.includes("interven") || n.includes("proposta")) s = hasProposal ? baseScore : baseScore - 25;
-    if (n.includes("narrativ") || n.includes("estrutura")) s = hasNarrative || wordCount >= 100 ? baseScore : baseScore - 18;
-    if (n.includes("criativ")) s = lexicalDiversity > 0.4 ? baseScore : baseScore - 10;
-    return { name: c.name, weight: c.weight, description: c.description, score: Math.max(0, Math.min(100, s)) };
-  });
-
-  const weightTotal = criteriaScores.reduce((a, c) => a + c.weight, 0);
-  const total = weightTotal > 0 ? criteriaScores.reduce((a, c) => a + (c.score * c.weight), 0) / weightTotal : 0;
-  const score = Math.max(0, Math.min(100, total));
-
-  const strengths = [];
-  const weaknesses = [];
-  if (paragraphs.length >= 3) strengths.push({ titulo: "Estrutura em parágrafos", trecho: paragraphs[0].slice(0, 120) + "…", motivo: "Texto organizado em blocos, o que favorece a progressão." });
-  if (hasConnectives) strengths.push({ titulo: "Uso de conectivos", trecho: (clean.match(/\b(portanto|assim|além disso|por outro lado|dessa forma)\b/i) || [""])[0], motivo: "Marcadores de coesão presentes." });
-  if (hasProposal && format !== "narrativa") strengths.push({ titulo: "Proposta de intervenção", trecho: "…", motivo: "Apresenta encaminhamento de solução." });
-  if (wordCount >= 150) strengths.push({ titulo: "Desenvolvimento", trecho: "", motivo: "Extensão adequada para o formato." });
-  if (strengths.length === 0) strengths.push({ titulo: "Base inicial", trecho: "", motivo: "Texto existe; há espaço para desenvolver os critérios." });
-
-  if (wordCount < 80) weaknesses.push({ titulo: "Extensão insuficiente", trecho: "", motivo: "Menos de 80 palavras.", sugestao: "Desenvolva cada parágrafo com exemplos e justificativas." });
-  if (paragraphs.length < 2) weaknesses.push({ titulo: "Paragrafação", trecho: "", motivo: "Bloco único.", sugestao: "Divida em introdução, desenvolvimento e conclusão." });
-  if (!hasConnectives) weaknesses.push({ titulo: "Coesão", trecho: "", motivo: "Ausência de conectivos.", sugestao: "Use 'portanto', 'além disso', 'por outro lado'." });
-  if (format === "dissertativa-argumentativa" && !hasProposal) weaknesses.push({ titulo: "Proposta ausente", trecho: "", motivo: "Não há intervenção.", sugestao: "Indique agente, ação, meio e finalidade." });
-  if (weaknesses.length === 0) weaknesses.push({ titulo: "Refinamento", trecho: "", motivo: "Sem falhas críticas detectadas.", sugestao: "Revise estilo e precisão vocabular." });
-
-  const suggestions = [];
-  if (!hasConnectives) suggestions.push("Introduza conectivos entre parágrafos e frases.");
-  if (format === "dissertativa-argumentativa" && !hasProposal) suggestions.push("Inclua proposta de intervenção com agente, ação, meio e finalidade.");
-  if (avgSentenceLen > 40) suggestions.push("Reduza o tamanho médio das frases para melhorar a clareza.");
-  if (lexicalDiversity < 0.35 && wordCount > 60) suggestions.push("Amplie o vocabulário para evitar repetições.");
-  if (suggestions.length === 0) suggestions.push("Texto consistente; refine a originalidade e a precisão dos exemplos.");
-
-  return { score: Math.round(score*10)/10, criteria: criteriaScores, strengths, weaknesses, suggestions, wordCount, paragraphs: paragraphs.length };
-}
-
-/* ============================================================
-   AVALIAÇÃO + RESULTADO
-   ============================================================ */
-let currentEvaluation = null;
-
-async function evaluateEssay(text, source){
-  const clean = sanitizeText(text).trim();
-  if (!clean || clean.length < 20) { alert("Texto muito curto para analisar (mínimo 20 caracteres)."); return; }
-  const rubric = state.rubrics.find(r => r.id === $("rubric").value) || state.rubrics[0];
-  const format = source === "editor" ? $("fmt").value : "dissertativa-argumentativa";
-  const theme = source === "editor" ? $("theme").value.trim().slice(0,120) : "";
-  const buttons = [$("btnEvaluateEditor"), $("btnEvaluateUpload")];
-  buttons.forEach(b => { if (b) b.disabled=true; });
-  const previousLabels = buttons.map(b => b?.textContent);
-  buttons.forEach(b => { if (b) b.textContent="⏳ Analisando…"; });
-  try {
-    let result, engine = "local";
-    if (supabaseClient && authSession?.access_token && state.user?.provider === "google") {
-      const { data, error } = await supabaseClient.functions.invoke(LIMA_CONFIG.aiFunctionName, {
-        body:{ essay:clean, theme, format, rubric:{name:rubric.name,criteria:rubric.criteria} }
-      });
-      if (error) throw new Error(error.message || "Não foi possível acessar o serviço de IA.");
-      if (!data || !Array.isArray(data.criteria) || typeof data.score !== "number") throw new Error("Resposta da IA inválida.");
-      result = data; engine = "openai";
-    } else {
-      result = analyzeText(clean, rubric, format);
-    }
-    currentEvaluation = {
-      id:uid(), createdAt:new Date().toISOString(),
-      userName:state.user ? state.user.name : "Anônimo",
-      userRole:state.user ? state.user.role : "student",
-      source, format, theme, rubricId:rubric.id, rubricName:rubric.name,
-      text:clean, score:result.score, criteria:result.criteria,
-      strengths:result.strengths || [], weaknesses:result.weaknesses || [],
-      suggestions:result.suggestions || [], wordCount:result.wordCount ?? clean.split(/\\s+/).filter(Boolean).length,
-      paragraphs:result.paragraphs ?? clean.split(/\\n{2,}/).filter(x=>x.trim()).length,
-      engine, aiReview:engine==="openai" ? {
-        overallFeedback:result.overallFeedback, thesis:result.thesis,
-        argumentation:result.argumentation, language:result.language,
-        intervention:result.intervention, nextSteps:result.nextSteps || []
-      } : null,
-      teacherScore:null, teacherComment:null
-    };
-    renderResult(currentEvaluation);
-    show("screen-result");
-  } catch (err) {
-    console.error("Falha na avaliação por IA:",err);
-    alert("Não foi possível concluir a avaliação por IA: " + (err.message || "erro desconhecido") +
-      "\\n\\nVerifique o login Google, a implantação da Edge Function e os Secrets do Supabase. Nenhuma nota de IA foi inventada.");
-  } finally {
-    buttons.forEach((b,i) => { if (b) { b.disabled=false; b.textContent=previousLabels[i] || "Analisar redação"; } });
-  }
-}
-
-function renderResult(ev){
-  currentEvaluation = ev;
-  const nota = ev.teacherScore != null ? ev.teacherScore : ev.score;
-  $("scoreValue").textContent = fmtNum(nota) + " de 100";
-  $("scoreBar").style.width = nota + "%";
-  $("resFormat").textContent = ev.format;
-  $("resSource").textContent = ev.source === "editor" ? "Editor" : "Upload";
-  $("resRubric").textContent = ev.rubricName;
-  const themeLine = $("resTheme"); if (themeLine) themeLine.textContent = ev.theme || "Não informado";
-  $("aiDisclaimer").textContent = (ev.engine === "openai"
-    ? "Análise com IA generativa (OpenAI), estruturada por rubrica e evidências textuais"
-    : "Análise local heurística — não equivale a uma correção por IA generativa") +
-    " em " + new Date(ev.createdAt).toLocaleString("pt-BR") + ". Revisão humana recomendada.";
-  const deep = $("aiDeepReview"), deepContent = $("aiDeepReviewContent");
-  if (ev.aiReview) {
-    deep.hidden = false; deepContent.replaceChildren();
-    const blocks = [
-      ["Síntese geral",ev.aiReview.overallFeedback],["Tese e atendimento ao tema",ev.aiReview.thesis],
-      ["Argumentação e repertório",ev.aiReview.argumentation],["Linguagem e norma-padrão",ev.aiReview.language],
-      ["Proposta de intervenção",ev.aiReview.intervention]
-    ];
-    blocks.forEach(([heading,body]) => {
-      if (!body) return;
-      const section=document.createElement("section");
-      const h=document.createElement("h3"); h.textContent=heading;
-      const p=document.createElement("p"); p.textContent=body;
-      section.append(h,p); deepContent.append(section);
-    });
-    if (ev.aiReview.nextSteps?.length) {
-      const h=document.createElement("h3"); h.textContent="Plano de revisão prioritário"; deepContent.append(h);
-      const ol=document.createElement("ol");
-      ev.aiReview.nextSteps.forEach(item=>{const li=document.createElement("li");li.textContent=item;ol.append(li);});
-      deepContent.append(ol);
-    }
-  } else { deep.hidden=true; deepContent.replaceChildren(); }
-
-  const crit = $("criteriaList"); crit.innerHTML = "";
-  ev.criteria.forEach(c => {
-    const wrap = document.createElement("div"); wrap.className = "crit";
-    wrap.innerHTML =
-      '<div class="crit-head"><span><strong>' + escapeHtml(c.name) + '</strong> · peso ' + c.weight.toFixed(2) +
-      '</span><span>' + fmtNum(c.score) + '/100</span></div>' +
-      '<div class="bar" aria-hidden="true"><i style="width:' + c.score + '%"></i></div>' +
-      '<div class="muted">' + escapeHtml(c.description) + '</div>';
-    crit.appendChild(wrap);
-  });
-
-  const st = $("strengthsList"); st.innerHTML = "";
-  if (!ev.strengths.length) st.innerHTML = '<p class="muted">Nenhum ponto forte detectado.</p>';
-  ev.strengths.forEach(s => {
-    const d = document.createElement("div"); d.className = "strength";
-    d.innerHTML = '<strong>' + escapeHtml(s.titulo) + '</strong>' + escapeHtml(s.motivo) +
-      (s.trecho ? '<div class="quote">"' + escapeHtml(s.trecho) + '"</div>' : "");
-    st.appendChild(d);
-  });
-
-  const wk = $("weaknessesList"); wk.innerHTML = "";
-  if (!ev.weaknesses.length) wk.innerHTML = '<p class="muted">Nenhum ponto fraco detectado.</p>';
-  ev.weaknesses.forEach(w => {
-    const d = document.createElement("div"); d.className = "weakness";
-    d.innerHTML = '<strong>' + escapeHtml(w.titulo) + '</strong>' + escapeHtml(w.motivo) +
-      (w.sugestao ? '<div class="quote">Sugestão: ' + escapeHtml(w.sugestao) + '</div>' : "");
-    wk.appendChild(d);
-  });
-
-  const sg = $("suggestionsList"); sg.innerHTML = "";
-  ev.suggestions.forEach(s => {
-    const d = document.createElement("div"); d.className = "suggestion";
-    d.innerHTML = '<strong>Sugestão</strong>' + escapeHtml(s);
-    sg.appendChild(d);
-  });
-
-  const tc = $("teacherCard");
-  const isTeacher = state.user && state.user.role === "teacher";
-  tc.classList.toggle("hidden", !isTeacher);
-  if (isTeacher) {
-    $("teacherScore").value = ev.teacherScore != null ? ev.teacherScore : "";
-    $("teacherComment").value = ev.teacherComment || "";
-    $("teacherStatus").innerHTML = "";
-  }
-
-  // Cabeçalho de impressão com logomarca
-  $("printHeader").innerHTML =
-    '<svg class="print-logo" viewBox="0 0 380 100" aria-hidden="true"><use href="#lima-lockup"/></svg>' +
-    '<div class="muted">Resultado da análise · ' + escapeHtml(ev.format) + ' · ' +
-    new Date(ev.createdAt).toLocaleString("pt-BR") + '</div>' +
-    '<div class="muted">Usuário: ' + escapeHtml(ev.userName) + ' · Rubrica: ' + escapeHtml(ev.rubricName) + '</div>';
-}
-
-$("btnEvaluateEditor").addEventListener("click", () => evaluateEssay($("essay").value, "editor"));
-$("btnEvaluateUpload").addEventListener("click", () => evaluateEssay($("uploadedText").value, "upload"));
-
-/* ============================================================
-   REVISÃO DO PROFESSOR
-   ============================================================ */
-$("btnTeacherSave").addEventListener("click", () => {
-  if (!currentEvaluation) return;
-  if (!(state.user && state.user.role === "teacher")) return;
-  const raw = $("teacherScore").value.trim();
-  if (raw === "") { $("teacherStatus").innerHTML = '<div class="alert err">Informe uma nota.</div>'; return; }
-  const n = Number(raw);
-  if (!Number.isFinite(n) || n < 0 || n > 100) { $("teacherStatus").innerHTML = '<div class="alert err">Nota deve estar entre 0 e 100.</div>'; return; }
-  currentEvaluation.teacherScore = Math.round(n*10)/10;
-  currentEvaluation.teacherComment = $("teacherComment").value.slice(0,2000);
-  saveEvaluation(currentEvaluation);
-  renderResult(currentEvaluation);
-  $("teacherStatus").innerHTML = '<div class="alert ok">Revisão salva.</div>';
-});
-
-function saveEvaluation(ev){
-  const idx = state.evaluations.findIndex(e => e.id === ev.id);
-  if (idx >= 0) state.evaluations[idx] = ev;
-  else state.evaluations.push(ev);
-  saveState();
-}
-
-/* ============================================================
-   NAVEGAÇÃO
-   ============================================================ */
-$("btnBackEditor").addEventListener("click", () => show("screen-editor"));
-$("btnHistory").addEventListener("click", () => { renderHistory(); show("screen-history"); });
-$("btnBackFromHistory").addEventListener("click", () => {
-  if (currentEvaluation) show("screen-result"); else show("screen-editor");
-});
-$("btnClearHistory").addEventListener("click", () => {
-  if (!confirm("Remover todo o histórico local? Esta ação não pode ser desfeita.")) return;
-  state.evaluations = []; saveState(); renderHistory();
-});
-
-/* ============================================================
-   EXPORTAR MARKDOWN
-   ============================================================ */
-function evaluationToMarkdown(ev){
-  const linhas = [];
-  linhas.push("# " + BRAND.full + " — Resultado da análise");
-  linhas.push("");
-  linhas.push("**Data:** " + new Date(ev.createdAt).toLocaleString("pt-BR"));
-  linhas.push("**Usuário:** " + ev.userName + " (" + ev.userRole + ")");
-  linhas.push("**Formato:** " + ev.format);
-  if (ev.theme) linhas.push("**Tema:** " + ev.theme);
-  linhas.push("**Fonte:** " + (ev.source === "editor" ? "Editor" : "Upload"));
-  linhas.push("**Rubrica:** " + ev.rubricName);
-  linhas.push("");
-  linhas.push("## Nota: " + fmtNum(ev.teacherScore != null ? ev.teacherScore : ev.score) + "/100" +
-    (ev.teacherScore != null ? " (revisão do professor; IA: " + fmtNum(ev.score) + ")" : ""));
-  linhas.push("");
-  linhas.push("## Competências");
-  ev.criteria.forEach(c => linhas.push("- **" + c.name + "** (" + fmtNum(c.score) + "/100, peso " + c.weight.toFixed(2) + "): " + c.description));
-  linhas.push("");
-  linhas.push("## Pontos fortes");
-  ev.strengths.forEach(s => linhas.push("- **" + s.titulo + "** — " + s.motivo + (s.trecho ? " (\"" + s.trecho + "\")" : "")));
-  linhas.push("");
-  linhas.push("## Pontos a melhorar");
-  ev.weaknesses.forEach(w => linhas.push("- **" + w.titulo + "** — " + w.motivo + (w.sugestao ? " Sugestão: " + w.sugestao : "")));
-  linhas.push("");
-  linhas.push("## Sugestões");
-  ev.suggestions.forEach(s => linhas.push("- " + s));
-  if (ev.teacherComment) { linhas.push(""); linhas.push("## Comentário do professor"); linhas.push(ev.teacherComment); }
-  linhas.push("");
-  linhas.push("> Análise automatizada por indicadores textuais locais. Revisão humana recomendada.");
-  linhas.push("");
-  linhas.push("---");
-  linhas.push(COPYRIGHT);
-  return linhas.join("\n");
-}
-
-function baixarMarkdown(ev){
-  if (!ev) { alert("Nenhuma avaliação selecionada. Analise uma redação primeiro."); return; }
-  const md = evaluationToMarkdown(ev);
-  const blob = new Blob([md], { type: "text/markdown;charset=utf-8" });
+  if(!rows.length){ toast('Informe ao menos um controle.','err'); return; }
+  const meta = { produto:'SecPulse Studio', versao:APP.version, workspace: ws().name, organizacao: org||'Não informada', escopo: scope||'Não informado', referencial: fw, responsavel: ass||'Não informado', emitidoEm: nowISO() };
+  const tableHtml = rows.map(r=>`<tr><td>${esc(r.control)}</td><td>${esc(r.status)}</td><td>${esc(r.evidence)}</td><td>${esc(r.action)}</td></tr>`).join('');
+  const bodyForHash = JSON.stringify({meta, rows, notes});
+  let hash='', hmac='';
+  try{ hash = await sha256Hex(bodyForHash); hmac = await hmacHex(bodyForHash); }
+  catch(err){ toast('Assinatura indisponível: '+err.message,'err'); }
+  const doc = `<!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>Relatório de apoio à conformidade</title><style>body{font:14px/1.6 Arial,sans-serif;color:#172033;max-width:1000px;margin:40px auto;padding:0 24px}h1,h2{color:#123b5d}table{width:100%;border-collapse:collapse}th,td{border:1px solid #ccd5df;padding:8px;text-align:left;vertical-align:top}th{background:#eaf1f7}.note{background:#fff5df;padding:12px;border-left:4px solid #e2a43a}.sig{background:#f1f5f9;border:1px solid #ccd5df;border-radius:8px;padding:10px;font:11px monospace;word-break:break-all}.brand{display:flex;align-items:center;gap:10px;margin-bottom:12px}.brand svg{width:32px;height:32px}</style>
+<div class="brand"><svg viewBox="0 0 96 96"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22d3ee"/><stop offset="1" stop-color="#0e7490"/></linearGradient></defs><rect width="96" height="96" rx="22" fill="#08111f"/><g transform="translate(12,10)"><path d="M36 4 C36 4 60 13 68 18 C68 44 61 62 36 74 C11 62 4 44 4 18 C12 13 36 4 36 4 Z" fill="none" stroke="url(#rg)" stroke-width="5" stroke-linejoin="round"/></g><path d="M28 50 L38 50 L41 43 L46 58 L51 50 L70 50" fill="none" stroke="#6ef0c0" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg><b>SecPulse Studio</b></div>
+<h1>Relatório de apoio à conformidade</h1>
+<p><b>Organização:</b> ${esc(meta.organizacao)}<br><b>Escopo:</b> ${esc(meta.escopo)}<br><b>Referencial:</b> ${esc(meta.referencial)}<br><b>Responsável:</b> ${esc(meta.responsavel)}<br><b>Workspace:</b> ${esc(meta.workspace)}<br><b>Emitido em (UTC):</b> ${esc(meta.emitidoEm)}</p>
+<h2>Controles e evidências</h2><table><thead><tr><th>Controle</th><th>Status</th><th>Evidência</th><th>Lacuna / ação</th></tr></thead><tbody>${tableHtml}</tbody></table>
+<h2>Conclusão e limitações</h2><p>${esc(notes||'Não informadas')}</p>
+<p class="note"><b>Limitação:</b> Documento de apoio gerado a partir de informações fornecidas pelo usuário. Não constitui certificação, parecer jurídico nem validação independente.</p>
+<h2>Assinatura de integridade</h2>
+<div class="sig"><b>SHA-256 do conteúdo:</b> ${esc(hash||'indisponível')}<br><b>HMAC-SHA256 (demonstrativo):</b> ${esc(hmac||'indisponível')}<br><b>Versão:</b> ${esc(APP.version)} · <b>Schema:</b> ${APP.schema}</div>
+<footer>SecPulse Studio 4.0 · Gerado localmente · © Nailson Rodrigues de Lima</footer></html>`;
+  const blob = new Blob([doc], {type:'text/html;charset=utf-8'});
   const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = "lima-redator-" + ev.id + ".md";
-  document.body.appendChild(a); a.click(); document.body.removeChild(a);
-  setTimeout(() => URL.revokeObjectURL(url), 2000);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'SecPulse_Relatorio_'+new Date().toISOString().slice(0,10)+'.html'; a.click();
+  URL.revokeObjectURL(url);
+  $('#doc-result').innerHTML = `<div class="notice ok">Relatório gerado e assinado.<div class="sig-box" style="margin-top:8px"><b>SHA-256:</b> ${esc(hash||'—')}<br><b>HMAC:</b> ${esc(hmac||'—')}</div></div>`;
+  log('Relatório gerado: '+fw,'report');
+});
+$('#doc-print').onclick = ()=>{ toast('Abra o relatório gerado e use Imprimir → Salvar como PDF.','info'); };
+
+$('#accept-form').addEventListener('submit', async e=>{
+  e.preventDefault();
+  if(demoOn()){ toast('Aceite bloqueado no modo demonstração.','err'); return; }
+  if(!guard('accept','registrar aceite')) return;
+  const name = $('#acc-name').value.trim(), email = $('#acc-email').value.trim();
+  const plan = $('#acc-plan').value, value = parseFloat($('#acc-value').value||'0');
+  const docsRaw = $('#acc-docs').value.trim(), checked = $('#acc-check').checked;
+  if(!name || !email || !docsRaw || !checked){ toast('Preencha nome, e-mail, documentos e marque o aceite.','err'); return; }
+  const docs = docsRaw.split(/\r?\n/).filter(Boolean).map(line=>{ const [k, ...rest] = line.split('='); return { nome:(k||'').trim(), conteudo: rest.join('=').trim() }; });
+  const docHashes = {};
+  try{ for(const d of docs){ docHashes[d.nome] = await sha256Hex(d.conteudo||d.nome); } }
+  catch(err){ toast('Falha ao calcular hash dos documentos: '+err.message,'err'); return; }
+  const payload = { name, email, plan, value, docs: docHashes, at: nowISO(), version: APP.version, workspace: ws().name };
+  let hmac='';
+  try{ hmac = await hmacHex(JSON.stringify(payload)); }catch(err){ toast('HMAC indisponível: '+err.message,'err'); }
+  ws().acceptances.unshift({ id: uid(), ...payload, hmac });
+  e.target.reset();
+  log('Aceite registrado: '+name,'acceptance');
+  toast('Aceite registrado com trilha.','ok');
+});
+$('#acc-reset').onclick = ()=>{ $('#accept-form').reset(); };
+function renderAcceptances(){
+  const el = $('#acc-result'); const w = ws();
+  el.innerHTML = w.acceptances.length ? w.acceptances.map(a=>`
+    <div class="item">
+      <strong>${esc(a.name)} · ${esc(a.plan)}</strong>
+      <small>${esc(a.email)} · ${fmt(a.at)} · ${brl(a.value)} · workspace ${esc(a.workspace)}</small>
+      <details style="margin-top:6px"><summary>Comprovante verificável</summary>
+        <div class="sig-box"><b>ID:</b> ${esc(a.id)}<br><b>Versão:</b> ${esc(a.version)}<br><b>HMAC:</b> ${esc(a.hmac||'—')}<br><b>Documentos:</b><br>${Object.entries(a.docs||{}).map(([k,v])=>esc(k)+': '+esc(v)).join('<br>')}</div>
+      </details>
+    </div>`).join('') : '<div class="empty"><span class="ico">◌</span>Nenhum aceite registrado.</div>';
 }
 
-$("btnExportMD").addEventListener("click", () => baixarMarkdown(currentEvaluation));
-
-/* ============================================================
-   EXPORTAR PDF
-   ============================================================ */
-$("btnExportPDF").addEventListener("click", () => {
-  if (!currentEvaluation) { alert("Nenhuma avaliação selecionada. Analise uma redação primeiro."); return; }
-  if (!$("screen-result").classList.contains("active")) show("screen-result");
-  const originalTitle = document.title;
-  document.title = "Lima-Redator-" + (currentEvaluation ? currentEvaluation.id : "") + "-resultado";
-  window.print();
-  setTimeout(() => { document.title = originalTitle; }, 1500);
-});
-window.addEventListener("afterprint", () => {
-  document.title = "Lima — Redator Inteligente";
-});
-
-/* ============================================================
-   HISTÓRICO
-   ============================================================ */
-function renderHistory(){
-  const wrap = $("historyTableWrap");
-  if (!state.evaluations.length) {
-    wrap.innerHTML = '<p class="muted">Nenhuma avaliação registrada.</p>';
-    return;
-  }
-  const rows = state.evaluations.slice().sort((a,b) => b.createdAt.localeCompare(a.createdAt)).map(e => {
-    const nota = e.teacherScore != null ? fmtNum(e.teacherScore) + " (prof.)" : fmtNum(e.score) + " (IA)";
-    return '<tr>' +
-      '<td>' + new Date(e.createdAt).toLocaleString("pt-BR") + '</td>' +
-      '<td>' + escapeHtml(e.format) + '</td>' +
-      '<td>' + escapeHtml(e.source) + '</td>' +
-      '<td>' + escapeHtml(nota) + '</td>' +
-      '<td>' + escapeHtml(e.rubricName) + '</td>' +
-      '<td class="no-print" style="white-space:nowrap;">' +
-        '<button class="ghost small" data-act="view" data-id="' + e.id + '">Abrir</button> ' +
-        '<button class="ghost small" data-act="md" data-id="' + e.id + '">⬇️ MD</button> ' +
-        '<button class="ghost small" data-act="pdf" data-id="' + e.id + '">🖨️ PDF</button>' +
-      '</td>' +
-    '</tr>';
-  }).join("");
-  wrap.innerHTML = '<table><thead><tr><th>Data</th><th>Formato</th><th>Fonte</th><th>Nota</th><th>Rubrica</th><th class="no-print">Ações</th></tr></thead><tbody>' + rows + '</tbody></table>';
-
-  wrap.querySelectorAll('button[data-act]').forEach(btn => {
-    btn.addEventListener("click", () => {
-      const ev = state.evaluations.find(x => x.id === btn.dataset.id);
-      if (!ev) return;
-      if (btn.dataset.act === "md") return baixarMarkdown(ev);
-      if (btn.dataset.act === "pdf") {
-        currentEvaluation = ev;
-        renderResult(ev);
-        show("screen-result");
-        $("btnExportPDF").click();
-        return;
-      }
-      if (btn.dataset.act === "view") {
-        currentEvaluation = ev;
-        renderResult(ev);
-        show("screen-result");
-      }
-    });
+$('#ws-create').onclick = ()=>{
+  if(!guard('settings','criar workspace')) return;
+  const name = $('#ws-name').value.trim();
+  if(!name){ toast('Informe o nome do workspace.','err'); return; }
+  const nw = blankWorkspace(name); nw.role = $('#ws-role').value;
+  state.workspaces.push(nw); state.activeWorkspace = nw.id;
+  $('#ws-name').value='';
+  save(); toast('Workspace criado: '+name,'ok');
+};
+function renderWorkspaces(){
+  const el = $('#ws-list');
+  el.innerHTML = state.workspaces.map(w=>`
+    <div class="item">
+      <div class="row auto" style="justify-content:space-between">
+        <div style="flex:1;min-width:0">
+          <strong>${esc(w.name)} ${w.id===state.activeWorkspace?'<span class="pill green" style="margin-left:6px">ativo</span>':''}</strong>
+          <small>${esc(w.role)} · criado em ${fmt(w.createdAt)} · ${w.tasks.length} tarefas · ${w.evidence.length} evidências</small>
+        </div>
+        <div class="module-actions">
+          ${w.id!==state.activeWorkspace?`<button data-ws-switch="${w.id}">Ativar</button>`:''}
+          <select data-ws-role="${w.id}" style="width:auto" ${w.id===state.activeWorkspace?'':'disabled'}>
+            ${['admin','analista','leitor','auditor'].map(r=>`<option ${r===w.role?'selected':''}>${r}</option>`).join('')}
+          </select>
+          ${state.workspaces.length>1?`<button class="danger" data-ws-del="${w.id}">Excluir</button>`:''}
+        </div>
+      </div>
+    </div>`).join('');
+  el.querySelectorAll('[data-ws-switch]').forEach(b=>b.onclick=()=>{ state.activeWorkspace = b.dataset.wsSwitch; save(); toast('Workspace ativado.','ok'); });
+  el.querySelectorAll('[data-ws-role]').forEach(sel=>sel.onchange=()=>{ const w = state.workspaces.find(x=>x.id===sel.dataset.wsRole); if(w){ w.role = sel.value; save(); } });
+  el.querySelectorAll('[data-ws-del]').forEach(b=>b.onclick=()=>{
+    if(!guard('settings','excluir workspace')) return;
+    if(!confirm('Excluir este workspace e todos os dados locais dele?')) return;
+    state.workspaces = state.workspaces.filter(x=>x.id!==b.dataset.wsDel);
+    if(!state.workspaces.some(x=>x.id===state.activeWorkspace)) state.activeWorkspace = state.workspaces[0].id;
+    save();
   });
 }
 
-/* ============================================================
-   INICIALIZAÇÃO
-   ============================================================ */
-(function init(){
-  renderUser();
-  renderRubricOptions();
-  updateRubricInfo();
-  if (supabaseClient && state.user?.provider === "google") {
-    // A sessão Google será validada pelo evento INITIAL_SESSION.
-    state.user = null;
-    saveState();
-    renderUser();
-    show("screen-login");
-  } else if (state.user) {
-    $("acceptTerms").checked = true;
-    $("btnLogin").disabled = false;
-    show("screen-editor");
-  } else {
-    show("screen-login");
-  }
-})();
+function downloadJSON(obj, name){
+  const blob = new Blob([JSON.stringify(obj,null,2)],{type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href=url; a.download=name; a.click(); URL.revokeObjectURL(url);
+}
+function backup(){
+  if(!guard('export','exportar backup')) return;
+  downloadJSON({ product:'SecPulse Studio', version:APP.version, schema:APP.schema, exportedAt:nowISO(), data:state }, 'SecPulse_Studio_backup.json');
+  log('Backup local exportado','backup');
+}
+$('#btn-backup').onclick = backup;
+$('#btn-backup2').onclick = backup;
+
+$('#restore').onchange = async e=>{
+  const f = e.target.files[0]; if(!f) return;
+  if(!guard('settings','restaurar backup')) return;
+  try{
+    const obj = JSON.parse(await f.text());
+    if(obj.product!=='SecPulse Studio' || !obj.data || !Array.isArray(obj.data.workspaces)) throw new Error('Formato inválido');
+    obj.data.workspaces.forEach(w=>{ ['tasks','evidence','snaps','acceptances','logs'].forEach(k=>{ if(!Array.isArray(w[k])) throw new Error('Campo '+k+' ausente'); }); });
+    if(!confirm('Substituir os dados locais atuais pelo backup?')) return;
+    state = migrate(obj.data); save();
+    const msg = $('#settings-message'); msg.classList.remove('hide'); msg.textContent = 'Backup restaurado com sucesso.';
+    toast('Backup restaurado.','ok');
+  }catch(err){ alert('Não foi possível restaurar: '+err.message); }
+};
+
+$('#demo-toggle').checked = demoOn();
+$('#demo-toggle').onchange = e=>{ setDemo(e.target.checked); log('Modo demonstração '+(e.target.checked?'ativado':'desativado'),'settings'); toast('Modo demonstração '+(e.target.checked?'ativado':'desativado'),'ok'); };
+$('#retention-days').value = retentionDays();
+$('#retention-save').onclick = ()=>{
+  const v = Math.max(1, Math.min(3650, parseInt($('#retention-days').value||'180',10)));
+  localStorage.setItem(APP.retentionKey, String(v));
+  $('#retention-hint').textContent = 'Retenção: '+v+' dias';
+  purgeOld(); save();
+  toast('Retenção atualizada: '+v+' dias','ok');
+};
+$('#webhook-url').value = webhookURL();
+$('#webhook-save').onclick = ()=>{
+  const v = $('#webhook-url').value.trim();
+  if(v && !/^https:\/\//i.test(v)){ toast('Webhook deve usar HTTPS.','err'); return; }
+  localStorage.setItem(APP.webhookKey, v);
+  toast('Webhook salvo.','ok');
+};
+$('#clear-local').onclick = ()=>{
+  if(!guard('settings','apagar dados')) return;
+  if(!confirm('Apagar todos os dados do workspace atual?')) return;
+  const w = ws(); w.tasks=[]; w.evidence=[]; w.snaps=[]; w.acceptances=[]; w.logs=[];
+  save(); toast('Dados do workspace apagados.','ok');
+};
+$('#btn-clear-log').onclick = ()=>{ if(!guard('write','limpar log')) return; ws().logs = []; save(); };
+$('#diag-run').onclick = ()=>{
+  const w = ws();
+  const items = [
+    ['WebCrypto', hasCrypto?'disponível':'indisponível (use HTTPS/localhost)'],
+    ['localStorage', (()=>{try{localStorage.setItem('__t','1');localStorage.removeItem('__t');return 'ok';}catch{return 'bloqueado';}})()],
+    ['Workspaces', String(state.workspaces.length)],
+    ['Workspace ativo', w.name+' ('+w.role+')'],
+    ['Tarefas', String(w.tasks.length)],
+    ['Evidências', String(w.evidence.length)],
+    ['Aceites', String(w.acceptances.length)],
+    ['Retenção', retentionDays()+' dias'],
+    ['Webhook', webhookURL()||'não configurado'],
+    ['Modo demo', demoOn()?'ativo':'desativado'],
+    ['Service worker', ('serviceWorker' in navigator)?'suportado':'não suportado']
+  ];
+  $('#diag-result').innerHTML = items.map(([k,v])=>`<div class="item"><strong>${esc(k)}</strong><small>${esc(v)}</small></div>`).join('');
+  toast('Diagnóstico executado.','ok');
+};
+$('#diag-export').onclick = ()=>{
+  if(!guard('export','exportar diagnóstico')) return;
+  const items = $$('#diag-result .item').map(x=>({k:x.querySelector('strong').textContent, v:x.querySelector('small').textContent}));
+  downloadJSON({ product:'SecPulse Studio', at:nowISO(), diagnostico:items }, 'SecPulse_diagnostico.json');
+};
+
+document.addEventListener('keydown', e=>{ if((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==='b'){ e.preventDefault(); backup(); } });
+
+refresh();
+setDemo(demoOn());
+$('#retention-hint').textContent = 'Retenção: '+retentionDays()+' dias';
+if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
 </html>
