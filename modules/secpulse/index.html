@@ -1,1 +1,971 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#08111f">
+<meta name="description" content="SecPulse Studio 4.0 — plataforma modular de segurança, risco e conformidade com prova auditável, multi-workspace e inteligência local.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 96'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2322d3ee'/%3E%3Cstop offset='1' stop-color='%230e7490'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='96' height='96' rx='22' fill='%2308111f'/%3E%3Cg transform='translate(12,10)' fill='none' stroke='url(%23g)' stroke-width='5' stroke-linejoin='round'%3E%3Cpath d='M36 4 C36 4 60 13 68 18 C68 44 61 62 36 74 C11 62 4 44 4 18 C12 13 36 4 36 4 Z'/%3E%3C/g%3E%3Cpath d='M28 50 L38 50 L41 43 L46 58 L51 50 L70 50' fill='none' stroke='%236ef0c0' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<title>SecPulse Studio 4.0</title>
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#070f1a;--panel:#0f1b2d;--panel2:#14233a;--line:#22354e;
+  --text:#e8f1ff;--muted:#93a8c2;--accent:#42c5f5;--accent2:#6ef0c0;
+  --green:#55d6a5;--amber:#ffc56b;--red:#ff6b85;--purple:#b18cff;
+  --radius:14px;--radius-sm:10px;--shadow:0 8px 24px -8px rgba(0,0,0,.6);
+}
+*{box-sizing:border-box}html,body{height:100%}
+body{margin:0;background:radial-gradient(ellipse at top left,#102742 0,transparent 42%),var(--bg);color:var(--text);font:15px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);border-radius:var(--radius-sm);padding:10px 14px;background:#18314d;color:var(--text);font-weight:650;transition:border-color .15s,background .15s,transform .1s}
+button:hover:not(:disabled){border-color:var(--accent)}
+button:active:not(:disabled){transform:translateY(1px)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--accent);color:#062033;border-color:transparent}
+button.primary:hover:not(:disabled){background:#5fd3ff}
+button.ghost{background:transparent;border-color:var(--line)}
+button.danger{border-color:#7e3045;color:#ffb6c5;background:#2a1420}
+input,select,textarea{width:100%;border:1px solid var(--line);border-radius:var(--radius-sm);background:#081625;color:var(--text);padding:11px;transition:border-color .15s}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(66,197,245,.15)}
+textarea{min-height:95px;resize:vertical}
+label{display:block;color:var(--muted);font-size:13px;margin:0 0 6px;font-weight:550}
+code{font:12px ui-monospace,SFMono-Regular,Menlo,monospace;background:#0a1728;padding:2px 6px;border-radius:6px;border:1px solid var(--line);word-break:break-all}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+header{position:sticky;top:0;z-index:20;background:#091422f2;backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding:10px clamp(12px,3vw,24px);display:flex;align-items:center;gap:14px;justify-content:space-between;min-width:0}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brand .logo{height:38px;width:auto;display:block;flex:0 0 auto}
+.brand .logo-mono{display:none}
+.brand b{font-size:17px;letter-spacing:.04em;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand small{display:block;color:var(--muted);font-size:11px}
+.header-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.layout{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:calc(100vh - 68px)}
+nav{border-right:1px solid var(--line);padding:16px 10px;background:#091422aa;overflow-y:auto}
+nav button{display:flex;align-items:center;width:100%;text-align:left;gap:10px;margin:3px 0;background:transparent;border-color:transparent;color:var(--muted);font-weight:550;padding:10px 12px}
+nav button:hover{background:#12253d;color:var(--text)}
+nav button.active{background:#17314c;color:var(--text);border-color:#2b4b6b}
+nav button[aria-current="page"]{box-shadow:inset 3px 0 0 var(--accent)}
+nav .nav-label{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:#5b7697;padding:14px 12px 6px;font-weight:700}
+main{padding:24px;min-width:0;max-width:1500px;width:100%;margin:0 auto}
+.page{display:none;animation:fade .2s ease}
+.page.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.hero{padding:22px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(120deg,#132b45,#101b2d);margin-bottom:20px}
+.hero h1{margin:0 0 6px;font-size:clamp(22px,3.5vw,32px);line-height:1.2}
+.hero p{margin:0;color:var(--muted);max-width:850px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px;min-width:0;box-shadow:var(--shadow)}
+.card h2,.card h3{margin:0 0 8px}
+.card p{color:var(--muted);margin:0 0 12px}
+.metric{font-size:clamp(26px,4vw,32px);font-weight:750;letter-spacing:-.04em;line-height:1}
+.metric small{font-size:13px;color:var(--muted);font-weight:500;letter-spacing:0}
+.muted{color:var(--muted)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.row>*{flex:1;min-width:0}
+.row.auto>*{flex:0 0 auto}
+.stack{display:grid;gap:12px}
+.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.wide{grid-column:1/-1}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:#20374f;color:#aee5ff;font-size:12px;font-weight:600;white-space:nowrap}
+.pill.green{background:#123a2e;color:#9ff5d3}
+.pill.amber{background:#3a2e12;color:#ffe0ad}
+.pill.red{background:#3a1622;color:#ffb6c5}
+.pill.purple{background:#2a1e3f;color:#d8c8ff}
+.list{display:grid;gap:10px;margin-top:14px}
+.item{border:1px solid var(--line);background:#0b1929;border-radius:12px;padding:14px}
+.item strong{display:block;margin-bottom:2px}
+.item small{color:var(--muted);font-size:12px}
+.empty{padding:22px;border:1px dashed var(--line);border-radius:12px;color:var(--muted);text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px}
+.empty .ico{font-size:32px;opacity:.5}
+.notice{border-left:3px solid var(--amber);padding:10px 14px;background:#2b251a;border-radius:8px;color:#ffe0ad;margin:14px 0;font-size:14px}
+.notice.ok{border-left-color:var(--green);background:#102b27;color:#b9f7df}
+.notice.danger{border-left-color:var(--red);background:#2b151c;color:#ffc0cd}
+.notice.info{border-left-color:var(--accent);background:#0e2436;color:#bfe8ff}
+.iframe-wrap{height:calc(100vh - 160px);min-height:520px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#0b1726;position:relative}
+.iframe-wrap iframe{width:100%;height:100%;border:0;background:#fff;position:relative;z-index:2}
+.iframe-fallback{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;background:#0b1726;z-index:1}
+.iframe-fallback h3{color:var(--text);margin-bottom:8px}
+.iframe-fallback p{color:var(--muted);max-width:400px;margin-bottom:16px}
+.footer{margin-top:28px;border-top:1px solid var(--line);padding:16px 0;color:var(--muted);font-size:12px;line-height:1.6;display:flex;gap:8px;align-items:flex-start;flex-wrap:wrap}
+.footer .mini-logo{width:20px;height:20px;flex:0 0 auto;margin-top:2px}
+.checkline{display:flex;gap:9px;align-items:flex-start}
+.checkline input{width:auto;margin-top:5px;flex:0 0 auto}
+.bar{height:8px;background:#20354c;border-radius:99px;overflow:hidden;margin-top:8px}
+.bar span{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .4s ease}
+.module-actions{display:flex;gap:8px;flex-wrap:wrap}
+.module-link{display:inline-flex;align-items:center;padding:10px 14px;border-radius:10px;border:1px solid #2b4b6b;background:#17314c;color:#dff3ff;text-decoration:none;font-weight:650}
+.module-link:hover{border-color:var(--accent)}
+.small{font-size:12px}.hide{display:none!important}
+.search{position:relative}.search input{padding-left:36px}
+.search::before{content:"⌕";position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:16px;pointer-events:none}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+details summary{cursor:pointer;font-weight:650;padding:4px 0}
+details[open] summary{margin-bottom:8px}
+.banner-demo{background:linear-gradient(90deg,#3a2e12,#2b251a);border-bottom:1px solid #5a4316;color:#ffe0ad;text-align:center;padding:6px 12px;font-size:13px;font-weight:650}
+.toast-stack{position:fixed;right:16px;bottom:16px;z-index:100;display:flex;flex-direction:column;gap:8px;max-width:min(360px,calc(100vw - 32px))}
+.toast{background:#12253d;border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:10px;padding:12px 14px;box-shadow:var(--shadow);animation:slidein .25s ease;font-size:14px}
+.toast.ok{border-left-color:var(--green)}.toast.err{border-left-color:var(--red)}
+@keyframes slidein{from{transform:translateX(20px);opacity:0}to{transform:none;opacity:1}}
+.badge-role{font-size:11px;padding:3px 8px;border-radius:999px;background:#2a1e3f;color:#d8c8ff;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.sig-box{font:11px ui-monospace,monospace;background:#0a1728;border:1px solid var(--line);border-radius:8px;padding:10px;word-break:break-all;color:#9fd8ff;max-height:160px;overflow:auto}
+@media(max-width:900px){
+  .layout{grid-template-columns:1fr}
+  nav{display:flex;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line);padding:8px;gap:5px;scrollbar-width:thin;scroll-snap-type:x proximity;position:sticky;top:60px;z-index:15;background:#091422ee;backdrop-filter:blur(8px)}
+  nav .nav-label{display:none}
+  nav button{width:auto;flex:0 0 auto;white-space:nowrap;margin:0;padding:9px 12px;scroll-snap-align:start;font-size:13px}
+  nav button[aria-current="page"]{box-shadow:inset 0 -3px 0 var(--accent)}
+  main{padding:16px}.formgrid{grid-template-columns:1fr}.wide{grid-column:auto}
+}
+@media(max-width:560px){
+  header{padding:8px 12px;gap:8px}
+  .brand .logo{height:32px}
+  .brand small{font-size:10px}
+  .header-actions .pill{display:none}
+  header button{padding:8px 10px;font-size:13px}
+  .hero{padding:16px}main{padding:12px}.card{padding:14px}
+  .iframe-wrap{min-height:440px;height:calc(100vh - 190px)}
+  .toast-stack{left:12px;right:12px;bottom:12px;max-width:none}
+}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+@media print{.brand .logo{height:28px}header{position:static}}
+</style>
+</head>
+<body>
+<div id="demo-banner" class="banner-demo hide" role="status">MODO DEMONSTRAÇÃO — dados simulados, não usar em produção. Desative em Configurações.</div>
+<header>
+  <div class="brand">
+    <svg class="logo" viewBox="0 0 360 96" role="img" aria-label="SecPulse Studio">
+      <defs>
+        <linearGradient id="spGrad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#22d3ee"/><stop offset="1" stop-color="#0e7490"/>
+        </linearGradient>
+        <linearGradient id="spPulse" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#22d3ee"/><stop offset="1" stop-color="#6ef0c0"/>
+        </linearGradient>
+      </defs>
+      <g transform="translate(6,6)">
+        <path d="M44 4 C44 4 72 14 82 20 C82 48 74 70 44 84 C14 70 6 48 6 20 C16 14 44 4 44 4 Z"
+              fill="none" stroke="url(#spGrad)" stroke-width="6" stroke-linejoin="round"/>
+        <path d="M18 46 L30 46 L34 38 L40 56 L46 46 L70 46"
+              fill="none" stroke="url(#spPulse)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+      <g font-family="Segoe UI, Roboto, Helvetica, Arial, sans-serif" fill="#e8f1ff">
+        <text x="104" y="46" font-size="30" font-weight="900" letter-spacing="-0.5">SEC</text>
+        <text x="164" y="46" font-size="30" font-weight="600" letter-spacing="-0.5" fill="url(#spGrad)">PULSE</text>
+        <text x="104" y="66" font-size="11" font-weight="700" letter-spacing="6" fill="#93a8c2">STUDIO</text>
+      </g>
+    </svg>
+    <div>
+      <b class="sr-only">SecPulse Studio 4.0</b>
+      <small id="brand-sub">Modular Security &amp; Compliance · prova auditável</small>
+    </div>
+  </div>
+  <div class="header-actions row auto">
+    <span class="badge-role" id="role-badge" title="Papel no workspace atual">admin</span>
+    <span class="pill green" id="pill-status" title="Armazenamento local + webhook">● local-first</span>
+    <button id="btn-backup" title="Exportar backup JSON (Ctrl+B)">⭳ Backup</button>
+  </div>
+</header>
 
+<div class="layout">
+<nav aria-label="Módulos" role="navigation">
+  <div class="nav-label">Operação</div>
+  <button class="active" data-page="home" aria-current="page">◈ Visão geral</button>
+  <button data-page="scanner">⌕ Scanner SecPulse</button>
+  <button data-page="inventory">▤ Inventário Digital</button>
+  <button data-page="remediation">✓ Correções</button>
+  <div class="nav-label">Governança</div>
+  <button data-page="compliance">▣ Conformidade Docs</button>
+  <button data-page="evidence">◆ Evidências</button>
+  <button data-page="monitor">↻ Monitor de mudanças</button>
+  <button data-page="incidents">⚑ Playbooks</button>
+  <div class="nav-label">Sistema</div>
+  <button data-page="acceptance">✍ Aceite</button>
+  <button data-page="workspace">◫ Workspace / RBAC</button>
+  <button data-page="settings">⚙ Configurações</button>
+</nav>
+
+<main>
+<section class="page active" id="page-home" aria-labelledby="home-title">
+  <div class="hero">
+    <h1 id="home-title">Segurança com evidências, não apenas alertas.</h1>
+    <p>Priorize achados com motor de risco defensável, registre correções com SLA, gere relatórios assinados e mantenha trilha de auditoria. Dados locais por workspace; Scanner e Inventário mantêm seus próprios serviços.</p>
+    <div class="module-actions" style="margin-top:14px">
+      <button class="primary" data-go="inventory">Abrir inventário</button>
+      <button data-go="remediation">Registrar correção</button>
+      <button data-go="compliance">Gerar documento</button>
+      <button data-go="acceptance">Registrar aceite</button>
+    </div>
+  </div>
+  <div class="grid">
+    <div class="card"><small class="muted">Correções abertas</small><div class="metric" id="m-open">0</div><div class="bar"><span id="bar-open" style="width:0%"></span></div><p class="small muted" style="margin-top:6px" id="m-open-hint">Nenhuma tarefa registrada</p></div>
+    <div class="card"><small class="muted">Risco agregado</small><div class="metric" id="m-risk">—</div><p class="small muted" id="m-risk-hint">Calculado a partir de tarefas locais</p></div>
+    <div class="card"><small class="muted">Evidências</small><div class="metric" id="m-evidence">0</div><p class="small muted">Metadados + SHA-256</p></div>
+    <div class="card"><small class="muted">Aceites registrados</small><div class="metric" id="m-accept">0</div><p class="small muted">Trilha com hash</p></div>
+  </div>
+  <div class="grid-2" style="margin-top:14px">
+    <div class="card">
+      <h2>Fluxo recomendado</h2>
+      <div class="row auto" style="gap:6px"><span class="pill">1 · Identificar</span><span class="pill">2 · Priorizar</span><span class="pill">3 · Corrigir</span><span class="pill">4 · Evidenciar</span><span class="pill">5 · Documentar</span></div>
+      <p class="muted" style="margin-top:12px">O score de prioridade combina severidade, explorabilidade, exposição, criticidade dos dados e controles compensatórios. É heurístico e não substitui avaliação especializada.</p>
+    </div>
+    <div class="card">
+      <h2>Resumo inteligente</h2>
+      <div id="insights" class="stack" aria-live="polite"></div>
+    </div>
+  </div>
+  <div class="card" style="margin-top:14px">
+    <div class="row auto" style="justify-content:space-between;margin-bottom:6px">
+      <h2 style="margin:0">Atividades recentes</h2>
+      <button class="ghost small" id="btn-clear-log">Limpar log</button>
+    </div>
+    <div id="recent" class="list"><div class="empty"><span class="ico">◌</span>Ainda não há atividade registrada neste workspace.</div></div>
+  </div>
+</section>
+
+<section class="page" id="page-scanner" aria-labelledby="scanner-title">
+  <div class="hero">
+    <h1 id="scanner-title">Scanner SecPulse</h1>
+    <p>Módulo independente preservado. Use apenas em ativos próprios ou com autorização formal. Análise heurística; domínio requer backend endurecido.</p>
+    <div class="notice info">Antes de produção: allowlist, bloqueio de SSRF/DNS rebinding, rate limit, autenticação e logs sem segredos.</div>
+    <div class="module-actions" style="margin-top:10px"><a class="module-link" href="modules/secpulse/index.html" target="_blank" rel="noopener">Abrir em nova aba ↗</a></div>
+  </div>
+  <div class="iframe-wrap">
+    <div class="iframe-fallback" id="scanner-fallback">
+      <h3>O módulo Scanner não foi encontrado</h3>
+      <p>O arquivo <code>modules/secpulse/index.html</code> não existe no repositório. Suba a pasta com o scanner para visualizá-lo aqui.</p>
+    </div>
+    <iframe title="SecPulse Scanner" src="modules/secpulse/index.html" loading="lazy" sandbox="allow-scripts allow-same-origin allow-forms allow-popups" onload="this.style.opacity='1'; document.getElementById('scanner-fallback').style.display='none';" onerror="this.style.opacity='0'; document.getElementById('scanner-fallback').style.display='flex';"></iframe>
+  </div>
+</section>
+
+<section class="page" id="page-inventory" aria-labelledby="inv-title">
+  <div class="hero">
+    <h1 id="inv-title">Inventário Digital Lima Virtual</h1>
+    <p>Aplicação oficial Lima Virtual. Autenticação, licença, armazenamento e API permanecem gerenciados pelo Inventário Digital — nada é migrado ou duplicado aqui.</p>
+    <div class="notice">Antes de produção: valide duas contas, upload/download, restauração, lixeira, retenção de 30 dias e exclusão permanente.</div>
+    <div class="module-actions" style="margin-top:10px"><a class="module-link" href="https://lima-virtual-pro.github.io/lima-virtual-inventory/" target="_blank" rel="noopener">Abrir em nova aba ↗</a></div>
+  </div>
+  <div class="iframe-wrap"><iframe title="Inventário Digital Lima Virtual" src="https://lima-virtual-pro.github.io/lima-virtual-inventory/" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+</section>
+
+<section class="page" id="page-remediation" aria-labelledby="rem-title">
+  <div class="hero"><h1 id="rem-title">Remediation Hub</h1><p>Transforme achados em ações com responsável, prazo, prioridade e verificação. O motor local calcula risco combinando severidade, explorabilidade, exposição, dados e controles compensatórios.</p></div>
+  <div class="card">
+    <form id="task-form" class="formgrid" novalidate>
+      <input type="hidden" id="task-id">
+      <div class="wide"><label for="task-title">Achado / tarefa *</label><input id="task-title" required maxlength="180" placeholder="Ex.: Revogar token exposto no GitHub"></div>
+      <div><label for="task-priority">Severidade base</label>
+        <select id="task-priority"><option value="Crítica">Crítica (CVSS ≥ 9)</option><option value="Alta" selected>Alta (7–8.9)</option><option value="Média">Média (4–6.9)</option><option value="Baixa">Baixa (&lt; 4)</option></select></div>
+      <div><label for="task-status">Status</label>
+        <select id="task-status"><option>Aberta</option><option>Em andamento</option><option>Aguardando validação</option><option>Concluída</option></select></div>
+      <div><label for="task-exploit">Explorabilidade</label>
+        <select id="task-exploit"><option value="1.0">Público / trivial</option><option value="0.7" selected>Autenticado / condicional</option><option value="0.4">Interno / difícil</option></select></div>
+      <div><label for="task-exposure">Exposição</label>
+        <select id="task-exposure"><option value="1.0">Internet</option><option value="0.6" selected>VPN / parceiro</option><option value="0.3">Rede interna</option></select></div>
+      <div><label for="task-data">Criticidade dos dados</label>
+        <select id="task-data"><option value="1.2">PII / segredos / financeiro</option><option value="1.0" selected>Operacional</option><option value="0.7">Público</option></select></div>
+      <div><label for="task-controls">Controles compensatórios (0–5)</label><input id="task-controls" type="number" min="0" max="5" value="0"></div>
+      <div><label for="task-owner">Responsável</label><input id="task-owner" maxlength="100" placeholder="Equipe ou pessoa"></div>
+      <div><label for="task-due">Prazo (SLA sugerido se vazio)</label><input id="task-due" type="date"></div>
+      <div class="wide"><label for="task-asset">Ativo / referência</label><input id="task-asset" maxlength="180" placeholder="Repo, domínio, host, serviço"></div>
+      <div class="wide"><label for="task-notes">Plano de correção e evidência do reteste</label><textarea id="task-notes" maxlength="3000"></textarea></div>
+      <div class="wide row auto"><button class="primary" type="submit" id="task-submit">Salvar tarefa</button><button type="button" id="task-clear" class="ghost">Limpar</button><span class="small muted" id="task-hint"></span></div>
+    </form>
+  </div>
+  <div class="card" style="margin-top:14px">
+    <div class="row auto" style="justify-content:space-between;flex-wrap:wrap;gap:8px">
+      <h2 style="margin:0">Tarefas</h2>
+      <div class="row auto">
+        <div class="search" style="flex:1;min-width:180px"><input id="task-filter" placeholder="Filtrar por título, ativo, responsável…" aria-label="Filtrar tarefas"></div>
+        <select id="task-sort" aria-label="Ordenar" style="width:auto"><option value="risk">Maior risco</option><option value="due">Prazo mais próximo</option><option value="recent">Mais recentes</option></select>
+      </div>
+    </div>
+    <div id="tasks" class="list"></div>
+  </div>
+</section>
+
+<section class="page" id="page-compliance" aria-labelledby="comp-title">
+  <div class="hero"><h1 id="comp-title">Compliance Docs</h1><p>Gere relatórios de apoio à conformidade relacionando controles, evidências e lacunas. Todo relatório é assinado com SHA-256 + HMAC e timestamp UTC.</p></div>
+  <div class="card">
+    <form id="doc-form" class="formgrid">
+      <div><label for="org">Organização / cliente</label><input id="org" maxlength="180" placeholder="Nome da organização"></div>
+      <div><label for="scope">Escopo avaliado</label><input id="scope" maxlength="250" placeholder="Aplicações, ativos, período"></div>
+      <div><label for="framework">Referencial</label><select id="framework"><option>LGPD — apoio à avaliação</option><option>NIST CSF 2.0</option><option>ISO/IEC 27001/27002</option><option>CIS Controls</option><option>OWASP ASVS</option><option>Controles internos</option></select></div>
+      <div><label for="assessor">Responsável pela avaliação</label><input id="assessor" maxlength="120"></div>
+      <div class="wide"><label for="controls">Controles e resultados — um por linha: <code>ID | status | evidência | lacuna/ação</code></label><textarea id="controls" required placeholder="AC-01 | Parcial | Política de acesso v2 | Revisar privilégios&#10;CR-02 | Implementado | Backup semanal testado | Manter"></textarea></div>
+      <div class="wide"><label for="doc-notes">Conclusão / limitações</label><textarea id="doc-notes" placeholder="Limitações, itens não avaliados, recomendações…"></textarea></div>
+      <div class="wide row auto"><button class="primary" type="submit">Gerar relatório assinado</button><button type="button" id="doc-print" class="ghost">Imprimir / salvar PDF</button></div>
+    </form>
+    <div class="notice">Documento de apoio — não é certificação, parecer jurídico ou auditoria independente. A assinatura HMAC demonstrativa é local; em produção deve ser emitida por backend com chave do fornecedor.</div>
+  </div>
+  <div id="doc-result" class="list"></div>
+</section>
+
+<section class="page" id="page-evidence" aria-labelledby="ev-title">
+  <div class="hero"><h1 id="ev-title">Evidence Vault</h1><p>Registre metadados e SHA-256 de evidências. O arquivo não é enviado nem salvo automaticamente — mantenha-o em repositório protegido e faça backup.</p></div>
+  <div class="card">
+    <form id="evidence-form" class="formgrid">
+      <div><label for="ev-file">Arquivo para calcular hash</label><input id="ev-file" type="file"></div>
+      <div><label for="ev-title">Descrição *</label><input id="ev-title" required maxlength="180" placeholder="Captura, log, relatório…"></div>
+      <div><label for="ev-source">Origem / ativo</label><input id="ev-source" maxlength="180"></div>
+      <div><label for="ev-control">Controle relacionado</label><input id="ev-control" maxlength="100"></div>
+      <div class="wide"><label for="ev-notes">Observações</label><textarea id="ev-notes" maxlength="2000"></textarea></div>
+      <div class="wide"><button class="primary" type="submit">Registrar evidência</button></div>
+    </form>
+    <div class="notice info" id="ev-crypto-warn" style="display:none">WebCrypto indisponível neste contexto (file://). Abra via HTTPS/localhost para calcular SHA-256.</div>
+  </div>
+  <div id="evidence-list" class="list"></div>
+</section>
+
+<section class="page" id="page-monitor" aria-labelledby="mon-title">
+  <div class="hero"><h1 id="mon-title">Monitor de mudanças</h1><p>Snapshots manuais com diff visual. Monitoramento automático em segundo plano não está ativado nesta versão.</p></div>
+  <div class="card">
+    <form id="snap-form" class="formgrid">
+      <div class="wide"><label for="snap-name">Nome do snapshot *</label><input id="snap-name" required maxlength="150" placeholder="Ex.: Ativos externos — 27/11"></div>
+      <div class="wide"><label for="snap-data">Lista de ativos / estado (um por linha)</label><textarea id="snap-data" required placeholder="app.exemplo.com&#10;api.exemplo.com&#10;Certificado vence em 2027-01-15"></textarea></div>
+      <div class="wide row auto"><button class="primary" type="submit">Salvar snapshot</button><button type="button" id="snap-compare" class="ghost">Comparar dois últimos</button></div>
+    </form>
+    <div id="snap-result" class="list"></div>
+  </div>
+  <div id="snap-list" class="list"></div>
+</section>
+
+<section class="page" id="page-incidents" aria-labelledby="inc-title">
+  <div class="hero"><h1 id="inc-title">Incident Playbooks</h1><p>Guias defensivos com registro local. Preserve evidências e acione responsáveis antes de ações destrutivas.</p></div>
+  <div class="grid">
+    <div class="card"><h3>Possível segredo exposto</h3><p>Revogar e rotacionar credencial; revisar logs de uso; remover segredo do repositório e histórico; verificar dependências.</p><button data-play="secret" data-play-label="Segredo exposto">Registrar playbook</button></div>
+    <div class="card"><h3>Vulnerabilidade crítica</h3><p>Confirmar escopo e impacto; aplicar mitigação segura; corrigir; retestar; documentar risco residual e aprovação.</p><button data-play="vuln" data-play-label="Vulnerabilidade crítica">Registrar playbook</button></div>
+    <div class="card"><h3>Suspeita de invasão</h3><p>Acionar resposta interna; preservar logs; isolar com autorização; proteger backups; avaliar obrigações de comunicação.</p><button data-play="incident" data-play-label="Suspeita de invasão">Registrar playbook</button></div>
+  </div>
+  <div id="play-log" class="list"></div>
+</section>
+
+<section class="page" id="page-acceptance" aria-labelledby="acc-title">
+  <div class="hero"><h1 id="acc-title">Aceite eletrônico e trilha de auditoria</h1><p>Registre aceite com prova: UUID, versão e hash SHA-256 dos documentos, timestamp UTC, ação afirmativa, identidade declarada e comprovante verificável.</p></div>
+  <div class="card">
+    <form id="accept-form" class="formgrid">
+      <div><label for="acc-name">Nome / razão social *</label><input id="acc-name" required maxlength="180"></div>
+      <div><label for="acc-email">E-mail *</label><input id="acc-email" type="email" required maxlength="180"></div>
+      <div><label for="acc-plan">Plano</label><select id="acc-plan"><option>Individual</option><option>Profissional</option><option>MSP / Parceiro</option></select></div>
+      <div><label for="acc-value">Valor (R$)</label><input id="acc-value" type="number" min="0" step="0.01" value="1290"></div>
+      <div class="wide"><label for="acc-docs">Documentos aceitos (um por linha: nome=conteúdo ou nome|URL)</label><textarea id="acc-docs" required placeholder="Termos de Uso=v1.1 27/11/2026&#10;Política de Privacidade=v1.1 27/11/2026&#10;Contrato de Licença=v1.1 27/11/2026"></textarea></div>
+      <div class="wide checkline">
+        <input type="checkbox" id="acc-check" required>
+        <label for="acc-check" style="margin:0;color:var(--text);font-size:14px">Li e aceito integralmente o Contrato de Licença, os Termos de Uso e a Política de Privacidade, e declaro ter autorização sobre os ativos que serão analisados.</label>
+      </div>
+      <div class="wide row auto"><button class="primary" type="submit">Aceitar e registrar</button><button type="button" id="acc-reset" class="ghost">Limpar</button></div>
+    </form>
+    <div class="notice info">A assinatura HMAC demonstrativa é local. Em produção, o comprovante deve ser emitido por backend, persistido imutavelmente e enviado por e-mail ao cliente.</div>
+  </div>
+  <div id="acc-result" class="list"></div>
+</section>
+
+<section class="page" id="page-workspace" aria-labelledby="ws-title">
+  <div class="hero"><h1 id="ws-title">Workspaces e papéis</h1><p>Multi-tenant local: cada workspace tem seus próprios dados. Papéis controlam o que pode ser feito no shell. Em produção, RBAC deve ser aplicado no backend.</p></div>
+  <div class="card">
+    <div class="formgrid">
+      <div><label for="ws-name">Novo workspace</label><input id="ws-name" maxlength="100" placeholder="Nome do cliente / projeto"></div>
+      <div><label for="ws-role">Papel inicial do usuário atual</label><select id="ws-role"><option>admin</option><option>analista</option><option>leitor</option><option>auditor</option></select></div>
+      <div class="wide row auto"><button class="primary" id="ws-create">Criar workspace</button></div>
+    </div>
+    <div class="notice info">Papéis: <b>admin</b> (tudo), <b>analista</b> (criar/editar, sem apagar workspace), <b>leitor</b> (somente leitura), <b>auditor</b> (leitura + aceite, sem edição de tarefas).</div>
+  </div>
+  <div id="ws-list" class="list"></div>
+</section>
+
+<section class="page" id="page-settings" aria-labelledby="set-title">
+  <div class="hero"><h1 id="set-title">Configurações e governança</h1><p>Dados locais por workspace. Inventário e Scanner têm serviços e políticas próprios.</p></div>
+  <div class="card stack">
+    <div>
+      <h3>Backup e restauração</h3>
+      <p>Exporta tarefas, evidências, snapshots, aceites e logs do workspace atual. Inclui metadados de schema para migração segura.</p>
+      <div class="row auto">
+        <button id="btn-backup2" class="primary">⭳ Exportar backup JSON</button>
+        <label class="row auto" style="margin:0;gap:6px;cursor:pointer"><span class="small">Restaurar backup</span><input type="file" id="restore" accept="application/json" style="width:auto;padding:6px"></label>
+      </div>
+      <div id="settings-message" class="notice hide" role="status"></div>
+    </div>
+    <div>
+      <h3>Modo demonstração</h3>
+      <p>Quando ativo, exibe banner permanente e bloqueia operações de produção (aceite e exportação de dossiê).</p>
+      <label class="checkline"><input type="checkbox" id="demo-toggle"> Ativar modo demonstração</label>
+    </div>
+    <div>
+      <h3>Política de retenção</h3>
+      <p>Define por quantos dias logs e atividades são mantidos. Expurgo automático ao abrir o painel.</p>
+      <div class="row auto"><input id="retention-days" type="number" min="1" max="3650" value="180" style="width:120px"><button id="retention-save" class="ghost">Salvar</button><span class="small muted" id="retention-hint"></span></div>
+    </div>
+    <div>
+      <h3>Webhook (opcional)</h3>
+      <p>Envia eventos de tarefa para uma URL HTTPS. Em produção, use backend com assinatura. Aqui é apenas registro local da configuração.</p>
+      <div class="row auto"><input id="webhook-url" placeholder="https://hooks.exemplo.com/..." style="flex:1;min-width:200px"><button id="webhook-save" class="ghost">Salvar</button></div>
+    </div>
+    <div>
+      <h3>Privacidade</h3>
+      <p>Não insira segredos reais em notas ou documentos. O localStorage não é criptografado por padrão.</p>
+      <button class="danger" id="clear-local">Apagar dados do workspace atual</button>
+    </div>
+    <div>
+      <h3>Diagnóstico</h3>
+      <div class="row auto"><button class="ghost" id="diag-run">Executar diagnóstico</button><button class="ghost" id="diag-export">Exportar diagnóstico</button></div>
+      <div id="diag-result" class="list"></div>
+    </div>
+  </div>
+</section>
+
+<div class="footer">
+  <svg class="mini-logo" viewBox="0 0 96 96" aria-hidden="true">
+    <defs>
+      <linearGradient id="mfG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22d3ee"/><stop offset="1" stop-color="#0e7490"/></linearGradient>
+    </defs>
+    <rect width="96" height="96" rx="22" fill="#08111f"/>
+    <g transform="translate(12,10)"><path d="M36 4 C36 4 60 13 68 18 C68 44 61 62 36 74 C11 62 4 44 4 18 C12 13 36 4 36 4 Z" fill="none" stroke="url(#mfG)" stroke-width="5" stroke-linejoin="round"/></g>
+    <path d="M28 50 L38 50 L41 43 L46 58 L51 50 L70 50" fill="none" stroke="#6ef0c0" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>
+  <span>SecPulse Studio 4.0 · © Nailson Rodrigues de Lima (Nailson Lima) · onsite.limavirtual@gmail.com<br>Plataforma de apoio à segurança e conformidade. Não é certificação nem substitui avaliação especializada. <span id="footer-state"></span></span>
+</div>
+</main></div>
+<div class="toast-stack" id="toasts" aria-live="polite" aria-atomic="false"></div>
+
+<script>
+"use strict";
+const APP = {
+  schema: 4,
+  key: 'secpulse.studio.v4',
+  demoKey: 'secpulse.studio.v4.demo',
+  retentionKey: 'secpulse.studio.v4.retention',
+  webhookKey: 'secpulse.studio.v4.webhook',
+  version: '4.0.0'
+};
+const $ = (s, el=document) => el.querySelector(s);
+const $$ = (s, el=document) => [...el.querySelectorAll(s)];
+const esc = (s='') => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = () => (crypto.randomUUID ? crypto.randomUUID() : 'id-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10));
+const nowISO = () => new Date().toISOString();
+const fmt = d => d ? new Date(d).toLocaleString('pt-BR') : '—';
+const days = n => n*24*60*60*1000;
+const hasCrypto = !!(window.crypto && crypto.subtle && crypto.subtle.digest);
+const brl = n => (Number(n)||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0});
+
+function toast(msg, kind='', ms=3200){
+  const t = document.createElement('div');
+  t.className = 'toast '+(kind||'');
+  t.textContent = msg;
+  $('#toasts').appendChild(t);
+  setTimeout(()=>{ t.style.opacity='0'; t.style.transition='opacity .3s'; setTimeout(()=>t.remove(),300); }, ms);
+}
+async function sha256Hex(text){
+  if(!hasCrypto) throw new Error('WebCrypto indisponível');
+  const buf = new TextEncoder().encode(text);
+  const h = await crypto.subtle.digest('SHA-256', buf);
+  return [...new Uint8Array(h)].map(b=>b.toString(16).padStart(2,'0')).join('');
+}
+async function hmacHex(text, secret='demo-secret-local'){
+  if(!hasCrypto) throw new Error('WebCrypto indisponível');
+  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(secret), {name:'HMAC', hash:'SHA-256'}, false, ['sign']);
+  const sig = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(text));
+  return [...new Uint8Array(sig)].map(b=>b.toString(16).padStart(2,'0')).join('');
+}
+
+function blankWorkspace(name){
+  return { id: uid(), name: name||'Workspace padrão', role:'admin', createdAt: nowISO(), tasks:[], evidence:[], snaps:[], acceptances:[], logs:[] };
+}
+function defaultState(){
+  const ws = blankWorkspace();
+  return { schema: APP.schema, version: APP.version, activeWorkspace: ws.id, workspaces:[ws] };
+}
+function loadState(){
+  try{
+    const raw = localStorage.getItem(APP.key);
+    if(!raw) return defaultState();
+    const obj = JSON.parse(raw);
+    if(!obj || !Array.isArray(obj.workspaces) || !obj.workspaces.length) return defaultState();
+    return migrate(obj);
+  }catch(e){ console.warn('Falha ao ler estado', e); return defaultState(); }
+}
+function migrate(obj){
+  obj.workspaces.forEach(w=>{
+    w.tasks ??= []; w.evidence ??= []; w.snaps ??= []; w.acceptances ??= []; w.logs ??= [];
+    w.role ??= 'admin'; w.createdAt ??= nowISO();
+  });
+  obj.schema = APP.schema; obj.version = APP.version;
+  if(!obj.activeWorkspace || !obj.workspaces.some(w=>w.id===obj.activeWorkspace)) obj.activeWorkspace = obj.workspaces[0].id;
+  return obj;
+}
+let state = loadState();
+function save(){ try{ localStorage.setItem(APP.key, JSON.stringify(state)); }catch(e){ toast('Falha ao salvar: '+e.message,'err'); } refresh(); }
+function ws(){ return state.workspaces.find(w=>w.id===state.activeWorkspace) || state.workspaces[0]; }
+function log(text, type){
+  const w = ws();
+  w.logs.unshift({ id: uid(), text, type: type||'info', at: nowISO() });
+  w.logs = w.logs.slice(0, 200);
+  save();
+}
+function role(){ return (ws() && ws().role) || 'admin'; }
+function can(perm){
+  const r = role();
+  const map = { admin:['read','write','delete','accept','export','settings'], analista:['read','write','export','accept'], leitor:['read'], auditor:['read','accept','export'] };
+  return (map[r]||map.admin).includes(perm);
+}
+function guard(perm, action){ if(can(perm)) return true; toast('Papel "'+role()+'" não pode '+action+'.','err'); return false; }
+
+function demoOn(){ return localStorage.getItem(APP.demoKey) === '1'; }
+function setDemo(on){ localStorage.setItem(APP.demoKey, on?'1':'0'); $('#demo-banner').classList.toggle('hide', !on); }
+function retentionDays(){ return Math.max(1, parseInt(localStorage.getItem(APP.retentionKey)||'180',10)); }
+function webhookURL(){ return localStorage.getItem(APP.webhookKey)||''; }
+function purgeOld(){
+  const limit = Date.now() - days(retentionDays());
+  const w = ws();
+  const before = w.logs.length;
+  w.logs = w.logs.filter(l => new Date(l.at).getTime() >= limit);
+  if(w.logs.length !== before) save();
+}
+async function fireWebhook(event, payload){
+  const url = webhookURL();
+  if(!url || !/^https:\/\//i.test(url)) return;
+  try{
+    await fetch(url, { method:'POST', mode:'no-cors', headers:{'Content-Type':'application/json'}, body: JSON.stringify({event, at: nowISO(), workspace: ws().name, payload}) });
+    toast('Webhook disparado: '+event,'ok');
+  }catch(e){ toast('Webhook falhou: '+e.message,'err'); }
+}
+
+function go(page){
+  $$('.page').forEach(x=>x.classList.toggle('active', x.id==='page-'+page));
+  $$('nav button[data-page]').forEach(b=>{
+    const on = b.dataset.page===page;
+    b.classList.toggle('active', on);
+    if(on) b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current');
+  });
+  window.scrollTo({top:0, behavior:'smooth'});
+  if(page==='home') renderInsights();
+  if(page==='workspace') renderWorkspaces();
+}
+$$('nav button[data-page]').forEach(b=>b.addEventListener('click', ()=>go(b.dataset.page)));
+document.addEventListener('click', e=>{ const t = e.target.closest('[data-go]'); if(t){ e.preventDefault(); go(t.dataset.go); } });
+
+const SEV = { 'Crítica': 10, 'Alta': 7, 'Média': 4, 'Baixa': 1 };
+const SLA_DAYS = { 'Crítica': 7, 'Alta': 30, 'Média': 90, 'Baixa': 180 };
+function computeRisk(t){
+  const sev = SEV[t.priority] ?? 4;
+  const expl = parseFloat(t.exploit ?? 0.7);
+  const expo = parseFloat(t.exposure ?? 0.6);
+  const data = parseFloat(t.dataFactor ?? 1.0);
+  const ctrl = Math.max(0, Math.min(5, parseInt(t.controls ?? 0, 10)));
+  return Math.max(0, Math.min(10, Math.round((sev*expl*expo*data/(ctrl+1))*10)/10));
+}
+function slaDue(t){
+  if(t.due) return t.due;
+  const base = new Date(t.created || nowISO());
+  base.setDate(base.getDate() + (SLA_DAYS[t.priority]||30));
+  return base.toISOString().slice(0,10);
+}
+function riskClass(v){ return v>=8 ? 'red' : v>=5 ? 'amber' : v>=3 ? 'purple' : 'green'; }
+function isOverdue(t){
+  if(t.status==='Concluída') return false;
+  const d = slaDue(t); if(!d) return false;
+  return new Date(d+'T23:59:59') < new Date();
+}
+
+function refresh(){
+  purgeOld();
+  const w = ws();
+  const open = w.tasks.filter(t=>t.status!=='Concluída').length;
+  $('#m-open').textContent = open;
+  $('#bar-open').style.width = Math.min(100, open*10)+'%';
+  $('#m-open-hint').textContent = open ? (open+' em aberto · '+w.tasks.filter(isOverdue).length+' vencidas') : 'Nenhuma tarefa registrada';
+  const scores = w.tasks.filter(t=>t.status!=='Concluída').map(computeRisk);
+  const avg = scores.length ? (scores.reduce((a,b)=>a+b,0)/scores.length) : 0;
+  $('#m-risk').innerHTML = scores.length ? avg.toFixed(1)+'<small>/10</small>' : '—';
+  $('#m-risk-hint').textContent = scores.length ? 'Média das tarefas abertas' : 'Calculado a partir de tarefas locais';
+  $('#m-evidence').textContent = w.evidence.length;
+  $('#m-accept').textContent = w.acceptances.length;
+  $('#role-badge').textContent = role();
+  $('#pill-status').textContent = demoOn() ? '● demo' : '● local-first';
+  $('#footer-state').textContent = 'Workspace: '+w.name;
+  renderRecent(); renderTasks(); renderEvidence(); renderSnaps(); renderPlayLogs(); renderAcceptances(); renderWorkspaces(); renderInsights();
+}
+
+function renderRecent(){
+  const el = $('#recent'); const w = ws();
+  el.innerHTML = w.logs.length ? w.logs.slice(0,8).map(x=>`<div class="item"><strong>${esc(x.text)}</strong><small>${fmt(x.at)} · ${esc(x.type||'info')}</small></div>`).join('') : '<div class="empty"><span class="ico">◌</span>Ainda não há atividade registrada neste workspace.</div>';
+}
+
+function renderInsights(){
+  const el = $('#insights'); const w = ws();
+  const open = w.tasks.filter(t=>t.status!=='Concluída');
+  const overdue = open.filter(isOverdue);
+  const critical = open.filter(t=>t.priority==='Crítica' || computeRisk(t)>=8);
+  const noOwner = open.filter(t=>!t.owner);
+  const items = [];
+  if(!w.tasks.length) items.push({t:'Nenhuma tarefa ainda',d:'Registre achados para priorizar com o motor de risco.',k:'info'});
+  if(critical.length) items.push({t:critical.length+' tarefa(s) de risco crítico',d:'Priorize mitigação imediata e revise controles compensatórios.',k:'danger'});
+  if(overdue.length) items.push({t:overdue.length+' tarefa(s) vencida(s) de SLA',d:'Reatribua prazo ou registre aceite de risco residual.',k:'danger'});
+  if(noOwner.length) items.push({t:noOwner.length+' tarefa(s) sem responsável',d:'Defina responsável para evitar perda de rastreabilidade.',k:'info'});
+  if(w.evidence.length===0) items.push({t:'Sem evidências registradas',d:'Anexe metadados + SHA-256 para sustentar relatórios.',k:'info'});
+  if(w.acceptances.length===0) items.push({t:'Nenhum aceite registrado',d:'Registre aceite eletrônico antes de liberar acesso comercial.',k:'info'});
+  if(!items.length) items.push({t:'Operação em dia',d:'Nenhum alerta local. Continue registrando evidências e revisões.',k:'ok'});
+  el.innerHTML = items.map(i=>`<div class="notice ${i.k==='danger'?'danger':i.k==='ok'?'ok':'info'}" style="margin:0">${esc(i.t)}<div class="small" style="margin-top:2px">${esc(i.d)}</div></div>`).join('');
+}
+
+function renderTasks(){
+  const el = $('#tasks'); const w = ws();
+  const filter = ($('#task-filter')?.value||'').toLowerCase().trim();
+  const sort = $('#task-sort')?.value || 'risk';
+  let list = w.tasks.slice();
+  if(filter) list = list.filter(t => [t.title,t.asset,t.owner,t.notes].some(v => (v||'').toLowerCase().includes(filter)));
+  list.sort((a,b)=>{
+    if(sort==='risk') return computeRisk(b)-computeRisk(a);
+    if(sort==='due') return slaDue(a).localeCompare(slaDue(b));
+    return (b.updated||b.created||'').localeCompare(a.updated||a.created||'');
+  });
+  el.innerHTML = list.length ? list.map(t=>{
+    const r = computeRisk(t); const rc = riskClass(r);
+    const due = slaDue(t); const late = isOverdue(t);
+    return `<div class="item">
+      <div class="row auto" style="justify-content:space-between">
+        <div style="flex:1;min-width:0">
+          <strong>${esc(t.title)}</strong>
+          <small>${esc(t.asset||'Ativo não informado')} · ${esc(t.owner||'Sem responsável')} · prazo ${esc(due||'não definido')}${late?' <span class="pill red" style="margin-left:6px">vencida</span>':''}</small>
+        </div>
+        <span class="pill ${rc}">risco ${r.toFixed(1)}</span>
+        <span class="pill">${esc(t.priority)}</span>
+        <span class="pill">${esc(t.status)}</span>
+      </div>
+      ${t.notes ? `<p class="small" style="margin:8px 0 0">${esc(t.notes)}</p>`:''}
+      <div class="module-actions" style="margin-top:8px">
+        <button data-edit="${t.id}" ${can('write')?'':'disabled'}>Editar</button>
+        <button data-done="${t.id}" ${can('write')?'':'disabled'}>Concluir</button>
+        <button class="danger" data-del="${t.id}" ${can('delete')?'':'disabled'}>Excluir</button>
+      </div>
+    </div>`;
+  }).join('') : '<div class="empty"><span class="ico">◌</span>Nenhuma tarefa registrada. Use o formulário acima.</div>';
+
+  el.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>{
+    if(!guard('write','editar')) return;
+    const t = w.tasks.find(x=>x.id===b.dataset.edit); if(!t) return;
+    ['title','priority','exploit','exposure','dataFactor','controls','owner','due','status','asset','notes'].forEach(k=>{
+      const elm = document.getElementById('task-'+k); if(elm) elm.value = t[k] ?? elm.value;
+    });
+    $('#task-id').value = t.id;
+    $('#task-hint').textContent = 'Editando tarefa existente';
+    go('remediation');
+  });
+  el.querySelectorAll('[data-done]').forEach(b=>b.onclick=()=>{
+    if(!guard('write','concluir')) return;
+    const t = w.tasks.find(x=>x.id===b.dataset.done);
+    if(t){ t.status='Concluída'; t.updated=nowISO(); log('Tarefa concluída: '+t.title,'task'); fireWebhook('task.completed', t); }
+  });
+  el.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{
+    if(!guard('delete','excluir')) return;
+    if(confirm('Excluir esta tarefa local?')){
+      w.tasks = w.tasks.filter(x=>x.id!==b.dataset.del);
+      log('Tarefa removida','task');
+    }
+  });
+}
+
+$('#task-form').addEventListener('submit', e=>{
+  e.preventDefault();
+  if(!guard('write','salvar tarefa')) return;
+  const title = $('#task-title').value.trim();
+  if(!title){ toast('Informe o título do achado.','err'); $('#task-title').focus(); return; }
+  const id = $('#task-id').value;
+  const t = { id: id||uid(), title, priority: $('#task-priority').value, status: $('#task-status').value, exploit: $('#task-exploit').value, exposure: $('#task-exposure').value, dataFactor: $('#task-data').value, controls: parseInt($('#task-controls').value||'0',10), owner: $('#task-owner').value.trim(), due: $('#task-due').value, asset: $('#task-asset').value.trim(), notes: $('#task-notes').value.trim(), created: nowISO(), updated: nowISO() };
+  const w = ws();
+  const idx = w.tasks.findIndex(x=>x.id===t.id);
+  if(idx>=0){ t.created = w.tasks[idx].created; w.tasks[idx]=t; } else w.tasks.unshift(t);
+  e.target.reset(); $('#task-id').value=''; $('#task-hint').textContent='';
+  log((idx>=0?'Tarefa atualizada: ':'Tarefa criada: ')+t.title,'task');
+  fireWebhook(idx>=0?'task.updated':'task.created', t);
+  toast('Tarefa salva. Risco calculado: '+computeRisk(t).toFixed(1),'ok');
+});
+$('#task-clear').onclick = ()=>{ $('#task-form').reset(); $('#task-id').value=''; $('#task-hint').textContent=''; };
+$('#task-filter')?.addEventListener('input', renderTasks);
+$('#task-sort')?.addEventListener('change', renderTasks);
+
+$('#evidence-form').addEventListener('submit', async e=>{
+  e.preventDefault();
+  if(!guard('write','registrar evidência')) return;
+  const title = $('#ev-title').value.trim();
+  if(!title){ toast('Informe a descrição da evidência.','err'); return; }
+  const f = $('#ev-file').files[0];
+  let hash='', fileName='', fileSize=0;
+  if(f){
+    fileName=f.name; fileSize=f.size;
+    try{ const buf = await f.arrayBuffer(); const h = await crypto.subtle.digest('SHA-256', buf); hash = [...new Uint8Array(h)].map(b=>b.toString(16).padStart(2,'0')).join(''); }
+    catch(err){ toast('Falha ao calcular SHA-256: '+err.message,'err'); return; }
+  }
+  ws().evidence.unshift({ id: uid(), title, source: $('#ev-source').value.trim(), control: $('#ev-control').value.trim(), notes: $('#ev-notes').value.trim(), fileName, fileSize, hash, at: nowISO() });
+  e.target.reset();
+  log('Evidência registrada: '+title,'evidence');
+  toast('Evidência registrada.','ok');
+});
+function renderEvidence(){
+  const el = $('#evidence-list'); const w = ws();
+  el.innerHTML = w.evidence.length ? w.evidence.map(x=>`
+    <div class="item">
+      <strong>${esc(x.title)}</strong>
+      <small>${esc(x.source||'Origem não informada')} · ${esc(x.control||'Controle não informado')} · ${fmt(x.at)}</small>
+      <p class="small">${esc(x.fileName||'Sem arquivo anexado')} ${x.fileSize?('· '+Math.round(x.fileSize/1024)+' KB'):''}</p>
+      <div class="sig-box">${esc(x.hash||'Hash não calculado')}</div>
+      <div class="module-actions" style="margin-top:8px"><button class="danger" data-evidence-del="${x.id}" ${can('delete')?'':'disabled'}>Remover</button></div>
+    </div>`).join('') : '<div class="empty"><span class="ico">◌</span>Nenhuma evidência registrada.</div>';
+  el.querySelectorAll('[data-evidence-del]').forEach(b=>b.onclick=()=>{
+    if(!guard('delete','remover evidência')) return;
+    if(confirm('Remover metadados desta evidência?')){
+      w.evidence = w.evidence.filter(x=>x.id!==b.dataset.evidenceDel);
+      log('Registro de evidência removido','evidence');
+    }
+  });
+}
+$('#ev-crypto-warn').style.display = hasCrypto ? 'none' : 'block';
+
+$('#snap-form').addEventListener('submit', e=>{
+  e.preventDefault();
+  if(!guard('write','salvar snapshot')) return;
+  const name = $('#snap-name').value.trim();
+  const lines = [...new Set($('#snap-data').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean))].sort();
+  if(!name || !lines.length){ toast('Informe nome e ao menos uma linha.','err'); return; }
+  ws().snaps.unshift({ id: uid(), name, lines, at: nowISO() });
+  e.target.reset();
+  log('Snapshot salvo: '+name,'snap');
+});
+function renderSnaps(){
+  const el = $('#snap-list'); const w = ws();
+  el.innerHTML = w.snaps.length ? w.snaps.map(s=>`
+    <div class="item">
+      <strong>${esc(s.name)}</strong>
+      <small>${fmt(s.at)} · ${s.lines.length} entradas</small>
+      <p class="small">${s.lines.slice(0,12).map(esc).join('<br>')}${s.lines.length>12?'…':''}</p>
+      <div class="module-actions" style="margin-top:8px"><button class="danger" data-snap-del="${s.id}" ${can('delete')?'':'disabled'}>Excluir</button></div>
+    </div>`).join('') : '<div class="empty"><span class="ico">◌</span>Nenhum snapshot salvo.</div>';
+  el.querySelectorAll('[data-snap-del]').forEach(b=>b.onclick=()=>{
+    if(!guard('delete','excluir snapshot')) return;
+    ws().snaps = ws().snaps.filter(x=>x.id!==b.dataset.snapDel);
+    log('Snapshot removido','snap');
+  });
+}
+$('#snap-compare').onclick = ()=>{
+  const w = ws(); const el = $('#snap-result');
+  if(w.snaps.length < 2){ el.innerHTML = '<div class="notice">Salve pelo menos dois snapshots para comparar.</div>'; return; }
+  const [a,b] = w.snaps;
+  const added = a.lines.filter(x=>!b.lines.includes(x));
+  const removed = b.lines.filter(x=>!a.lines.includes(x));
+  el.innerHTML = `<div class="item">
+    <strong>Comparação</strong>
+    <small>Novo: ${esc(a.name)} (${fmt(a.at)}) × Base: ${esc(b.name)} (${fmt(b.at)})</small>
+    <div class="grid-2" style="margin-top:10px">
+      <div><div class="pill green">+ ${added.length} adicionados</div><p class="small">${added.map(esc).join('<br>')||'nenhum'}</p></div>
+      <div><div class="pill red">− ${removed.length} removidos</div><p class="small">${removed.map(esc).join('<br>')||'nenhum'}</p></div>
+    </div></div>`;
+  log('Snapshots comparados','snap');
+};
+
+$$('[data-play]').forEach(b=>b.onclick=()=>{
+  if(!guard('write','registrar playbook')) return;
+  const label = b.dataset.playLabel || b.dataset.play;
+  log('Playbook registrado: '+label,'playbook');
+  toast('Playbook registrado: '+label,'ok');
+});
+function renderPlayLogs(){
+  const el = $('#play-log'); const w = ws();
+  const logs = w.logs.filter(x=>x.type==='playbook');
+  el.innerHTML = logs.length ? logs.slice(0,20).map(x=>`<div class="item"><strong>${esc(x.text)}</strong><small>${fmt(x.at)}</small></div>`).join('') : '<div class="empty"><span class="ico">◌</span>Nenhum playbook registrado.</div>';
+}
+
+$('#doc-form').addEventListener('submit', async e=>{
+  e.preventDefault();
+  if(!guard('export','gerar relatório')) return;
+  const org = $('#org').value.trim(), scope = $('#scope').value.trim();
+  const fw = $('#framework').value, ass = $('#assessor').value.trim();
+  const raw = $('#controls').value, notes = $('#doc-notes').value.trim();
+  const rows = raw.split(/\r?\n/).filter(x=>x.trim()).map(line=>{
+    const p = line.split('|').map(x=>x.trim());
+    return { control:p[0]||'', status:p[1]||'Não avaliado', evidence:p[2]||'Não informada', action:p[3]||'A definir' };
+  });
+  if(!rows.length){ toast('Informe ao menos um controle.','err'); return; }
+  const meta = { produto:'SecPulse Studio', versao:APP.version, workspace: ws().name, organizacao: org||'Não informada', escopo: scope||'Não informado', referencial: fw, responsavel: ass||'Não informado', emitidoEm: nowISO() };
+  const tableHtml = rows.map(r=>`<tr><td>${esc(r.control)}</td><td>${esc(r.status)}</td><td>${esc(r.evidence)}</td><td>${esc(r.action)}</td></tr>`).join('');
+  const bodyForHash = JSON.stringify({meta, rows, notes});
+  let hash='', hmac='';
+  try{ hash = await sha256Hex(bodyForHash); hmac = await hmacHex(bodyForHash); }
+  catch(err){ toast('Assinatura indisponível: '+err.message,'err'); }
+  const doc = `<!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>Relatório de apoio à conformidade</title><style>body{font:14px/1.6 Arial,sans-serif;color:#172033;max-width:1000px;margin:40px auto;padding:0 24px}h1,h2{color:#123b5d}table{width:100%;border-collapse:collapse}th,td{border:1px solid #ccd5df;padding:8px;text-align:left;vertical-align:top}th{background:#eaf1f7}.note{background:#fff5df;padding:12px;border-left:4px solid #e2a43a}.sig{background:#f1f5f9;border:1px solid #ccd5df;border-radius:8px;padding:10px;font:11px monospace;word-break:break-all}.brand{display:flex;align-items:center;gap:10px;margin-bottom:12px}.brand svg{width:32px;height:32px}</style>
+<div class="brand"><svg viewBox="0 0 96 96"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22d3ee"/><stop offset="1" stop-color="#0e7490"/></linearGradient></defs><rect width="96" height="96" rx="22" fill="#08111f"/><g transform="translate(12,10)"><path d="M36 4 C36 4 60 13 68 18 C68 44 61 62 36 74 C11 62 4 44 4 18 C12 13 36 4 36 4 Z" fill="none" stroke="url(#rg)" stroke-width="5" stroke-linejoin="round"/></g><path d="M28 50 L38 50 L41 43 L46 58 L51 50 L70 50" fill="none" stroke="#6ef0c0" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg><b>SecPulse Studio</b></div>
+<h1>Relatório de apoio à conformidade</h1>
+<p><b>Organização:</b> ${esc(meta.organizacao)}<br><b>Escopo:</b> ${esc(meta.escopo)}<br><b>Referencial:</b> ${esc(meta.referencial)}<br><b>Responsável:</b> ${esc(meta.responsavel)}<br><b>Workspace:</b> ${esc(meta.workspace)}<br><b>Emitido em (UTC):</b> ${esc(meta.emitidoEm)}</p>
+<h2>Controles e evidências</h2><table><thead><tr><th>Controle</th><th>Status</th><th>Evidência</th><th>Lacuna / ação</th></tr></thead><tbody>${tableHtml}</tbody></table>
+<h2>Conclusão e limitações</h2><p>${esc(notes||'Não informadas')}</p>
+<p class="note"><b>Limitação:</b> Documento de apoio gerado a partir de informações fornecidas pelo usuário. Não constitui certificação, parecer jurídico nem validação independente.</p>
+<h2>Assinatura de integridade</h2>
+<div class="sig"><b>SHA-256 do conteúdo:</b> ${esc(hash||'indisponível')}<br><b>HMAC-SHA256 (demonstrativo):</b> ${esc(hmac||'indisponível')}<br><b>Versão:</b> ${esc(APP.version)} · <b>Schema:</b> ${APP.schema}</div>
+<footer>SecPulse Studio 4.0 · Gerado localmente · © Nailson Rodrigues de Lima</footer></html>`;
+  const blob = new Blob([doc], {type:'text/html;charset=utf-8'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'SecPulse_Relatorio_'+new Date().toISOString().slice(0,10)+'.html'; a.click();
+  URL.revokeObjectURL(url);
+  $('#doc-result').innerHTML = `<div class="notice ok">Relatório gerado e assinado.<div class="sig-box" style="margin-top:8px"><b>SHA-256:</b> ${esc(hash||'—')}<br><b>HMAC:</b> ${esc(hmac||'—')}</div></div>`;
+  log('Relatório gerado: '+fw,'report');
+});
+$('#doc-print').onclick = ()=>{ toast('Abra o relatório gerado e use Imprimir → Salvar como PDF.','info'); };
+
+$('#accept-form').addEventListener('submit', async e=>{
+  e.preventDefault();
+  if(demoOn()){ toast('Aceite bloqueado no modo demonstração.','err'); return; }
+  if(!guard('accept','registrar aceite')) return;
+  const name = $('#acc-name').value.trim(), email = $('#acc-email').value.trim();
+  const plan = $('#acc-plan').value, value = parseFloat($('#acc-value').value||'0');
+  const docsRaw = $('#acc-docs').value.trim(), checked = $('#acc-check').checked;
+  if(!name || !email || !docsRaw || !checked){ toast('Preencha nome, e-mail, documentos e marque o aceite.','err'); return; }
+  const docs = docsRaw.split(/\r?\n/).filter(Boolean).map(line=>{ const [k, ...rest] = line.split('='); return { nome:(k||'').trim(), conteudo: rest.join('=').trim() }; });
+  const docHashes = {};
+  try{ for(const d of docs){ docHashes[d.nome] = await sha256Hex(d.conteudo||d.nome); } }
+  catch(err){ toast('Falha ao calcular hash dos documentos: '+err.message,'err'); return; }
+  const payload = { name, email, plan, value, docs: docHashes, at: nowISO(), version: APP.version, workspace: ws().name };
+  let hmac='';
+  try{ hmac = await hmacHex(JSON.stringify(payload)); }catch(err){ toast('HMAC indisponível: '+err.message,'err'); }
+  ws().acceptances.unshift({ id: uid(), ...payload, hmac });
+  e.target.reset();
+  log('Aceite registrado: '+name,'acceptance');
+  toast('Aceite registrado com trilha.','ok');
+});
+$('#acc-reset').onclick = ()=>{ $('#accept-form').reset(); };
+function renderAcceptances(){
+  const el = $('#acc-result'); const w = ws();
+  el.innerHTML = w.acceptances.length ? w.acceptances.map(a=>`
+    <div class="item">
+      <strong>${esc(a.name)} · ${esc(a.plan)}</strong>
+      <small>${esc(a.email)} · ${fmt(a.at)} · ${brl(a.value)} · workspace ${esc(a.workspace)}</small>
+      <details style="margin-top:6px"><summary>Comprovante verificável</summary>
+        <div class="sig-box"><b>ID:</b> ${esc(a.id)}<br><b>Versão:</b> ${esc(a.version)}<br><b>HMAC:</b> ${esc(a.hmac||'—')}<br><b>Documentos:</b><br>${Object.entries(a.docs||{}).map(([k,v])=>esc(k)+': '+esc(v)).join('<br>')}</div>
+      </details>
+    </div>`).join('') : '<div class="empty"><span class="ico">◌</span>Nenhum aceite registrado.</div>';
+}
+
+$('#ws-create').onclick = ()=>{
+  if(!guard('settings','criar workspace')) return;
+  const name = $('#ws-name').value.trim();
+  if(!name){ toast('Informe o nome do workspace.','err'); return; }
+  const nw = blankWorkspace(name); nw.role = $('#ws-role').value;
+  state.workspaces.push(nw); state.activeWorkspace = nw.id;
+  $('#ws-name').value='';
+  save(); toast('Workspace criado: '+name,'ok');
+};
+function renderWorkspaces(){
+  const el = $('#ws-list');
+  el.innerHTML = state.workspaces.map(w=>`
+    <div class="item">
+      <div class="row auto" style="justify-content:space-between">
+        <div style="flex:1;min-width:0">
+          <strong>${esc(w.name)} ${w.id===state.activeWorkspace?'<span class="pill green" style="margin-left:6px">ativo</span>':''}</strong>
+          <small>${esc(w.role)} · criado em ${fmt(w.createdAt)} · ${w.tasks.length} tarefas · ${w.evidence.length} evidências</small>
+        </div>
+        <div class="module-actions">
+          ${w.id!==state.activeWorkspace?`<button data-ws-switch="${w.id}">Ativar</button>`:''}
+          <select data-ws-role="${w.id}" style="width:auto" ${w.id===state.activeWorkspace?'':'disabled'}>
+            ${['admin','analista','leitor','auditor'].map(r=>`<option ${r===w.role?'selected':''}>${r}</option>`).join('')}
+          </select>
+          ${state.workspaces.length>1?`<button class="danger" data-ws-del="${w.id}">Excluir</button>`:''}
+        </div>
+      </div>
+    </div>`).join('');
+  el.querySelectorAll('[data-ws-switch]').forEach(b=>b.onclick=()=>{ state.activeWorkspace = b.dataset.wsSwitch; save(); toast('Workspace ativado.','ok'); });
+  el.querySelectorAll('[data-ws-role]').forEach(sel=>sel.onchange=()=>{ const w = state.workspaces.find(x=>x.id===sel.dataset.wsRole); if(w){ w.role = sel.value; save(); } });
+  el.querySelectorAll('[data-ws-del]').forEach(b=>b.onclick=()=>{
+    if(!guard('settings','excluir workspace')) return;
+    if(!confirm('Excluir este workspace e todos os dados locais dele?')) return;
+    state.workspaces = state.workspaces.filter(x=>x.id!==b.dataset.wsDel);
+    if(!state.workspaces.some(x=>x.id===state.activeWorkspace)) state.activeWorkspace = state.workspaces[0].id;
+    save();
+  });
+}
+
+function downloadJSON(obj, name){
+  const blob = new Blob([JSON.stringify(obj,null,2)],{type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href=url; a.download=name; a.click(); URL.revokeObjectURL(url);
+}
+function backup(){
+  if(!guard('export','exportar backup')) return;
+  downloadJSON({ product:'SecPulse Studio', version:APP.version, schema:APP.schema, exportedAt:nowISO(), data:state }, 'SecPulse_Studio_backup.json');
+  log('Backup local exportado','backup');
+}
+$('#btn-backup').onclick = backup;
+$('#btn-backup2').onclick = backup;
+
+$('#restore').onchange = async e=>{
+  const f = e.target.files[0]; if(!f) return;
+  if(!guard('settings','restaurar backup')) return;
+  try{
+    const obj = JSON.parse(await f.text());
+    if(obj.product!=='SecPulse Studio' || !obj.data || !Array.isArray(obj.data.workspaces)) throw new Error('Formato inválido');
+    obj.data.workspaces.forEach(w=>{ ['tasks','evidence','snaps','acceptances','logs'].forEach(k=>{ if(!Array.isArray(w[k])) throw new Error('Campo '+k+' ausente'); }); });
+    if(!confirm('Substituir os dados locais atuais pelo backup?')) return;
+    state = migrate(obj.data); save();
+    const msg = $('#settings-message'); msg.classList.remove('hide'); msg.textContent = 'Backup restaurado com sucesso.';
+    toast('Backup restaurado.','ok');
+  }catch(err){ alert('Não foi possível restaurar: '+err.message); }
+};
+
+$('#demo-toggle').checked = demoOn();
+$('#demo-toggle').onchange = e=>{ setDemo(e.target.checked); log('Modo demonstração '+(e.target.checked?'ativado':'desativado'),'settings'); toast('Modo demonstração '+(e.target.checked?'ativado':'desativado'),'ok'); };
+$('#retention-days').value = retentionDays();
+$('#retention-save').onclick = ()=>{
+  const v = Math.max(1, Math.min(3650, parseInt($('#retention-days').value||'180',10)));
+  localStorage.setItem(APP.retentionKey, String(v));
+  $('#retention-hint').textContent = 'Retenção: '+v+' dias';
+  purgeOld(); save();
+  toast('Retenção atualizada: '+v+' dias','ok');
+};
+$('#webhook-url').value = webhookURL();
+$('#webhook-save').onclick = ()=>{
+  const v = $('#webhook-url').value.trim();
+  if(v && !/^https:\/\//i.test(v)){ toast('Webhook deve usar HTTPS.','err'); return; }
+  localStorage.setItem(APP.webhookKey, v);
+  toast('Webhook salvo.','ok');
+};
+$('#clear-local').onclick = ()=>{
+  if(!guard('settings','apagar dados')) return;
+  if(!confirm('Apagar todos os dados do workspace atual?')) return;
+  const w = ws(); w.tasks=[]; w.evidence=[]; w.snaps=[]; w.acceptances=[]; w.logs=[];
+  save(); toast('Dados do workspace apagados.','ok');
+};
+$('#btn-clear-log').onclick = ()=>{ if(!guard('write','limpar log')) return; ws().logs = []; save(); };
+$('#diag-run').onclick = ()=>{
+  const w = ws();
+  const items = [
+    ['WebCrypto', hasCrypto?'disponível':'indisponível (use HTTPS/localhost)'],
+    ['localStorage', (()=>{try{localStorage.setItem('__t','1');localStorage.removeItem('__t');return 'ok';}catch{return 'bloqueado';}})()],
+    ['Workspaces', String(state.workspaces.length)],
+    ['Workspace ativo', w.name+' ('+w.role+')'],
+    ['Tarefas', String(w.tasks.length)],
+    ['Evidências', String(w.evidence.length)],
+    ['Aceites', String(w.acceptances.length)],
+    ['Retenção', retentionDays()+' dias'],
+    ['Webhook', webhookURL()||'não configurado'],
+    ['Modo demo', demoOn()?'ativo':'desativado'],
+    ['Service worker', ('serviceWorker' in navigator)?'suportado':'não suportado']
+  ];
+  $('#diag-result').innerHTML = items.map(([k,v])=>`<div class="item"><strong>${esc(k)}</strong><small>${esc(v)}</small></div>`).join('');
+  toast('Diagnóstico executado.','ok');
+};
+$('#diag-export').onclick = ()=>{
+  if(!guard('export','exportar diagnóstico')) return;
+  const items = $$('#diag-result .item').map(x=>({k:x.querySelector('strong').textContent, v:x.querySelector('small').textContent}));
+  downloadJSON({ product:'SecPulse Studio', at:nowISO(), diagnostico:items }, 'SecPulse_diagnostico.json');
+};
+
+document.addEventListener('keydown', e=>{ if((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==='b'){ e.preventDefault(); backup(); } });
+
+refresh();
+setDemo(demoOn());
+$('#retention-hint').textContent = 'Retenção: '+retentionDays()+' dias';
+if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
