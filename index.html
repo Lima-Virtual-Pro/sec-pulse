@@ -718,8 +718,29 @@ function auditLine(source, needle){
   const at = source.indexOf(needle);
   return at < 0 ? '—' : source.slice(0,at).split(/\r?\n/).length;
 }
+function auditSuggestedFix(title){
+  const fixes={
+    'Manipulador JavaScript inline':'Remova o atributo on* e registre o evento com addEventListener em um script separado. Reforce a CSP para restringir scripts inline.',
+    'Script externo via HTTP':'Altere a URL para HTTPS. Se o fornecedor não oferecer HTTPS, remova ou substitua o recurso.',
+    'Script externo sem SRI':'Adicione integrity com hash SRI obtido de fonte confiável e crossorigin="anonymous", quando suportado; ou hospede uma versão controlada.',
+    'Iframe sem sandbox':'Adicione sandbox ao iframe e habilite somente as permissões indispensáveis. Avalie allow e política de origem.',
+    'Formulário envia por HTTP':'Altere action para HTTPS e confirme que o endpoint também aplica TLS.',
+    'Link target=_blank sem noopener':'Use rel="noopener noreferrer" no link.',
+    'Recurso externo via HTTP':'Substitua a URL por HTTPS e valide se o servidor de destino suporta conexão segura.',
+    'CSP não encontrada no HTML':'Configure Content-Security-Policy preferencialmente como cabeçalho HTTP no servidor. Defina uma política restritiva testada; a ausência no HTML não confirma ausência do cabeçalho.',
+    'Possível token GitHub':'Revogue o token imediatamente se for real, gere outro com privilégio mínimo e remova-o do histórico/repositório. Armazene segredos no backend ou em variáveis seguras.',
+    'Possível chave AWS':'Desative/rotacione a chave se for real, revise logs de uso e mova credenciais para IAM/serviço seguro no backend.',
+    'Possível chave Google API':'Revogue ou restrinja a chave no console do provedor, limite por API e origem quando aplicável e nunca exponha credenciais privadas no cliente.',
+    'Chave privada PEM':'Considere a chave comprometida: revogue/substitua, remova do arquivo e do histórico, e mantenha-a em armazenamento seguro fora do frontend.',
+    'Segredo atribuído no código':'Confirme se o valor é segredo real. Se for, rotacione e mova para configuração segura no servidor; não inclua senha ou token em HTML/JavaScript público.',
+    'Execução dinâmica de código':'Evite eval e new Function. Use lógica explícita; se precisar interpretar dados, valide rigorosamente e nunca passe entrada não confiável como código.',
+    'Atribuição a innerHTML':'Quando possível use textContent. Se HTML for necessário, aplique sanitizador confiável e valide a origem dos dados antes de inserir.',
+    'Uso de document.write()':'Remova document.write e construa o DOM com createElement/textContent, evitando inserir conteúdo não confiável.'
+  };
+  return fixes[title]||'Revise o trecho evidenciado, confirme se o risco é aplicável ao contexto e implemente uma mitigação específica. Reexecute a inspeção e valide a correção em ambiente de teste.';
+}
 function auditAdd(list, source, severity, title, detail, evidence, confidence='Média'){
-  list.push({severity,title,detail,evidence:String(evidence||'').slice(0,180),line:auditLine(source,String(evidence||'')),confidence});
+  list.push({severity,title,detail,correction:auditSuggestedFix(title),evidence:String(evidence||'').slice(0,180),line:auditLine(source,String(evidence||'')),confidence});
 }
 function auditHtmlSource(source){
   const findings=[];
@@ -781,10 +802,10 @@ function auditLevel(findings){
   return 'Sem padrões detectados';
 }
 function auditReportHtml(report){
-  const rows=report.findings.map(f=>'<tr><td>'+esc(f.severity)+'</td><td>'+esc(f.title)+'</td><td>'+esc(f.detail)+'</td><td>'+esc(f.line)+'</td><td><code>'+esc(f.evidence)+'</code></td><td>'+esc(f.confidence)+'</td></tr>').join('');
+  const rows=report.findings.map(f=>'<tr><td>'+esc(f.severity)+'</td><td>'+esc(f.title)+'</td><td>'+esc(f.detail)+'</td><td>'+esc(f.correction||auditSuggestedFix(f.title))+'</td><td>'+esc(f.line)+'</td><td><code>'+esc(f.evidence)+'</code></td><td>'+esc(f.confidence)+'</td></tr>').join('');
   const title='Parecer Técnico de Auditoria Estática HTML';
   const conclusion=report.findings.length?'Foram identificados '+report.findings.length+' achados/padrões para revisão. Este resultado não confirma explorabilidade sem validação manual.':'Nenhum dos padrões configurados foi identificado. Isso não significa que o sistema esteja livre de vulnerabilidades.';
-  return '<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+title+'</title><style>body{font:14px/1.6 Arial,sans-serif;color:#172033;max-width:1100px;margin:30px auto;padding:0 20px}h1,h2{color:#123b5d}table{width:100%;border-collapse:collapse;table-layout:fixed}th,td{border:1px solid #ccd5df;padding:8px;text-align:left;vertical-align:top;overflow-wrap:anywhere}th{background:#eaf1f7}.notice{background:#fff5df;padding:12px;border-left:4px solid #e2a43a;margin:14px 0}.muted{color:#526174}code{white-space:pre-wrap;overflow-wrap:anywhere}.actions{margin:18px 0}@media print{.actions{display:none}body{margin:0;max-width:none}}</style></head><body><h1>'+title+'</h1><p><b>Produto:</b> SecPulse Studio<br><b>Arquivo:</b> '+esc(report.fileName)+'<br><b>Tamanho:</b> '+Math.ceil(report.bytes/1024)+' KB<br><b>Data da análise (UTC):</b> '+esc(report.at)+'<br><b>SHA-256 do arquivo:</b> <code>'+esc(report.sourceHash||'—')+'</code><br><b>Resultado:</b> '+esc(report.level)+'<br><b>Total de achados:</b> '+report.findings.length+'</p><h2>Conclusão</h2><p>'+esc(conclusion)+'</p><h2>Achados</h2><table><thead><tr><th>Severidade</th><th>Achado</th><th>Diagnóstico e recomendação</th><th>Linha aprox.</th><th>Evidência mascarada</th><th>Confiança</th></tr></thead><tbody>'+rows+'</tbody></table><h2>Escopo e limitações</h2><div class="notice">Análise estática local do arquivo fornecido; o HTML não foi executado nem enviado a um servidor. Não foram auditados backend, banco de dados, APIs privadas, bibliotecas baixadas, configuração real do servidor, autenticação em execução ou arquivos externos. Os resultados são heurísticos e podem conter falsos positivos ou falsos negativos; não constituem certificação nem garantia de segurança.</div><p class="muted">SecPulse Studio · © Nailson Rodrigues de Lima</p><div class="actions"><button onclick="window.print()">Imprimir / Salvar como PDF</button></div></body></html>';
+  return '<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+title+'</title><style>body{font:14px/1.6 Arial,sans-serif;color:#172033;max-width:1100px;margin:30px auto;padding:0 20px}h1,h2{color:#123b5d}table{width:100%;border-collapse:collapse;table-layout:fixed}th,td{border:1px solid #ccd5df;padding:8px;text-align:left;vertical-align:top;overflow-wrap:anywhere}th{background:#eaf1f7}.notice{background:#fff5df;padding:12px;border-left:4px solid #e2a43a;margin:14px 0}.muted{color:#526174}code{white-space:pre-wrap;overflow-wrap:anywhere}.actions{margin:18px 0}@media print{.actions{display:none}body{margin:0;max-width:none}}</style></head><body><h1>'+title+'</h1><p><b>Produto:</b> SecPulse Studio<br><b>Arquivo:</b> '+esc(report.fileName)+'<br><b>Tamanho:</b> '+Math.ceil(report.bytes/1024)+' KB<br><b>Data da análise (UTC):</b> '+esc(report.at)+'<br><b>SHA-256 do arquivo:</b> <code>'+esc(report.sourceHash||'—')+'</code><br><b>Resultado:</b> '+esc(report.level)+'<br><b>Total de achados:</b> '+report.findings.length+'</p><h2>Conclusão</h2><p>'+esc(conclusion)+'</p><h2>Achados</h2><table><thead><tr><th>Severidade</th><th>Achado</th><th>Diagnóstico</th><th>Correção sugerida</th><th>Linha aprox.</th><th>Evidência mascarada</th><th>Confiança</th></tr></thead><tbody>'+rows+'</tbody></table><h2>Escopo e limitações</h2><div class="notice">Análise estática local do arquivo fornecido; o HTML não foi executado nem enviado a um servidor. Não foram auditados backend, banco de dados, APIs privadas, bibliotecas baixadas, configuração real do servidor, autenticação em execução ou arquivos externos. Os resultados são heurísticos e podem conter falsos positivos ou falsos negativos; não constituem certificação nem garantia de segurança.</div><p class="muted">SecPulse Studio · © Nailson Rodrigues de Lima</p><div class="actions"><button onclick="window.print()">Imprimir / Salvar como PDF</button></div></body></html>';
 }
 function auditRender(report){
   auditResult.innerHTML='';
@@ -795,10 +816,11 @@ function auditRender(report){
   report.findings.forEach(f=>{
     const item=document.createElement('div');item.className='item';
     const head=document.createElement('strong');head.textContent=f.severity+' · '+f.title;
-    const detail=document.createElement('p');detail.textContent=f.detail;
+    const detail=document.createElement('p');detail.textContent='Diagnóstico: '+f.detail;
+    const fix=document.createElement('p');fix.textContent='Correção sugerida: '+(f.correction||auditSuggestedFix(f.title));
     const small=document.createElement('small');small.textContent='Linha aproximada: '+f.line+' · Confiança: '+f.confidence;
     const evidence=document.createElement('div');evidence.className='sig-box';evidence.textContent=f.evidence;
-    item.append(head,detail,small,evidence);auditResult.appendChild(item);
+    item.append(head,detail,fix,small,evidence);auditResult.appendChild(item);
   });
   auditActions.classList.remove('hide');
 }
