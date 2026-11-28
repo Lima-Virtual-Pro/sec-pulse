@@ -162,7 +162,8 @@ details[open] summary{margin-bottom:8px}
   <div class="header-actions row auto">
     <span class="badge-role" id="role-badge" title="Papel no workspace atual">admin</span>
     <span class="pill green" id="pill-status" title="Armazenamento local + webhook">● local-first</span>
-    <a class="module-link" href="login.html" aria-label="Abrir tela de entrada com Google">Entrar com Google</a>
+    <span class="pill" id="auth-status" role="status" aria-live="polite">○ não conectado</span>
+    <a class="module-link" id="google-entry" href="login.html" aria-label="Abrir tela de entrada com Google">Entrar com Google</a>
     <button id="btn-backup" title="Exportar backup JSON (Ctrl+B)">⭳ Backup</button>
   </div>
 </header>
