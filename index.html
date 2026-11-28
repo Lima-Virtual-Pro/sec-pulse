@@ -871,7 +871,9 @@ function auditTraceHtml(report){
   const previous=report.previousAudit||null;
   const rows=[
     '<b>Produto:</b> SecPulse Studio '+esc(report.productVersion||'versão não registrada'),
-    '<b>Scanner:</b> '+esc(report.scannerVersion||'versão não registrada'),
+    '<b>Versão do scanner:</b> '+esc(report.scannerVersion||'versão não registrada'),
+    '<b>Status da execução:</b> '+esc(report.executionStatus||'concluída (registro legado)'),
+    '<b>ID da auditoria:</b> <code>'+esc(report.auditId||report.scanId||'não registrado')+'</code>',
     '<b>ID da execução:</b> <code>'+esc(report.scanId||'não registrado')+'</code>',
     '<b>Arquivo:</b> '+esc(report.fileName||'—'),
     '<b>Tamanho:</b> '+Math.ceil((report.bytes||0)/1024)+' KB',
@@ -908,7 +910,7 @@ function auditRender(report){
   summary.textContent='Parecer preliminar: '+report.level+' · '+report.findings.length+' achado(s). '+(report.findings.length?'Revise as evidências e valide manualmente.':'Nenhum padrão configurado detectado; isso não certifica o sistema como seguro.');
   auditResult.appendChild(summary);
   const trace=document.createElement('div');trace.className='item';
-  trace.textContent='Produto '+(report.productVersion||'não registrado')+' · Scanner '+(report.scannerVersion||'não registrado')+' · ID '+(report.scanId||'não registrado')+' · SHA-256 '+(report.sourceHash||'não calculado')+' · Auditoria anterior: '+(report.historyItem&&report.historyItem.previousId||'nenhuma correspondente');
+  trace.textContent='Produto '+(report.productVersion||'não registrado')+' · Scanner '+(report.scannerVersion||'não registrado')+' · Status '+(report.executionStatus||'concluída (registro legado)')+' · Auditoria '+(report.auditId||report.scanId||'não registrado')+' · SHA-256 '+(report.sourceHash||'não calculado')+' · Auditoria anterior: '+(report.previousAuditId||report.historyItem&&report.historyItem.previousAuditId||'nenhuma correspondente');
   auditResult.appendChild(trace);
   report.findings.forEach(f=>{
     const item=document.createElement('div');item.className='item';
@@ -927,23 +929,41 @@ $('#audit-html-run').onclick=async()=>{
   if(!/\.html?$/i.test(file.name)){toast('Selecione um arquivo .html ou .htm.','err');return;}
   if(file.size>AUDIT_MAX_BYTES){toast('O arquivo excede o limite de 2 MB.','err');return;}
   if(file.size===0){toast('O arquivo está vazio.','err');return;}
+  const scanId=uid(),startedAt=nowISO();
+  const client=$('#audit-client').value.trim(),target=$('#audit-target').value.trim(),scope=$('#audit-scope').value.trim();
+  let source='',sourceHash='',sourceHashMethod='';
   auditStatus.textContent='Lendo e analisando localmente…';auditResult.innerHTML='';auditActions.classList.add('hide');
   try{
-    const source=await readAuditFile(file);
+    source=await readAuditFile(file);
     const findings=auditHtmlSource(source);
+    sourceHash=await auditSha256File(file,source);
+    sourceHashMethod=(hasCrypto&&file&&typeof file.arrayBuffer==='function')?'bytes originais do arquivo':'texto decodificado (fallback)';
     secPulseHtmlAudit={
-      scanId:uid(),productVersion:APP.version,scannerVersion:AUDIT_ENGINE_VERSION,
-      fileName:file.name,bytes:file.size,at:nowISO(),
-      client:$('#audit-client').value.trim(),target:$('#audit-target').value.trim(),scope:$('#audit-scope').value.trim(),
-      findings,level:auditLevel(findings),sourceHash:await auditSha256File(file,source),sourceHashMethod:(hasCrypto&&file&&typeof file.arrayBuffer==='function')?'bytes originais do arquivo':'texto decodificado (fallback)',source
+      scanId,auditId:scanId,productVersion:APP.version,scannerVersion:AUDIT_ENGINE_VERSION,
+      executionStatus:'completed',statusMessage:'Análise concluída',
+      fileName:file.name,bytes:file.size,at:startedAt,completedAt:nowISO(),
+      client,target,scope,findings,level:auditLevel(findings),
+      sourceHash,sourceHashMethod,source
     };
     auditSaveHistory(secPulseHtmlAudit);
     auditRender(secPulseHtmlAudit);
     auditRenderEnhancements(secPulseHtmlAudit);
-    auditStatus.textContent='Análise concluída · SecPulse '+secPulseHtmlAudit.productVersion+' · Scanner '+secPulseHtmlAudit.scannerVersion+' · Execução '+secPulseHtmlAudit.scanId+' · SHA-256: '+secPulseHtmlAudit.sourceHash;
-    log('Auditoria HTML: '+file.name+' · '+secPulseHtmlAudit.findings.length+' achados','scanner');
+    auditStatus.textContent='Análise concluída · SecPulse '+secPulseHtmlAudit.productVersion+' · Scanner '+secPulseHtmlAudit.scannerVersion+' · Status '+secPulseHtmlAudit.executionStatus+' · Auditoria '+secPulseHtmlAudit.auditId+' · SHA-256: '+secPulseHtmlAudit.sourceHash;
+    log('Auditoria HTML concluída: '+file.name+' · '+secPulseHtmlAudit.findings.length+' achados · ID '+scanId,'scanner');
     toast('Parecer preliminar gerado.','ok');
-  }catch(err){auditStatus.textContent='Não foi possível analisar o arquivo: '+err.message;toast('Falha na análise HTML.','err');}
+  }catch(err){
+    const message=String(err&&err.message||err||'Erro desconhecido').slice(0,300);
+    try{if(source&&!sourceHash){sourceHash=await auditSha256File(file,source);sourceHashMethod='hash calculado antes da falha (método disponível no navegador)';}}catch{}
+    const failed={scanId,auditId:scanId,productVersion:APP.version,scannerVersion:AUDIT_ENGINE_VERSION,
+      executionStatus:'failed',statusMessage:message,fileName:file.name,bytes:file.size,at:startedAt,completedAt:nowISO(),
+      client,target,scope,sourceHash:sourceHash||null,sourceHashMethod:sourceHashMethod||'não calculado',findings:[],level:'Falha',count:0};
+    auditSaveFailure(failed);
+    auditStatus.textContent='Falha registrada · Scanner '+failed.scannerVersion+' · Auditoria '+failed.auditId+' · '+message;
+    auditRenderFailure(failed);
+    auditRenderEnhancements(failed);
+    log('Auditoria HTML falhou: '+file.name+' · ID '+scanId+' · '+message,'scanner');
+    toast('Falha na análise; tentativa registrada no histórico.','err');
+  }
 };
 $('#audit-html-clear').onclick=()=>{auditInput.value='';auditResult.innerHTML='';auditActions.classList.add('hide');auditStatus.textContent='Nenhum arquivo selecionado.';secPulseHtmlAudit=null;$('#audit-score-result').innerHTML='<div class="empty">Execute a auditoria HTML para calcular o score.</div>';};
 $('#audit-html-download').onclick=()=>{
@@ -962,7 +982,7 @@ $('#audit-html-print').onclick=()=>{
 // --- MELHORIAS PROFISSIONAIS DE AUDITORIA ---
 const AUDIT_HISTORY_KEY='secpulse.audit.html.history.v1';
 const AUDIT_CHECKLIST_KEY='secpulse.audit.html.asvs.v1';
-const AUDIT_ENGINE_VERSION=APP.version+'-audit-meta.1';
+const AUDIT_ENGINE_VERSION=APP.version+'-audit-trace.2';
 const auditRiskWeights={'Crítica':30,'Alta':18,'Média':9,'Baixa':4,'Informativa':0};
 function auditRiskScore(findings){
   const unique=new Map();(Array.isArray(findings)?findings:[]).filter(Boolean).forEach(f=>{const k=(f.title||'')+'|'+(f.severity||'');unique.set(k,Math.max(unique.get(k)||0,auditRiskWeights[f.severity]||0));});
@@ -975,22 +995,55 @@ function auditHistoryIdentity(report){
   const norm=v=>String(v||'').trim().toLocaleLowerCase('pt-BR').replace(/\s+/g,' ');
   return [norm(report.fileName),norm(report.client),norm(report.target)].join('|');
 }
+function auditIsCompleted(item){
+  if(!item||typeof item!=='object')return false;
+  if(item.executionStatus==='failed'||item.executionStatus==='running')return false;
+  return Array.isArray(item.findings);
+}
 function auditSaveHistory(report){
   const history=auditHistoryRead(),identity=auditHistoryIdentity(report);
-  const prior=history.find(x=>(x.identity||auditHistoryIdentity(x))===identity);
+  const prior=history.find(x=>(x.identity||auditHistoryIdentity(x))===identity&&auditIsCompleted(x));
   const item={
-    id:report.scanId,scanId:report.scanId,productVersion:report.productVersion,scannerVersion:report.scannerVersion,
-    fileName:report.fileName,at:report.at,sourceHash:report.sourceHash,sourceHashMethod:report.sourceHashMethod,bytes:report.bytes,
+    id:report.auditId||report.scanId,auditId:report.auditId||report.scanId,scanId:report.scanId,
+    productVersion:report.productVersion,scannerVersion:report.scannerVersion,
+    executionStatus:'completed',statusMessage:report.statusMessage||'Análise concluída',
+    fileName:report.fileName,at:report.at,completedAt:report.completedAt||report.at,
+    sourceHash:report.sourceHash,sourceHashMethod:report.sourceHashMethod,bytes:report.bytes,
     client:report.client,target:report.target,scope:report.scope,identity,
     score:auditRiskScore(report.findings),level:report.level,count:report.findings.length,
     findings:report.findings.map(f=>({title:f.title,severity:f.severity,correction:f.correction||auditSuggestedFix(f.title)}))
   };
-  item.previousId=prior?(prior.scanId||prior.id):null;
+  item.previousAuditId=prior?(prior.auditId||prior.scanId||prior.id):null;
+  item.previousId=item.previousAuditId;
   item.previousAt=prior?prior.at:null;
   item.previousSourceHash=prior?prior.sourceHash:null;
   item.previousScannerVersion=prior?(prior.scannerVersion||'versão não registrada'):null;
   item.compare=prior?auditCompareFindings(prior.findings,item.findings):null;
-  history.unshift(item);auditHistoryWrite(history);report.historyItem=item;report.previousAudit=prior||null;report.score=item.score;
+  history.unshift(item);auditHistoryWrite(history);
+  report.executionStatus='completed';report.auditId=item.auditId;report.previousAuditId=item.previousAuditId;
+  report.historyItem=item;report.previousAudit=prior||null;report.score=item.score;
+}
+function auditSaveFailure(failure){
+  const history=auditHistoryRead(),identity=auditHistoryIdentity(failure);
+  const prior=history.find(x=>(x.identity||auditHistoryIdentity(x))===identity&&auditIsCompleted(x));
+  const item={...failure,id:failure.auditId||failure.scanId,auditId:failure.auditId||failure.scanId,
+    identity,score:null,findings:[],count:0,compare:null,
+    previousAuditId:prior?(prior.auditId||prior.scanId||prior.id):null,
+    previousId:prior?(prior.auditId||prior.scanId||prior.id):null,
+    previousAt:prior?prior.at:null,previousSourceHash:prior?prior.sourceHash:null,
+    previousScannerVersion:prior?(prior.scannerVersion||'versão não registrada'):null};
+  history.unshift(item);auditHistoryWrite(history);
+  failure.previousAuditId=item.previousAuditId;failure.historyItem=item;failure.previousAudit=prior||null;
+}
+function auditRenderFailure(report){
+  auditResult.innerHTML='';
+  const box=document.createElement('div');box.className='notice danger';
+  box.textContent='Falha registrada · '+(report.statusMessage||'A análise não foi concluída')+' · Esta tentativa não será usada como base de comparação.';
+  auditResult.appendChild(box);
+  const trace=document.createElement('div');trace.className='item';
+  trace.textContent='Produto '+report.productVersion+' · Scanner '+report.scannerVersion+' · Status failed · ID '+report.auditId+' · Arquivo '+report.fileName+' · Hash '+(report.sourceHash||'não calculado')+' · Auditoria anterior de referência: '+(report.previousAuditId||'nenhuma');
+  auditResult.appendChild(trace);
+  auditActions.classList.add('hide');
 }
 function auditCompareFindings(previous,current){
   const p=new Map((Array.isArray(previous)?previous:[]).filter(Boolean).map(f=>[auditFindingKey(f),f]));
@@ -1007,9 +1060,9 @@ function auditRenderEnhancements(report){
   while((m=re.exec(source))!==null){const url=m[1];if(!/^https?:\/\//i.test(url))continue;let name=url.split('/').pop().split('?')[0]||url;let version=(url.match(/(?:@|\/)(\d+\.\d+(?:\.\d+)?(?:[-+][\w.-]+)?)(?:\/|$)/)||[])[1]||'versão não identificada';deps.set(url,{name,version,url});}
   $('#audit-dependencies').innerHTML=deps.size?[...deps.values()].map(d=>'<div class="item"><strong>'+esc(d.name)+'</strong><small>'+esc(d.version)+'</small><p class="small">'+esc(d.url)+'</p></div>').join(''):'<div class="empty">Nenhuma dependência externa script/link identificada no HTML.</div>';
   const history=auditHistoryRead();
-  $('#audit-history-list').innerHTML=history.length?history.map(h=>'<div class="item"><strong>'+esc(h.fileName)+' · SecPulse '+esc(h.productVersion||'versão antiga')+' · score '+h.score+'/100</strong><small>'+esc(h.at)+' · Scanner '+esc(h.scannerVersion||'não registrado')+' · ID '+esc(h.scanId||h.id||'legado')+' · '+h.count+' achado(s) · SHA-256 '+esc((h.sourceHash||'').slice(0,16))+'… · Base anterior: '+esc(h.previousId||'nenhuma')+'</small></div>').join(''):'<div class="empty">Nenhuma inspeção armazenada.</div>';
+  $('#audit-history-list').innerHTML=history.length?history.map(h=>'<div class="item"><strong>'+esc(h.fileName)+' · SecPulse '+esc(h.productVersion||'versão antiga')+' · '+esc(h.executionStatus||'completed (legado)')+(h.score===null||h.score===undefined?'':' · score '+h.score+'/100')+'</strong><small>'+esc(h.at)+' · Scanner '+esc(h.scannerVersion||'não registrado')+' · Auditoria '+esc(h.auditId||h.scanId||h.id||'legado')+' · '+(h.count??(Array.isArray(h.findings)?h.findings.length:0))+' achado(s) · SHA-256 '+esc((h.sourceHash||'').slice(0,16))+'… · Base anterior: '+esc(h.previousAuditId||h.previousId||'nenhuma')+'</small></div>').join(''):'<div class="empty">Nenhuma inspeção armazenada.</div>';
   const cmp=report.historyItem&&report.historyItem.compare;
-  $('#audit-compare-result').innerHTML=cmp?'<div class="item"><strong>Comparação com auditoria anterior</strong><p class="small">Execução atual: <code>'+esc(report.scanId||'não registrado')+'</code> · Scanner: '+esc(report.scannerVersion||'não registrado')+'<br>Base: <code>'+esc(report.historyItem.previousId||'ID legado')+'</code> · Data: '+esc(report.historyItem.previousAt||'não registrada')+'<br>Hash anterior: <code>'+esc(report.historyItem.previousSourceHash||'não registrado')+'</code> · Scanner anterior: '+esc(report.historyItem.previousScannerVersion||'não registrado')+'</p><div class="row auto"><span class="pill green">Resolvidos: '+cmp.resolved.length+'</span><span class="pill">Persistentes: '+cmp.persistent.length+'</span><span class="pill red">Novos: '+cmp.newFindings.length+'</span></div><p class="small muted">Correspondência por nome do arquivo, cliente e alvo informados; achados comparados por título e severidade. Confirme equivalência técnica manualmente.</p></div>':'<div class="notice info">Nenhuma auditoria anterior correspondente ao mesmo arquivo, cliente e alvo. Esta execução inicia uma nova linha de comparação.</div>';
+  $('#audit-compare-result').innerHTML=cmp?'<div class="item"><strong>Comparação com auditoria anterior concluída</strong><p class="small">Status atual: completed · Auditoria atual: <code>'+esc(report.auditId||report.scanId||'não registrado')+'</code> · Scanner: '+esc(report.scannerVersion||'não registrado')+'<br>ID exato da base anterior: <code>'+esc(report.historyItem.previousAuditId||report.historyItem.previousId||'ID legado')+'</code> · Data: '+esc(report.historyItem.previousAt||'não registrada')+'<br>Hash anterior: <code>'+esc(report.historyItem.previousSourceHash||'não registrado')+'</code> · Scanner anterior: '+esc(report.historyItem.previousScannerVersion||'não registrado')+'</p><div class="row auto"><span class="pill green">Resolvidos: '+cmp.resolved.length+'</span><span class="pill">Persistentes: '+cmp.persistent.length+'</span><span class="pill red">Novos: '+cmp.newFindings.length+'</span></div><p class="small muted">Correspondência por nome do arquivo, cliente e alvo informados; achados comparados por título e severidade. Confirme equivalência técnica manualmente.</p></div>':'<div class="notice info">Nenhuma auditoria anterior correspondente ao mesmo arquivo, cliente e alvo. Esta execução inicia uma nova linha de comparação.</div>';
   const plan=[...(report.findings||[])].sort((a,b)=>(auditRiskWeights[b.severity]||1)-(auditRiskWeights[a.severity]||1));
   $('#audit-score-result').insertAdjacentHTML('beforeend','<div class="item"><strong>Plano de correção priorizado</strong>'+(plan.length?plan.map((f,i)=>'<p class="small"><b>'+(i+1)+'. '+esc(f.severity)+' — '+esc(f.title)+'</b><br>'+esc(f.correction||auditSuggestedFix(f.title))+'</p>').join(''):'<p class="small">Nenhum padrão detectado pelo conjunto atual.</p>')+'</div>');
   auditRenderChecklist();
