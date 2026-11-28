@@ -1201,7 +1201,8 @@ $('#diag-export').onclick = ()=>{ const items = $$('#diag-result .item').map(x=>
 document.addEventListener('keydown', e=>{ if((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==='b'){ e.preventDefault(); backup(); } });
 
 refresh(); setDemo(demoOn()); $('#retention-hint').textContent = 'Retenção: '+retentionDays()+' dias';
-if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(()=>{});
+// QA: no service-worker asset exists in this repository yet. Do not register a missing
+// sw.js silently; offline/PWA caching must be implemented and tested as a separate feature.
 </script>
 <script src="supabase-integration.js"></script>
 </body>
