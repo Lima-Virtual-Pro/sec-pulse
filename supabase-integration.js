@@ -81,8 +81,18 @@
     const signedIn = !!(session && session.user);
     $sb("sb-signout").disabled = !signedIn;
     $sb("sb-sync-current").disabled = !signedIn || !$sb("sb-confirm-sync").checked;
+    const authBadge = document.getElementById("auth-status");
+    const loginLink = document.getElementById("google-entry");
+    if (authBadge) {
+      authBadge.textContent = signedIn ? "● conectado: " + (session.user.email || "Google") : "○ não conectado";
+      authBadge.className = signedIn ? "pill green" : "pill";
+      authBadge.title = signedIn ? "Sessão Supabase/Google ativa neste navegador" : "Nenhuma sessão autenticada detectada";
+    }
+    if (loginLink) loginLink.textContent = signedIn ? "Conta Google" : "Entrar com Google";
     if (signedIn) {
       setStatus("Autenticado como " + (session.user.email || session.user.id) + ". A sincronização é manual.", "ok");
+    } else {
+      setStatus("Sem sessão autenticada. Entre com Google para conectar sua conta.", "info");
     }
   }
   async function testConnection() {
