@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#08111f">
 <meta name="description" content="SecPulse Studio 4.0 — plataforma modular de segurança, risco e conformidade.">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 96'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2322d3ee'/%3E%3Cstop offset='1' stop-color='%230e7490'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='96' height='96' rx='22' fill='%2308111f'/%3E%3Cg transform='translate(12,10)' fill='none' stroke='url(%23g)' stroke-width='5' stroke-linejoin='round'%3E%3Cpath d='M36 4 C36 4 60 13 68 18 C68 44 61 62 36 74 C11 62 4 44 4 18 C12 13 36 4 36 4 Z'/%3E%3C/g%3E%3Cpath d='M28 50 L38 50 L41 43 L46 58 L51 50 L70 50' fill='none' stroke='%236ef0c0' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-<title>SecPulse Studio 4.0</title>
+<title>SecPulse Studio 4.1</title>
 <style>
 :root{
   color-scheme:dark;
@@ -258,6 +258,39 @@ details[open] summary{margin-bottom:8px}
       </div>
     </div>
   </div>
+
+  <div class="card" style="margin-top:14px" id="html-audit-card">
+    <div class="row auto" style="justify-content:space-between">
+      <h2 style="margin:0">3. Auditoria estática de sistema HTML</h2>
+      <span class="pill">Análise local</span>
+    </div>
+    <p>Envie o arquivo HTML do seu sistema. O conteúdo é lido e analisado no navegador, sem executar o arquivo e sem enviá-lo para um servidor.</p>
+    <div class="notice info">Escopo: arquivo HTML fornecido. Não inspeciona automaticamente backend, banco de dados, APIs privadas, arquivos externos ou comportamento em execução.</div>
+    <div class="stack">
+      <div><label for="audit-html-file">Arquivo do sistema (.html ou .htm) — máximo 2 MB</label><input id="audit-html-file" type="file" accept=".html,.htm,text/html"></div>
+      <div class="row auto">
+        <button class="primary" id="audit-html-run">Analisar HTML</button>
+        <button class="ghost" id="audit-html-clear">Limpar</button>
+      </div>
+      <div id="audit-html-status" class="small muted" role="status" aria-live="polite">Nenhum arquivo selecionado.</div>
+      <div id="audit-html-result" class="list"></div>
+      <div class="row auto hide" id="audit-html-actions">
+        <button class="primary" id="audit-html-download">Baixar parecer HTML</button>
+        <button id="audit-html-print">Imprimir / Salvar PDF</button>
+      </div>
+    </div>
+  </div>
+  <div class="card" style="margin-top:14px" id="secpulse-pricing">
+    <h2>SecPulse Studio — lançamento comercial</h2>
+    <p>Planos de referência para a fase inicial de comercialização.</p>
+    <div class="grid">
+      <div class="item"><small>Licença individual</small><div class="metric">R$ 29,90<small>/mês</small></div><p class="small">Preço promocional de lançamento</p></div>
+      <div class="item"><small>Licença anual</small><div class="metric">R$ 299,00</div><p class="small">Acesso por 12 meses</p></div>
+      <div class="item"><small>Auditoria avulsa HTML</small><div class="metric">A partir de R$ 49,90</div><p class="small">Valor final conforme escopo</p></div>
+    </div>
+    <div class="notice">Valores sugeridos para lançamento. Checkout, ativação de licença, limites de uso e plano profissional dependem de configuração comercial e validação antes da venda.</div>
+  </div>
+
   <div id="scanner-result" class="list" style="margin-top:20px"></div>
 </section>
 
@@ -464,14 +497,14 @@ details[open] summary{margin-bottom:8px}
     <g transform="translate(12,10)"><path d="M36 4 C36 4 60 13 68 18 C68 44 61 62 36 74 C11 62 4 44 4 18 C12 13 36 4 36 4 Z" fill="none" stroke="url(#mfG)" stroke-width="5" stroke-linejoin="round"/></g>
     <path d="M28 50 L38 50 L41 43 L46 58 L51 50 L70 50" fill="none" stroke="#6ef0c0" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
   </svg>
-  <span>SecPulse Studio 4.0 · © Nailson Rodrigues de Lima · onsite.limavirtual@gmail.com<br>Não é certificação nem substitui avaliação especializada. <span id="footer-state"></span></span>
+  <span>SecPulse Studio 4.1 · © Nailson Rodrigues de Lima · onsite.limavirtual@gmail.com<br>Não é certificação nem substitui avaliação especializada. <span id="footer-state"></span></span>
 </div>
 </main></div>
 <div class="toast-stack" id="toasts" aria-live="polite" aria-atomic="false"></div>
 
 <script>
 "use strict";
-const APP = { schema: 4, key: 'secpulse.studio.v4', demoKey: 'secpulse.studio.v4.demo', retentionKey: 'secpulse.studio.v4.retention', webhookKey: 'secpulse.studio.v4.webhook', version: '4.0.0' };
+const APP = { schema: 4, key: 'secpulse.studio.v4', demoKey: 'secpulse.studio.v4.demo', retentionKey: 'secpulse.studio.v4.retention', webhookKey: 'secpulse.studio.v4.webhook', version: '4.1.0' };
 const $ = (s, el=document) => el.querySelector(s);
 const $$ = (s, el=document) => [...el.querySelectorAll(s)];
 const esc = (s='') => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -671,6 +704,140 @@ $('#btn-scan-domain').onclick = async () => {
     toast('Leitura bloqueada pelo CORS do site.', 'err');
   }
 };
+
+// --- AUDITORIA ESTÁTICA DE ARQUIVO HTML (LOCAL; NÃO EXECUTA O ARQUIVO) ---
+let secPulseHtmlAudit = null;
+const auditInput = $('#audit-html-file');
+const auditStatus = $('#audit-html-status');
+const auditResult = $('#audit-html-result');
+const auditActions = $('#audit-html-actions');
+const AUDIT_MAX_BYTES = 2 * 1024 * 1024;
+const auditSeverityOrder = { 'Crítica':5, 'Alta':4, 'Média':3, 'Baixa':2, 'Informativa':1 };
+function auditLine(source, needle){
+  const at = source.indexOf(needle);
+  return at < 0 ? '—' : source.slice(0,at).split(/\r?\n/).length;
+}
+function auditAdd(list, source, severity, title, detail, evidence, confidence='Média'){
+  list.push({severity,title,detail,evidence:String(evidence||'').slice(0,180),line:auditLine(source,String(evidence||'')),confidence});
+}
+function auditHtmlSource(source){
+  const findings=[];
+  const dom = new DOMParser().parseFromString(source,'text/html');
+  const allElements=[...dom.querySelectorAll('*')];
+  allElements.forEach(el=>{
+    [...el.attributes].forEach(attr=>{
+      if(/^on[a-z]+$/i.test(attr.name)){
+        auditAdd(findings,source,'Média','Manipulador JavaScript inline','Atributos de evento inline dificultam a aplicação de uma Content Security Policy restritiva e aumentam a superfície de XSS.', '<'+el.tagName.toLowerCase()+' '+attr.name+'="'+attr.value.slice(0,70)+'">','Média');
+      }
+    });
+  });
+  const scripts=[...dom.querySelectorAll('script')];
+  scripts.forEach(s=>{
+    const src=s.getAttribute('src')||'';
+    if(src && /^http:\/\//i.test(src)) auditAdd(findings,source,'Alta','Script externo via HTTP','Um script carregado por HTTP pode ser alterado durante o transporte. Prefira HTTPS e valide a origem.','<script src="'+src.slice(0,120)+'">','Alta');
+    if(src && /^https:\/\//i.test(src) && !s.hasAttribute('integrity')) auditAdd(findings,source,'Média','Script externo sem SRI','Script de terceiros sem atributo integrity não possui verificação de integridade Subresource Integrity. Avalie SRI quando compatível.','<script src="'+src.slice(0,100)+'">','Média');
+    if(!src && (s.textContent||'').trim()) auditAdd(findings,source,'Informativa','JavaScript inline encontrado','Scripts inline foram identificados. Revise-os manualmente; a presença isolada não comprova vulnerabilidade.','<script> conteúdo inline </script>','Alta');
+  });
+  allElements.filter(el=>el.tagName==='IFRAME').forEach(el=>{
+    if(!el.hasAttribute('sandbox')) auditAdd(findings,source,'Média','Iframe sem sandbox','Iframe sem sandbox pode ter permissões amplas. Aplique sandbox e libere apenas capacidades necessárias.','<iframe '+(el.getAttribute('src')||'')+'>','Média');
+  });
+  allElements.filter(el=>el.tagName==='FORM').forEach(el=>{
+    const action=el.getAttribute('action')||'';
+    if(/^http:\/\//i.test(action)) auditAdd(findings,source,'Alta','Formulário envia por HTTP','Dados do formulário podem trafegar sem criptografia. Use HTTPS.','<form action="'+action.slice(0,120)+'">','Alta');
+  });
+  allElements.filter(el=>el.tagName==='A' && el.getAttribute('target')==='_blank').forEach(el=>{
+    const rel=(el.getAttribute('rel')||'').toLowerCase();
+    if(!rel.includes('noopener')) auditAdd(findings,source,'Baixa','Link target=_blank sem noopener','Considere rel="noopener noreferrer" para reduzir riscos de controle da página de origem.','<a target="_blank" href="'+(el.getAttribute('href')||'').slice(0,100)+'">','Média');
+  });
+  if(!dom.querySelector('meta[http-equiv="Content-Security-Policy" i]')) auditAdd(findings,source,'Média','CSP não encontrada no HTML','Não foi identificada CSP em meta. A política pode estar configurada no servidor por cabeçalho HTTP; confirme no ambiente publicado.','Content-Security-Policy ausente no documento','Média');
+  const resourceAttrs=[['script','src'],['link','href'],['img','src'],['iframe','src']];
+  resourceAttrs.forEach(([tag,attr])=>[...dom.querySelectorAll(tag+'['+attr+']')].forEach(el=>{
+    const val=el.getAttribute(attr)||'';
+    if(/^http:\/\//i.test(val)) auditAdd(findings,source,'Alta','Recurso externo via HTTP','Recurso carregado por HTTP em página HTTPS pode permitir conteúdo misto ou alteração em trânsito.', '<'+tag+' '+attr+'="'+val.slice(0,100)+'">','Alta');
+  }));
+  const patterns=[
+    {name:'Possível token GitHub',re:/\b(?:ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9_]{30,}\b/g},
+    {name:'Possível chave AWS',re:/\bAKIA[0-9A-Z]{16}\b/g},
+    {name:'Possível chave Google API',re:/\bAIza[0-9A-Za-z_-]{30,}\b/g},
+    {name:'Chave privada PEM',re:/-----BEGIN (?:RSA |DSA |EC |OPENSSH )?PRIVATE KEY-----/g},
+    {name:'Segredo atribuído no código',re:/\b(?:api[_-]?key|secret|password|passwd|token)\s*[:=]\s*['"][^'"]{8,}['"]/gi}
+  ];
+  patterns.forEach(p=>{
+    p.re.lastIndex=0; let m, count=0;
+    while((m=p.re.exec(source))!==null && count<8){
+      const raw=m[0], masked=raw.length>10?raw.slice(0,4)+'••••'+raw.slice(-3):'••••';
+      auditAdd(findings,source,'Crítica',p.name,'Possível credencial ou segredo embutido no código. Revogue/rotacione se for real e mova o segredo para configuração segura do servidor.',masked,'Alta');
+      count++;
+      if(m[0].length===0)p.re.lastIndex++;
+    }
+  });
+  if(/\beval\s*\(|new\s+Function\s*\(/.test(source)) auditAdd(findings,source,'Alta','Execução dinâmica de código','eval() ou new Function() pode executar conteúdo dinâmico. Revise a origem dos dados e substitua quando possível.','eval(...) / new Function(...)','Média');
+  if(/\.innerHTML\s*=/.test(source)) auditAdd(findings,source,'Média','Atribuição a innerHTML','Uso de innerHTML pode introduzir XSS se receber dados não confiáveis. Prefira textContent ou sanitização comprovada.','element.innerHTML = ...','Média');
+  if(/document\.write\s*\(/.test(source)) auditAdd(findings,source,'Média','Uso de document.write()','document.write pode abrir caminho para injeção de conteúdo e prejudicar carregamento. Revise os dados inseridos.','document.write(...)','Média');
+  const seen=new Set();
+  return findings.filter(f=>{const k=f.title+'|'+f.evidence;if(seen.has(k))return false;seen.add(k);return true;});
+}
+function auditLevel(findings){
+  if(findings.some(f=>f.severity==='Crítica'))return 'Crítica';
+  if(findings.some(f=>f.severity==='Alta'))return 'Alta';
+  if(findings.some(f=>f.severity==='Média'))return 'Média';
+  if(findings.some(f=>f.severity==='Baixa'))return 'Baixa';
+  return 'Sem padrões detectados';
+}
+function auditReportHtml(report){
+  const rows=report.findings.map(f=>'<tr><td>'+esc(f.severity)+'</td><td>'+esc(f.title)+'</td><td>'+esc(f.detail)+'</td><td>'+esc(f.line)+'</td><td><code>'+esc(f.evidence)+'</code></td><td>'+esc(f.confidence)+'</td></tr>').join('');
+  const title='Parecer Técnico de Auditoria Estática HTML';
+  const conclusion=report.findings.length?'Foram identificados '+report.findings.length+' achados/padrões para revisão. Este resultado não confirma explorabilidade sem validação manual.':'Nenhum dos padrões configurados foi identificado. Isso não significa que o sistema esteja livre de vulnerabilidades.';
+  return '<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+title+'</title><style>body{font:14px/1.6 Arial,sans-serif;color:#172033;max-width:1100px;margin:30px auto;padding:0 20px}h1,h2{color:#123b5d}table{width:100%;border-collapse:collapse;table-layout:fixed}th,td{border:1px solid #ccd5df;padding:8px;text-align:left;vertical-align:top;overflow-wrap:anywhere}th{background:#eaf1f7}.notice{background:#fff5df;padding:12px;border-left:4px solid #e2a43a;margin:14px 0}.muted{color:#526174}code{white-space:pre-wrap;overflow-wrap:anywhere}.actions{margin:18px 0}@media print{.actions{display:none}body{margin:0;max-width:none}}</style></head><body><h1>'+title+'</h1><p><b>Produto:</b> SecPulse Studio<br><b>Arquivo:</b> '+esc(report.fileName)+'<br><b>Tamanho:</b> '+Math.ceil(report.bytes/1024)+' KB<br><b>Data da análise (UTC):</b> '+esc(report.at)+'<br><b>Resultado:</b> '+esc(report.level)+'<br><b>Total de achados:</b> '+report.findings.length+'</p><h2>Conclusão</h2><p>'+esc(conclusion)+'</p><h2>Achados</h2><table><thead><tr><th>Severidade</th><th>Achado</th><th>Diagnóstico e recomendação</th><th>Linha aprox.</th><th>Evidência mascarada</th><th>Confiança</th></tr></thead><tbody>'+rows+'</tbody></table><h2>Escopo e limitações</h2><div class="notice">Análise estática local do arquivo fornecido; o HTML não foi executado nem enviado a um servidor. Não foram auditados backend, banco de dados, APIs privadas, bibliotecas baixadas, configuração real do servidor, autenticação em execução ou arquivos externos. Os resultados são heurísticos e podem conter falsos positivos ou falsos negativos; não constituem certificação nem garantia de segurança.</div><p class="muted">SecPulse Studio · © Nailson Rodrigues de Lima</p><div class="actions"><button onclick="window.print()">Imprimir / Salvar como PDF</button></div></body></html>';
+}
+function auditRender(report){
+  auditResult.innerHTML='';
+  const summary=document.createElement('div');
+  summary.className='notice '+(report.level==='Crítica'||report.level==='Alta'?'danger':report.findings.length?'info':'ok');
+  summary.textContent='Parecer preliminar: '+report.level+' · '+report.findings.length+' achado(s). '+(report.findings.length?'Revise as evidências e valide manualmente.':'Nenhum padrão configurado detectado; isso não certifica o sistema como seguro.');
+  auditResult.appendChild(summary);
+  report.findings.forEach(f=>{
+    const item=document.createElement('div');item.className='item';
+    const head=document.createElement('strong');head.textContent=f.severity+' · '+f.title;
+    const detail=document.createElement('p');detail.textContent=f.detail;
+    const small=document.createElement('small');small.textContent='Linha aproximada: '+f.line+' · Confiança: '+f.confidence;
+    const evidence=document.createElement('div');evidence.className='sig-box';evidence.textContent=f.evidence;
+    item.append(head,detail,small,evidence);auditResult.appendChild(item);
+  });
+  auditActions.classList.remove('hide');
+}
+$('#audit-html-run').onclick=async()=>{
+  const file=auditInput.files&&auditInput.files[0];
+  if(!file){toast('Selecione um arquivo HTML.','err');return;}
+  if(!/\.html?$/i.test(file.name)){toast('Selecione um arquivo .html ou .htm.','err');return;}
+  if(file.size>AUDIT_MAX_BYTES){toast('O arquivo excede o limite de 2 MB.','err');return;}
+  if(file.size===0){toast('O arquivo está vazio.','err');return;}
+  auditStatus.textContent='Lendo e analisando localmente…';auditResult.innerHTML='';auditActions.classList.add('hide');
+  try{
+    const source=await file.text();
+    const findings=auditHtmlSource(source);
+    secPulseHtmlAudit={fileName:file.name,bytes:file.size,at:nowISO(),findings,level:auditLevel(findings),sourceHash:await sha256Hex(source)};
+    auditRender(secPulseHtmlAudit);
+    auditStatus.textContent='Análise concluída. SHA-256 do arquivo: '+secPulseHtmlAudit.sourceHash;
+    log('Auditoria HTML: '+file.name+' · '+secPulseHtmlAudit.findings.length+' achados','scanner');
+    toast('Parecer preliminar gerado.','ok');
+  }catch(err){auditStatus.textContent='Não foi possível analisar o arquivo: '+err.message;toast('Falha na análise HTML.','err');}
+};
+$('#audit-html-clear').onclick=()=>{auditInput.value='';auditResult.innerHTML='';auditActions.classList.add('hide');auditStatus.textContent='Nenhum arquivo selecionado.';secPulseHtmlAudit=null;};
+$('#audit-html-download').onclick=()=>{
+  if(!secPulseHtmlAudit)return;
+  const blob=new Blob([auditReportHtml(secPulseHtmlAudit)],{type:'text/html;charset=utf-8'});
+  const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='SecPulse_Parecer_HTML.html';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+};
+$('#audit-html-print').onclick=()=>{
+  if(!secPulseHtmlAudit)return;
+  const win=window.open('','_blank');
+  if(!win){toast('Permita a janela de impressão para gerar o PDF.','err');return;}
+  win.document.open();win.document.write(auditReportHtml(secPulseHtmlAudit));win.document.close();
+  win.onload=()=>win.print();
+};
+// --- FIM DA AUDITORIA HTML ---
+
 // --- FIM DO SCANNER ---
 
 $('#evidence-form').addEventListener('submit', async e=>{
