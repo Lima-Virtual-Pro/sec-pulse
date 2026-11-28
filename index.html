@@ -861,13 +861,17 @@ function auditLevel(findings){
   return 'Sem padrões detectados';
 }
 function auditReportHtml(report){
-  const rows=report.findings.map(f=>'<tr><td>'+esc(f.severity)+'</td><td>'+esc(f.title)+(f.occurrences>1?' ('+f.occurrences+' ocorrências agrupadas)':'')+'</td><td>'+esc(f.detail)+'</td><td>'+esc(f.correction||auditSuggestedFix(f.title))+'</td><td>'+esc(f.line)+'</td><td><code>'+esc(f.evidence)+'</code></td><td>'+esc(f.confidence)+'</td></tr>').join('');
+  const findings=Array.isArray(report.findings)?report.findings.filter(Boolean):[];
+  report.findings=findings;
+  const rows=findings.map(f=>'<tr><td>'+esc(f.severity)+'</td><td>'+esc(f.title)+(f.occurrences>1?' ('+f.occurrences+' ocorrências agrupadas)':'')+'</td><td>'+esc(f.detail)+'</td><td>'+esc(f.correction||auditSuggestedFix(f.title))+'</td><td>'+esc(f.line)+'</td><td><code>'+esc(f.evidence)+'</code></td><td>'+esc(f.confidence)+'</td></tr>').join('');
   const title='Parecer Técnico de Auditoria Estática HTML';
   const extra=auditReportExtras(report);
   const conclusion=report.findings.length?'Foram identificados '+report.findings.length+' achados/padrões para revisão. Este resultado não confirma explorabilidade sem validação manual.':'Nenhum dos padrões configurados foi identificado. Isso não significa que o sistema esteja livre de vulnerabilidades.';
   return '<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+title+'</title><style>body{font:14px/1.6 Arial,sans-serif;color:#172033;max-width:1100px;margin:30px auto;padding:0 20px}h1,h2{color:#123b5d}table{width:100%;border-collapse:collapse;table-layout:fixed}th,td{border:1px solid #ccd5df;padding:8px;text-align:left;vertical-align:top;overflow-wrap:anywhere}th{background:#eaf1f7}.notice{background:#fff5df;padding:12px;border-left:4px solid #e2a43a;margin:14px 0}.muted{color:#526174}code{white-space:pre-wrap;overflow-wrap:anywhere}.actions{margin:18px 0}@media print{.actions{display:none}body{margin:0;max-width:none}}</style></head><body><h1>'+title+'</h1><p><b>Produto:</b> SecPulse Studio<br><b>Arquivo:</b> '+esc(report.fileName)+'<br><b>Tamanho:</b> '+Math.ceil(report.bytes/1024)+' KB<br><b>Data da análise (UTC):</b> '+esc(report.at)+'<br><b>SHA-256 do arquivo:</b> <code>'+esc(report.sourceHash||'—')+'</code><br><b>Resultado:</b> '+esc(report.level)+'<br><b>Total de achados:</b> '+report.findings.length+'</p><h2>Conclusão</h2><p>'+esc(conclusion)+'</p>'+extra+'<h2>Achados</h2><table><thead><tr><th>Severidade</th><th>Achado</th><th>Diagnóstico</th><th>Correção sugerida</th><th>Linha aprox.</th><th>Evidência mascarada</th><th>Confiança</th></tr></thead><tbody>'+rows+'</tbody></table><h2>Escopo e limitações</h2><div class="notice">Análise estática local do arquivo fornecido; o HTML não foi executado nem enviado a um servidor. Não foram auditados backend, banco de dados, APIs privadas, bibliotecas baixadas, configuração real do servidor, autenticação em execução ou arquivos externos. Os resultados são heurísticos e podem conter falsos positivos ou falsos negativos; não constituem certificação nem garantia de segurança.</div><p class="muted">SecPulse Studio · © Nailson Rodrigues de Lima</p><div class="actions"><button onclick="window.print()">Imprimir / Salvar como PDF</button></div></body></html>';
 }
 function auditRender(report){
+  const findings=Array.isArray(report.findings)?report.findings.filter(Boolean):[];
+  report.findings=findings;
   auditResult.innerHTML='';
   const summary=document.createElement('div');
   summary.className='notice '+(report.level==='Crítica'||report.level==='Alta'?'danger':report.findings.length?'info':'ok');
@@ -922,10 +926,10 @@ const AUDIT_HISTORY_KEY='secpulse.audit.html.history.v1';
 const AUDIT_CHECKLIST_KEY='secpulse.audit.html.asvs.v1';
 const auditRiskWeights={'Crítica':30,'Alta':18,'Média':9,'Baixa':4,'Informativa':0};
 function auditRiskScore(findings){
-  const unique=new Map();(findings||[]).forEach(f=>{const k=(f.title||'')+'|'+(f.severity||'');unique.set(k,Math.max(unique.get(k)||0,auditRiskWeights[f.severity]||0));});
+  const unique=new Map();(Array.isArray(findings)?findings:[]).filter(Boolean).forEach(f=>{const k=(f.title||'')+'|'+(f.severity||'');unique.set(k,Math.max(unique.get(k)||0,auditRiskWeights[f.severity]||0));});
   return Math.min(100,[...unique.values()].reduce((a,b)=>a+b,0));
 }
-function auditHistoryRead(){try{const a=JSON.parse(localStorage.getItem(AUDIT_HISTORY_KEY)||'[]');return Array.isArray(a)?a:[];}catch{return [];}}
+function auditHistoryRead(){try{const a=JSON.parse(localStorage.getItem(AUDIT_HISTORY_KEY)||'[]');return Array.isArray(a)?a.filter(x=>x&&typeof x==='object'&&!Array.isArray(x)).map(x=>({...x,findings:Array.isArray(x.findings)?x.findings.filter(Boolean):[]})):[];}catch{return [];}}
 function auditHistoryWrite(a){try{localStorage.setItem(AUDIT_HISTORY_KEY,JSON.stringify(a.slice(0,30)));}catch(e){toast('Não foi possível salvar o histórico local (armazenamento cheio ou bloqueado).','err');}}
 function auditFindingKey(f){return (f.title||'')+'|'+(f.severity||'');}
 function auditSaveHistory(report){
@@ -937,8 +941,8 @@ function auditSaveHistory(report){
   history.unshift(item);auditHistoryWrite(history);report.historyItem=item;report.score=item.score;report.client=$('#audit-client').value.trim();report.target=$('#audit-target').value.trim();report.scope=$('#audit-scope').value.trim();
 }
 function auditCompareFindings(previous,current){
-  const p=new Map((previous||[]).map(f=>[auditFindingKey(f),f]));
-  const c=new Map((current||[]).map(f=>[auditFindingKey(f),f]));
+  const p=new Map((Array.isArray(previous)?previous:[]).filter(Boolean).map(f=>[auditFindingKey(f),f]));
+  const c=new Map((Array.isArray(current)?current:[]).filter(Boolean).map(f=>[auditFindingKey(f),f]));
   return {resolved:[...p.values()].filter(f=>!c.has(auditFindingKey(f))),persistent:[...c.values()].filter(f=>p.has(auditFindingKey(f))),newFindings:[...c.values()].filter(f=>!p.has(auditFindingKey(f)))};
 }
 function auditRenderEnhancements(report){
@@ -960,6 +964,7 @@ function auditRenderEnhancements(report){
 }
 function auditRenderChecklist(){
   let saved={};try{saved=JSON.parse(localStorage.getItem(AUDIT_CHECKLIST_KEY)||'{}');}catch{}
+  if(!saved||typeof saved!=='object'||Array.isArray(saved))saved={};
   // Query all matching checklist controls; a single-element query can return null.
   document.querySelectorAll('#audit-asvs-checklist [data-asvs]').forEach(el=>{el.checked=!!saved[el.dataset.asvs];});
 }
