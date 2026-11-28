@@ -913,8 +913,10 @@ function auditTraceHtml(report){
   return rows.join('<br>');
 }
 function auditReportHtml(report){
-  const findings=Array.isArray(report.findings)?report.findings.filter(Boolean):[];
+  if(!report||typeof report!=='object')report={};
+  const findings=Array.isArray(report.findings)?report.findings.filter(f=>f&&typeof f==='object'&&!Array.isArray(f)):[];
   report.findings=findings;
+  report.level=String(report.level||auditLevel(findings));
   const rows=findings.map(f=>'<tr><td>'+esc(f.severity)+'</td><td>'+esc(f.title)+(f.occurrences>1?' ('+f.occurrences+' ocorrências agrupadas)':'')+'</td><td>'+esc(f.detail)+'</td><td>'+esc(f.correction||auditSuggestedFix(f.title))+'</td><td>'+esc(f.line)+'</td><td><code>'+esc(f.evidence)+'</code></td><td>'+esc(f.confidence)+'</td></tr>').join('');
   const title='Parecer Técnico de Auditoria Estática HTML';
   const extra=auditReportExtras(report);
@@ -922,8 +924,10 @@ function auditReportHtml(report){
   return '<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+title+'</title><style>body{font:14px/1.6 Arial,sans-serif;color:#172033;max-width:1100px;margin:30px auto;padding:0 20px}h1,h2{color:#123b5d}table{width:100%;border-collapse:collapse;table-layout:fixed}th,td{border:1px solid #ccd5df;padding:8px;text-align:left;vertical-align:top;overflow-wrap:anywhere}th{background:#eaf1f7}.notice{background:#fff5df;padding:12px;border-left:4px solid #e2a43a;margin:14px 0}.muted{color:#526174}code{white-space:pre-wrap;overflow-wrap:anywhere}.actions{margin:18px 0}@media print{.actions{display:none}body{margin:0;max-width:none}}</style></head><body><h1>'+title+'</h1><p>'+auditTraceHtml(report)+'<br><b>Resultado:</b> '+esc(report.level)+'<br><b>Total de achados:</b> '+report.findings.length+'</p><h2>Conclusão</h2><p>'+esc(conclusion)+'</p>'+extra+'<h2>Achados</h2><table><thead><tr><th>Severidade</th><th>Achado</th><th>Diagnóstico</th><th>Correção sugerida</th><th>Linha aprox.</th><th>Evidência mascarada</th><th>Confiança</th></tr></thead><tbody>'+rows+'</tbody></table><h2>Escopo e limitações</h2><div class="notice">Análise estática local do arquivo fornecido; o HTML não foi executado nem enviado a um servidor. Não foram auditados backend, banco de dados, APIs privadas, bibliotecas baixadas, configuração real do servidor, autenticação em execução ou arquivos externos. Os resultados são heurísticos e podem conter falsos positivos ou falsos negativos; não constituem certificação nem garantia de segurança.</div><p class="muted">SecPulse Studio · © Nailson Rodrigues de Lima</p><div class="actions"><button onclick="window.print()">Imprimir / Salvar como PDF</button></div></body></html>';
 }
 function auditRender(report){
-  const findings=Array.isArray(report.findings)?report.findings.filter(Boolean):[];
+  if(!report||typeof report!=='object')report={};
+  const findings=Array.isArray(report.findings)?report.findings.filter(f=>f&&typeof f==='object'&&!Array.isArray(f)):[];
   report.findings=findings;
+  report.level=String(report.level||auditLevel(findings));
   auditResult.innerHTML='';
   const summary=document.createElement('div');
   summary.className='notice '+(report.level==='Crítica'||report.level==='Alta'?'danger':report.findings.length?'info':'ok');
@@ -932,7 +936,7 @@ function auditRender(report){
   const trace=document.createElement('div');trace.className='item';
   trace.textContent='Produto '+(report.productVersion||'não registrado')+' · Scanner '+(report.scannerVersion||'não registrado')+' · Status '+(report.executionStatus||'concluída (registro legado)')+' · Auditoria '+(report.auditId||report.scanId||'não registrado')+' · SHA-256 '+(report.sourceHash||'não calculado')+' · Auditoria anterior: '+(report.previousAuditId||report.historyItem&&report.historyItem.previousAuditId||'nenhuma correspondente');
   auditResult.appendChild(trace);
-  report.findings.forEach(f=>{
+  (Array.isArray(report.findings)?report.findings:[]).filter(f=>f&&typeof f==='object'&&!Array.isArray(f)).forEach(f=>{
     const item=document.createElement('div');item.className='item';
     const head=document.createElement('strong');head.textContent=f.severity+' · '+f.title;
     const detail=document.createElement('p');detail.textContent='Diagnóstico: '+f.detail;
@@ -1005,10 +1009,10 @@ const AUDIT_CHECKLIST_KEY='secpulse.audit.html.asvs.v1';
 const AUDIT_ENGINE_VERSION=APP.version+'-audit-trace.2';
 const auditRiskWeights={'Crítica':30,'Alta':18,'Média':9,'Baixa':4,'Informativa':0};
 function auditRiskScore(findings){
-  const unique=new Map();(Array.isArray(findings)?findings:[]).filter(Boolean).forEach(f=>{const k=(f.title||'')+'|'+(f.severity||'');unique.set(k,Math.max(unique.get(k)||0,auditRiskWeights[f.severity]||0));});
+  const unique=new Map();(Array.isArray(findings)?findings:[]).filter(f=>f&&typeof f==='object'&&!Array.isArray(f)).forEach(f=>{const k=String(f.title||'')+'|'+String(f.severity||'');unique.set(k,Math.max(unique.get(k)||0,auditRiskWeights[f.severity]||0));});
   return Math.min(100,[...unique.values()].reduce((a,b)=>a+b,0));
 }
-function auditHistoryRead(){try{const a=JSON.parse(localStorage.getItem(AUDIT_HISTORY_KEY)||'[]');return Array.isArray(a)?a.filter(x=>x&&typeof x==='object'&&!Array.isArray(x)).map(x=>({...x,findings:Array.isArray(x.findings)?x.findings.filter(Boolean):[]})):[];}catch{return [];}}
+function auditHistoryRead(){try{const a=JSON.parse(localStorage.getItem(AUDIT_HISTORY_KEY)||'[]');return Array.isArray(a)?a.filter(x=>x&&typeof x==='object'&&!Array.isArray(x)).map(x=>({...x,findings:Array.isArray(x.findings)?x.findings.filter(f=>f&&typeof f==='object'&&!Array.isArray(f)):[]})):[];}catch{return [];}}
 function auditHistoryWrite(a){try{localStorage.setItem(AUDIT_HISTORY_KEY,JSON.stringify(a.slice(0,30)));}catch(e){toast('Não foi possível salvar o histórico local (armazenamento cheio ou bloqueado).','err');}}
 function auditFindingKey(f){return (f.title||'')+'|'+(f.severity||'');}
 function auditHistoryIdentity(report){
@@ -1071,6 +1075,11 @@ function auditCompareFindings(previous,current){
   return {resolved:[...p.values()].filter(f=>!c.has(auditFindingKey(f))),persistent:[...c.values()].filter(f=>p.has(auditFindingKey(f))),newFindings:[...c.values()].filter(f=>!p.has(auditFindingKey(f)))};
 }
 function auditRenderEnhancements(report){
+  // Defensive normalization: legacy, interrupted, or malformed audit records must
+  // never crash rendering (notably "Cannot read properties of null (reading 'forEach')").
+  if(!report||typeof report!=='object')report={};
+  report.findings=Array.isArray(report.findings)?report.findings.filter(f=>f&&typeof f==='object'&&!Array.isArray(f)):[];
+  report.level=String(report.level||auditLevel(report.findings));
   const score=auditRiskScore(report.findings);report.score=score;
   const scoreClass=score>=75?'danger':score>=45?'amber':'ok';
   $('#audit-score-result').innerHTML='<div class="item"><div class="row auto"><span class="pill '+scoreClass+'">Risco estimado: '+score+'/100</span><span class="pill">'+esc(report.level)+'</span><span class="pill">'+report.findings.length+' achados</span></div><p class="small muted" style="margin-top:8px">Score heurístico por categorias únicas (Crítica 30, Alta 18, Média 9, Baixa 4; Informativa 0), limitado a 100. Repetições do mesmo tipo não aumentam a pontuação. Não é probabilidade de comprometimento nem modelo validado.</p></div>';
