@@ -32,6 +32,14 @@ textarea{min-height:95px;resize:vertical}
 label{display:block;color:var(--muted);font-size:13px;margin:0 0 6px;font-weight:550}
 code{font:12px ui-monospace,SFMono-Regular,Menlo,monospace;background:#0a1728;padding:2px 6px;border-radius:6px;border:1px solid var(--line);word-break:break-all}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.security-disclosure{padding:0!important;overflow:hidden}
+.security-disclosure summary{cursor:pointer;list-style:none;padding:11px 14px;font-size:13px;line-height:1.5;display:block}
+.security-disclosure summary::-webkit-details-marker{display:none}
+.security-disclosure summary:after{content:"＋";float:right;color:var(--accent);font-weight:800;margin-left:8px}
+.security-disclosure[open] summary:after{content:"−"}
+.security-summary{font-weight:400;color:var(--muted)}
+.security-disclosure-body{padding:0 14px 12px;font-size:13px;line-height:1.55;color:var(--muted)}
+.security-disclosure-body p{margin:7px 0}
 header{position:sticky;top:0;z-index:20;background:#091422f2;backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding:10px clamp(12px,3vw,24px);display:flex;align-items:center;gap:14px;justify-content:space-between;min-width:0}
 .brand{display:flex;align-items:center;gap:10px;min-width:0}
 .brand .logo{height:38px;width:auto;display:block;flex:0 0 auto}
@@ -116,11 +124,15 @@ details[open] summary{margin-bottom:8px}
   main{padding:16px}.formgrid{grid-template-columns:1fr}.wide{grid-column:auto}
 }
 @media(max-width:560px){
-  header{padding:8px 12px;gap:8px}
+  header{padding:10px 12px;gap:10px;align-items:stretch;flex-direction:column}
+  .brand{width:100%;gap:8px}
   .brand .logo{height:32px}
   .brand small{font-size:10px}
+  .header-actions{width:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+  .header-actions .badge-role{grid-column:1/-1;justify-self:start;max-width:100%;white-space:normal}
   .header-actions .pill{display:none}
-  header button{padding:8px 10px;font-size:13px}
+  .header-actions #auth-status{display:block;grid-column:1/-1;font-size:12px}
+  .header-actions #google-entry,.header-actions #btn-backup{min-width:0;width:100%;max-width:100%;justify-content:center;text-align:center;padding:9px 8px;font-size:13px;white-space:normal}
   .hero{padding:16px}main{padding:12px}.card{padding:14px}
   .iframe-wrap{min-height:440px;height:calc(100vh - 190px)}
   .toast-stack{left:12px;right:12px;bottom:12px;max-width:none}
@@ -130,7 +142,15 @@ details[open] summary{margin-bottom:8px}
 </style>
 </head>
 <body>
-<div id="demo-banner" class="banner-demo hide" role="status">MODO DEMONSTRAÇÃO — dados simulados, não usar em produção. Desative em Configurações.</div><div class="notice info" role="note" style="margin:10px 16px"><strong>Confiança e armazenamento:</strong> os workspaces e papéis são dados client-side. Login Supabase não torna automaticamente o papel local uma autorização; proteja cada tabela com RLS. Hashes SHA-256 não são assinatura digital. Não armazene credenciais ou dados sensíveis no navegador.</div>
+<div id="demo-banner" class="banner-demo hide" role="status">MODO DEMONSTRAÇÃO — dados simulados, não usar em produção. Desative em Configurações.</div>
+<details class="notice info security-disclosure" style="margin:10px 16px">
+  <summary><strong>Segurança e armazenamento local</strong><span class="security-summary"> · Perfis locais não substituem autorização no servidor; SHA-256 não é assinatura digital.</span></summary>
+  <div class="security-disclosure-body">
+    <p>Workspaces e papéis são dados client-side. O login Supabase não torna automaticamente o papel local uma autorização.</p>
+    <p>Proteja cada tabela com políticas RLS adequadas. Hashes SHA-256 ajudam a verificar integridade dos dados, mas não são assinatura digital.</p>
+    <p>Não armazene credenciais ou dados sensíveis no navegador.</p>
+  </div>
+</details>
 <header>
   <div class="brand">
     <svg class="logo" viewBox="0 0 360 96" role="img" aria-label="SecPulse Studio">
