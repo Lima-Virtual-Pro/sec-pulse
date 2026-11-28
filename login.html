@@ -32,8 +32,7 @@ button{width:100%;border:1px solid #d5dce5;border-radius:12px;background:#fff;co
     <span class="eyebrow">● AUTENTICAÇÃO GOOGLE</span>
     <h1 id="title">Bem-vindo ao SecPulse</h1>
     <p>Entre com sua conta Google para acessar sua sessão e sincronizar seus workspaces com segurança.</p>
-    <label for="project-key">Chave pública do Supabase</label>
-    <input id="project-key" type="password" autocomplete="off" placeholder="sb_publishable_… ou anon">
+    <div class="status" id="key-state" role="status">Verificando configuração segura deste navegador…</div>
     <button id="google-login" type="button"><span class="google-g" aria-hidden="true">G</span><span>Continuar com Google</span></button>
     <div id="status" class="status" role="status" aria-live="polite">A URL do projeto SecPulse já está configurada. Informe ou confirme a chave pública para continuar.</div>
     <div class="note">A chave pública é usada no navegador. Nunca informe aqui o Client Secret do Google, uma chave service_role ou qualquer credencial administrativa.</div>
@@ -47,17 +46,36 @@ button{width:100%;border:1px solid #d5dce5;border-radius:12px;background:#fff;co
 (function(){
   const CONFIG_KEY="secpulse.supabase.config.v1";
   const PROJECT_URL="https://xinhgatxufnrxdtpeziy.supabase.co";
-  const keyInput=document.getElementById("project-key");
+  const keyState=document.getElementById("key-state");
   const button=document.getElementById("google-login");
   const status=document.getElementById("status");
   function say(message,kind){status.textContent=message;status.className="status"+(kind?" "+kind:"");}
   let saved={};
   try{saved=JSON.parse(localStorage.getItem(CONFIG_KEY)||"{}");}catch(e){}
-  keyInput.value=String(saved.key||"");
-  if(saved.key)say("Chave pública carregada deste navegador. Toque em Continuar com Google para entrar.");
+  const savedKey=String(saved.key||"").trim();
+  if(savedKey){
+    keyState.textContent="Configuração Supabase reconhecida neste navegador. A chave pública não precisa ser digitada novamente.";
+    keyState.className="status success";
+    say("Pronto para autenticar. Toque em Continuar com Google.");
+  }else{
+    keyState.textContent="Este navegador ainda não tem a chave pública configurada. Abra SecPulse Studio > Configurações > Supabase e salve a chave pública uma única vez.";
+    keyState.className="status error";
+    button.disabled=true;
+    say("Configuração Supabase ausente neste navegador.","error");
+  }
+  if(savedKey && window.supabase && window.supabase.createClient){
+    try{
+      const existing=window.supabase.createClient(PROJECT_URL,savedKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+      existing.auth.getSession().then(({data,error})=>{
+        if(error)throw error;
+        const user=data&&data.session&&data.session.user;
+        if(user)say("Sessão Google ativa: "+(user.email||user.id)+". Você já está conectado.","success");
+      }).catch(()=>{});
+    }catch(e){}
+  }
   button.addEventListener("click",async function(){
-    const key=keyInput.value.trim();
-    if(!key||key.length<20){say("Cole a chave pública (publishable ou anon) do projeto Supabase.","error");keyInput.focus();return;}
+    const key=savedKey;
+    if(!key||key.length<20){say("Chave pública não encontrada. Configure-a uma vez nas configurações do SecPulse Studio.","error");return;}
     if(!window.supabase||!window.supabase.createClient){say("Não foi possível carregar o SDK Supabase. Verifique a conexão e tente novamente.","error");return;}
     button.disabled=true;
     say("Redirecionando para a autenticação Google…");
