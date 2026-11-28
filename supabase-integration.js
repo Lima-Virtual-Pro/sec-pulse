@@ -2,6 +2,7 @@
   "use strict";
   const CONFIG_KEY = "secpulse.supabase.config.v1";
   const DEFAULT_URL = "https://xinhgatxufnrxdtpeziy.supabase.co";
+  const DEFAULT_PUBLIC_KEY = "sb_publishable_FoSsZGSdzHBDrxh9HdzklA_KPgBWH1B";
   const SDK_URL = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2";
   let client = null;
   let clientConfig = "";
@@ -17,14 +18,14 @@
   const readConfig = () => {
     try {
       const saved = JSON.parse(localStorage.getItem(CONFIG_KEY) || "{}");
-      return { url: String(saved.url || DEFAULT_URL).trim().replace(/\/+$/, ""), key: String(saved.key || "").trim() };
+      return { url: String(saved.url || DEFAULT_URL).trim().replace(/\/+$/, ""), key: String(saved.key || DEFAULT_PUBLIC_KEY).trim() };
     } catch (_) {
       return { url: DEFAULT_URL, key: "" };
     }
   };
   const getInputConfig = () => ({
     url: String($sb("sb-url").value || "").trim().replace(/\/+$/, ""),
-    key: String($sb("sb-key").value || "").trim()
+    key: String($sb("sb-key").value || DEFAULT_PUBLIC_KEY).trim()
   });
   const configFingerprint = (cfg) => cfg.url + "|" + cfg.key;
   function validConfig(cfg) {
