@@ -570,6 +570,13 @@ async function sha256Hex(text){
   const h = await crypto.subtle.digest('SHA-256', buf);
   return [...new Uint8Array(h)].map(b=>b.toString(16).padStart(2,'0')).join('');
 }
+async function auditSha256File(file,text){
+  if(hasCrypto&&file&&typeof file.arrayBuffer==='function'){
+    const digest=await crypto.subtle.digest('SHA-256',await file.arrayBuffer());
+    return [...new Uint8Array(digest)].map(b=>b.toString(16).padStart(2,'0')).join('');
+  }
+  return sha256Hex(text);
+}
 
 function blankWorkspace(name){ return { id: uid(), name: name||'Workspace padrão', role:'admin', createdAt: nowISO(), tasks:[], evidence:[], snaps:[], acceptances:[], logs:[] }; }
 function defaultState(){ const w = blankWorkspace(); return { schema: APP.schema, version: APP.version, activeWorkspace: w.id, workspaces:[w] }; }
@@ -860,6 +867,28 @@ function auditLevel(findings){
   if(findings.some(f=>f.severity==='Baixa'))return 'Baixa';
   return 'Sem padrões detectados';
 }
+function auditTraceHtml(report){
+  const previous=report.previousAudit||null;
+  const rows=[
+    '<b>Produto:</b> SecPulse Studio '+esc(report.productVersion||'versão não registrada'),
+    '<b>Scanner:</b> '+esc(report.scannerVersion||'versão não registrada'),
+    '<b>ID da execução:</b> <code>'+esc(report.scanId||'não registrado')+'</code>',
+    '<b>Arquivo:</b> '+esc(report.fileName||'—'),
+    '<b>Tamanho:</b> '+Math.ceil((report.bytes||0)/1024)+' KB',
+    '<b>Data da análise (UTC):</b> '+esc(report.at||'—'),
+    '<b>SHA-256 do arquivo:</b> <code>'+esc(report.sourceHash||'—')+'</code>'
+  ];
+  if(previous){
+    rows.push('<b>Auditoria anterior usada:</b> <code>'+esc(previous.scanId||previous.id||'ID legado')+'</code>');
+    rows.push('<b>Data da auditoria anterior:</b> '+esc(previous.at||'não registrada'));
+    rows.push('<b>SHA-256 anterior:</b> <code>'+esc(previous.sourceHash||'não registrado')+'</code>');
+    rows.push('<b>Scanner anterior:</b> '+esc(previous.scannerVersion||'versão não registrada'));
+  }else rows.push('<b>Auditoria anterior usada:</b> nenhuma — primeira inspeção para este alvo');
+  if(report.client)rows.push('<b>Cliente:</b> '+esc(report.client));
+  if(report.target)rows.push('<b>Alvo:</b> '+esc(report.target));
+  if(report.scope)rows.push('<b>Escopo informado:</b> '+esc(report.scope));
+  return rows.join('<br>');
+}
 function auditReportHtml(report){
   const findings=Array.isArray(report.findings)?report.findings.filter(Boolean):[];
   report.findings=findings;
@@ -867,7 +896,7 @@ function auditReportHtml(report){
   const title='Parecer Técnico de Auditoria Estática HTML';
   const extra=auditReportExtras(report);
   const conclusion=report.findings.length?'Foram identificados '+report.findings.length+' achados/padrões para revisão. Este resultado não confirma explorabilidade sem validação manual.':'Nenhum dos padrões configurados foi identificado. Isso não significa que o sistema esteja livre de vulnerabilidades.';
-  return '<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+title+'</title><style>body{font:14px/1.6 Arial,sans-serif;color:#172033;max-width:1100px;margin:30px auto;padding:0 20px}h1,h2{color:#123b5d}table{width:100%;border-collapse:collapse;table-layout:fixed}th,td{border:1px solid #ccd5df;padding:8px;text-align:left;vertical-align:top;overflow-wrap:anywhere}th{background:#eaf1f7}.notice{background:#fff5df;padding:12px;border-left:4px solid #e2a43a;margin:14px 0}.muted{color:#526174}code{white-space:pre-wrap;overflow-wrap:anywhere}.actions{margin:18px 0}@media print{.actions{display:none}body{margin:0;max-width:none}}</style></head><body><h1>'+title+'</h1><p><b>Produto:</b> SecPulse Studio<br><b>Arquivo:</b> '+esc(report.fileName)+'<br><b>Tamanho:</b> '+Math.ceil(report.bytes/1024)+' KB<br><b>Data da análise (UTC):</b> '+esc(report.at)+'<br><b>SHA-256 do arquivo:</b> <code>'+esc(report.sourceHash||'—')+'</code><br><b>Resultado:</b> '+esc(report.level)+'<br><b>Total de achados:</b> '+report.findings.length+'</p><h2>Conclusão</h2><p>'+esc(conclusion)+'</p>'+extra+'<h2>Achados</h2><table><thead><tr><th>Severidade</th><th>Achado</th><th>Diagnóstico</th><th>Correção sugerida</th><th>Linha aprox.</th><th>Evidência mascarada</th><th>Confiança</th></tr></thead><tbody>'+rows+'</tbody></table><h2>Escopo e limitações</h2><div class="notice">Análise estática local do arquivo fornecido; o HTML não foi executado nem enviado a um servidor. Não foram auditados backend, banco de dados, APIs privadas, bibliotecas baixadas, configuração real do servidor, autenticação em execução ou arquivos externos. Os resultados são heurísticos e podem conter falsos positivos ou falsos negativos; não constituem certificação nem garantia de segurança.</div><p class="muted">SecPulse Studio · © Nailson Rodrigues de Lima</p><div class="actions"><button onclick="window.print()">Imprimir / Salvar como PDF</button></div></body></html>';
+  return '<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+title+'</title><style>body{font:14px/1.6 Arial,sans-serif;color:#172033;max-width:1100px;margin:30px auto;padding:0 20px}h1,h2{color:#123b5d}table{width:100%;border-collapse:collapse;table-layout:fixed}th,td{border:1px solid #ccd5df;padding:8px;text-align:left;vertical-align:top;overflow-wrap:anywhere}th{background:#eaf1f7}.notice{background:#fff5df;padding:12px;border-left:4px solid #e2a43a;margin:14px 0}.muted{color:#526174}code{white-space:pre-wrap;overflow-wrap:anywhere}.actions{margin:18px 0}@media print{.actions{display:none}body{margin:0;max-width:none}}</style></head><body><h1>'+title+'</h1><p>'+auditTraceHtml(report)+'<br><b>Resultado:</b> '+esc(report.level)+'<br><b>Total de achados:</b> '+report.findings.length+'</p><h2>Conclusão</h2><p>'+esc(conclusion)+'</p>'+extra+'<h2>Achados</h2><table><thead><tr><th>Severidade</th><th>Achado</th><th>Diagnóstico</th><th>Correção sugerida</th><th>Linha aprox.</th><th>Evidência mascarada</th><th>Confiança</th></tr></thead><tbody>'+rows+'</tbody></table><h2>Escopo e limitações</h2><div class="notice">Análise estática local do arquivo fornecido; o HTML não foi executado nem enviado a um servidor. Não foram auditados backend, banco de dados, APIs privadas, bibliotecas baixadas, configuração real do servidor, autenticação em execução ou arquivos externos. Os resultados são heurísticos e podem conter falsos positivos ou falsos negativos; não constituem certificação nem garantia de segurança.</div><p class="muted">SecPulse Studio · © Nailson Rodrigues de Lima</p><div class="actions"><button onclick="window.print()">Imprimir / Salvar como PDF</button></div></body></html>';
 }
 function auditRender(report){
   const findings=Array.isArray(report.findings)?report.findings.filter(Boolean):[];
@@ -877,6 +906,9 @@ function auditRender(report){
   summary.className='notice '+(report.level==='Crítica'||report.level==='Alta'?'danger':report.findings.length?'info':'ok');
   summary.textContent='Parecer preliminar: '+report.level+' · '+report.findings.length+' achado(s). '+(report.findings.length?'Revise as evidências e valide manualmente.':'Nenhum padrão configurado detectado; isso não certifica o sistema como seguro.');
   auditResult.appendChild(summary);
+  const trace=document.createElement('div');trace.className='item';
+  trace.textContent='Produto '+(report.productVersion||'não registrado')+' · Scanner '+(report.scannerVersion||'não registrado')+' · ID '+(report.scanId||'não registrado')+' · SHA-256 '+(report.sourceHash||'não calculado')+' · Auditoria anterior: '+(report.historyItem&&report.historyItem.previousId||'nenhuma correspondente');
+  auditResult.appendChild(trace);
   report.findings.forEach(f=>{
     const item=document.createElement('div');item.className='item';
     const head=document.createElement('strong');head.textContent=f.severity+' · '+f.title;
@@ -898,11 +930,16 @@ $('#audit-html-run').onclick=async()=>{
   try{
     const source=await readAuditFile(file);
     const findings=auditHtmlSource(source);
-    secPulseHtmlAudit={fileName:file.name,bytes:file.size,at:nowISO(),findings,level:auditLevel(findings),sourceHash:await sha256Hex(source),source};
+    secPulseHtmlAudit={
+      scanId:uid(),productVersion:APP.version,scannerVersion:AUDIT_ENGINE_VERSION,
+      fileName:file.name,bytes:file.size,at:nowISO(),
+      client:$('#audit-client').value.trim(),target:$('#audit-target').value.trim(),scope:$('#audit-scope').value.trim(),
+      findings,level:auditLevel(findings),sourceHash:await auditSha256File(file,source),source
+    };
     auditSaveHistory(secPulseHtmlAudit);
     auditRender(secPulseHtmlAudit);
     auditRenderEnhancements(secPulseHtmlAudit);
-    auditStatus.textContent='Análise concluída. SHA-256 do arquivo: '+secPulseHtmlAudit.sourceHash;
+    auditStatus.textContent='Análise concluída · SecPulse '+secPulseHtmlAudit.productVersion+' · Scanner '+secPulseHtmlAudit.scannerVersion+' · Execução '+secPulseHtmlAudit.scanId+' · SHA-256: '+secPulseHtmlAudit.sourceHash;
     log('Auditoria HTML: '+file.name+' · '+secPulseHtmlAudit.findings.length+' achados','scanner');
     toast('Parecer preliminar gerado.','ok');
   }catch(err){auditStatus.textContent='Não foi possível analisar o arquivo: '+err.message;toast('Falha na análise HTML.','err');}
@@ -924,6 +961,7 @@ $('#audit-html-print').onclick=()=>{
 // --- MELHORIAS PROFISSIONAIS DE AUDITORIA ---
 const AUDIT_HISTORY_KEY='secpulse.audit.html.history.v1';
 const AUDIT_CHECKLIST_KEY='secpulse.audit.html.asvs.v1';
+const AUDIT_ENGINE_VERSION=APP.version+'-audit-meta.1';
 const auditRiskWeights={'Crítica':30,'Alta':18,'Média':9,'Baixa':4,'Informativa':0};
 function auditRiskScore(findings){
   const unique=new Map();(Array.isArray(findings)?findings:[]).filter(Boolean).forEach(f=>{const k=(f.title||'')+'|'+(f.severity||'');unique.set(k,Math.max(unique.get(k)||0,auditRiskWeights[f.severity]||0));});
@@ -932,13 +970,26 @@ function auditRiskScore(findings){
 function auditHistoryRead(){try{const a=JSON.parse(localStorage.getItem(AUDIT_HISTORY_KEY)||'[]');return Array.isArray(a)?a.filter(x=>x&&typeof x==='object'&&!Array.isArray(x)).map(x=>({...x,findings:Array.isArray(x.findings)?x.findings.filter(Boolean):[]})):[];}catch{return [];}}
 function auditHistoryWrite(a){try{localStorage.setItem(AUDIT_HISTORY_KEY,JSON.stringify(a.slice(0,30)));}catch(e){toast('Não foi possível salvar o histórico local (armazenamento cheio ou bloqueado).','err');}}
 function auditFindingKey(f){return (f.title||'')+'|'+(f.severity||'');}
+function auditHistoryIdentity(report){
+  const norm=v=>String(v||'').trim().toLocaleLowerCase('pt-BR').replace(/\s+/g,' ');
+  return [norm(report.fileName),norm(report.client),norm(report.target)].join('|');
+}
 function auditSaveHistory(report){
-  const history=auditHistoryRead();
-  const item={id:uid(),fileName:report.fileName,at:report.at,sourceHash:report.sourceHash,score:auditRiskScore(report.findings),level:report.level,count:report.findings.length,findings:report.findings.map(f=>({title:f.title,severity:f.severity,correction:f.correction||auditSuggestedFix(f.title)}))};
-  const prior=history.find(x=>x.fileName===item.fileName);
-  item.previousId=prior?prior.id:null;
+  const history=auditHistoryRead(),identity=auditHistoryIdentity(report);
+  const prior=history.find(x=>(x.identity||auditHistoryIdentity(x))===identity);
+  const item={
+    id:report.scanId,scanId:report.scanId,productVersion:report.productVersion,scannerVersion:report.scannerVersion,
+    fileName:report.fileName,at:report.at,sourceHash:report.sourceHash,bytes:report.bytes,
+    client:report.client,target:report.target,scope:report.scope,identity,
+    score:auditRiskScore(report.findings),level:report.level,count:report.findings.length,
+    findings:report.findings.map(f=>({title:f.title,severity:f.severity,correction:f.correction||auditSuggestedFix(f.title)}))
+  };
+  item.previousId=prior?(prior.scanId||prior.id):null;
+  item.previousAt=prior?prior.at:null;
+  item.previousSourceHash=prior?prior.sourceHash:null;
+  item.previousScannerVersion=prior?(prior.scannerVersion||'versão não registrada'):null;
   item.compare=prior?auditCompareFindings(prior.findings,item.findings):null;
-  history.unshift(item);auditHistoryWrite(history);report.historyItem=item;report.score=item.score;report.client=$('#audit-client').value.trim();report.target=$('#audit-target').value.trim();report.scope=$('#audit-scope').value.trim();
+  history.unshift(item);auditHistoryWrite(history);report.historyItem=item;report.previousAudit=prior||null;report.score=item.score;
 }
 function auditCompareFindings(previous,current){
   const p=new Map((Array.isArray(previous)?previous:[]).filter(Boolean).map(f=>[auditFindingKey(f),f]));
@@ -955,9 +1006,9 @@ function auditRenderEnhancements(report){
   while((m=re.exec(source))!==null){const url=m[1];if(!/^https?:\/\//i.test(url))continue;let name=url.split('/').pop().split('?')[0]||url;let version=(url.match(/(?:@|\/)(\d+\.\d+(?:\.\d+)?(?:[-+][\w.-]+)?)(?:\/|$)/)||[])[1]||'versão não identificada';deps.set(url,{name,version,url});}
   $('#audit-dependencies').innerHTML=deps.size?[...deps.values()].map(d=>'<div class="item"><strong>'+esc(d.name)+'</strong><small>'+esc(d.version)+'</small><p class="small">'+esc(d.url)+'</p></div>').join(''):'<div class="empty">Nenhuma dependência externa script/link identificada no HTML.</div>';
   const history=auditHistoryRead();
-  $('#audit-history-list').innerHTML=history.length?history.map(h=>'<div class="item"><strong>'+esc(h.fileName)+' · score '+h.score+'/100</strong><small>'+esc(h.at)+' · '+h.count+' achado(s) · SHA-256 '+esc((h.sourceHash||'').slice(0,16))+'…</small></div>').join(''):'<div class="empty">Nenhuma inspeção armazenada.</div>';
+  $('#audit-history-list').innerHTML=history.length?history.map(h=>'<div class="item"><strong>'+esc(h.fileName)+' · SecPulse '+esc(h.productVersion||'versão antiga')+' · score '+h.score+'/100</strong><small>'+esc(h.at)+' · Scanner '+esc(h.scannerVersion||'não registrado')+' · ID '+esc(h.scanId||h.id||'legado')+' · '+h.count+' achado(s) · SHA-256 '+esc((h.sourceHash||'').slice(0,16))+'… · Base anterior: '+esc(h.previousId||'nenhuma')+'</small></div>').join(''):'<div class="empty">Nenhuma inspeção armazenada.</div>';
   const cmp=report.historyItem&&report.historyItem.compare;
-  $('#audit-compare-result').innerHTML=cmp?'<div class="item"><strong>Comparação com a inspeção anterior</strong><div class="row auto"><span class="pill green">Resolvidos: '+cmp.resolved.length+'</span><span class="pill">Persistentes: '+cmp.persistent.length+'</span><span class="pill red">Novos: '+cmp.newFindings.length+'</span></div><p class="small muted">A comparação é baseada em título e severidade; confirme equivalência técnica manualmente.</p></div>':'<div class="notice info">Esta é a primeira inspeção armazenada para este arquivo; a próxima permitirá comparação.</div>';
+  $('#audit-compare-result').innerHTML=cmp?'<div class="item"><strong>Comparação com auditoria anterior</strong><p class="small">Execução atual: <code>'+esc(report.scanId||'não registrado')+'</code> · Scanner: '+esc(report.scannerVersion||'não registrado')+'<br>Base: <code>'+esc(report.historyItem.previousId||'ID legado')+'</code> · Data: '+esc(report.historyItem.previousAt||'não registrada')+'<br>Hash anterior: <code>'+esc(report.historyItem.previousSourceHash||'não registrado')+'</code> · Scanner anterior: '+esc(report.historyItem.previousScannerVersion||'não registrado')+'</p><div class="row auto"><span class="pill green">Resolvidos: '+cmp.resolved.length+'</span><span class="pill">Persistentes: '+cmp.persistent.length+'</span><span class="pill red">Novos: '+cmp.newFindings.length+'</span></div><p class="small muted">Correspondência por nome do arquivo, cliente e alvo informados; achados comparados por título e severidade. Confirme equivalência técnica manualmente.</p></div>':'<div class="notice info">Nenhuma auditoria anterior correspondente ao mesmo arquivo, cliente e alvo. Esta execução inicia uma nova linha de comparação.</div>';
   const plan=[...(report.findings||[])].sort((a,b)=>(auditRiskWeights[b.severity]||1)-(auditRiskWeights[a.severity]||1));
   $('#audit-score-result').insertAdjacentHTML('beforeend','<div class="item"><strong>Plano de correção priorizado</strong>'+(plan.length?plan.map((f,i)=>'<p class="small"><b>'+(i+1)+'. '+esc(f.severity)+' — '+esc(f.title)+'</b><br>'+esc(f.correction||auditSuggestedFix(f.title))+'</p>').join(''):'<p class="small">Nenhum padrão detectado pelo conjunto atual.</p>')+'</div>');
   auditRenderChecklist();
