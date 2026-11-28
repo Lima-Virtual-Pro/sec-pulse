@@ -130,7 +130,7 @@ details[open] summary{margin-bottom:8px}
 </style>
 </head>
 <body>
-<div id="demo-banner" class="banner-demo hide" role="status">MODO DEMONSTRAÇÃO — dados simulados, não usar em produção. Desative em Configurações.</div>
+<div id="demo-banner" class="banner-demo hide" role="status">MODO DEMONSTRAÇÃO — dados simulados, não usar em produção. Desative em Configurações.</div><div class="notice info" role="note" style="margin:10px 16px"><strong>Confiança e armazenamento:</strong> os workspaces e papéis são dados client-side. Login Supabase não torna automaticamente o papel local uma autorização; proteja cada tabela com RLS. Hashes SHA-256 não são assinatura digital. Não armazene credenciais ou dados sensíveis no navegador.</div>
 <header>
   <div class="brand">
     <svg class="logo" viewBox="0 0 360 96" role="img" aria-label="SecPulse Studio">
@@ -156,11 +156,11 @@ details[open] summary{margin-bottom:8px}
     </svg>
     <div>
       <b class="sr-only">SecPulse Studio 4.3</b>
-      <small id="brand-sub">Modular Security &amp; Compliance · prova auditável</small>
+      <small id="brand-sub">Modular Security &amp; Compliance · evidências locais</small>
     </div>
   </div>
   <div class="header-actions row auto">
-    <span class="badge-role" id="role-badge" title="Papel no workspace atual">admin</span>
+    <span class="badge-role" id="role-badge" title="Perfil local de interface; não autentica nem autoriza no servidor">perfil local: admin</span>
     <span class="pill green" id="pill-status" title="Armazenamento local + webhook">● local-first</span>
     <span class="pill" id="auth-status" role="status" aria-live="polite">○ não conectado</span>
     <a class="module-link" id="google-entry" href="login.html" aria-label="Abrir tela de entrada com Google">Entrar com Google</a>
@@ -192,7 +192,7 @@ details[open] summary{margin-bottom:8px}
 <section class="page active" id="page-home" aria-labelledby="home-title">
   <div class="hero">
     <h1 id="home-title">Segurança com evidências, não apenas alertas.</h1>
-    <p>Priorize achados com motor de risco defensável, registre correções com SLA, gere relatórios assinados e mantenha trilha de auditoria. Dados locais por workspace; Scanner e Inventário mantêm seus próprios serviços.</p>
+    <p>Priorize achados com motor de risco defensável, registre correções com SLA, gere relatórios com hash de integridade e mantenha trilha local de atividades. Dados locais por workspace; Scanner e Inventário mantêm seus próprios serviços.</p>
     <div class="module-actions" style="margin-top:14px">
       <button class="primary" data-go="scanner">Auditar arquivo HTML</button>
       <button class="primary" data-go="inventory">Abrir inventário</button>
@@ -342,7 +342,7 @@ details[open] summary{margin-bottom:8px}
     <p>Aplicação oficial Lima Virtual. Autenticação, licença, armazenamento e API permanecem gerenciados pelo Inventário Digital — nada é migrado ou duplicado aqui.</p>
     <div class="module-actions" style="margin-top:10px"><a class="module-link" href="https://lima-virtual-pro.github.io/lima-virtual-inventory/" target="_blank" rel="noopener">Abrir em nova aba ↗</a></div>
   </div>
-  <div class="iframe-wrap"><iframe title="Inventário Digital Lima Virtual" src="https://lima-virtual-pro.github.io/lima-virtual-inventory/" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+  <div class="iframe-wrap"><iframe title="Inventário Digital Lima Virtual" src="https://lima-virtual-pro.github.io/lima-virtual-inventory/" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" sandbox="allow-scripts allow-forms"></iframe></div>
 </section>
 
 <section class="page" id="page-remediation" aria-labelledby="rem-title">
@@ -456,7 +456,7 @@ details[open] summary{margin-bottom:8px}
 </section>
 
 <section class="page" id="page-workspace" aria-labelledby="ws-title">
-  <div class="hero"><h1 id="ws-title">Workspaces e papéis</h1><p>Multi-tenant local com RBAC.</p></div>
+  <div class="hero"><h1 id="ws-title">Workspaces e papéis</h1><p>Workspaces locais com perfis de interface. Não oferece isolamento multi-tenant nem autorização segura por si só.</p><div class="notice danger"><strong>Limite de segurança:</strong> os papéis ficam no navegador e podem ser alterados pelo usuário. Para uso institucional, a autorização deve ser aplicada no backend e reforçada por políticas RLS.</div></div>
   <div class="card">
     <div class="formgrid">
       <div><label for="ws-name">Novo workspace</label><input id="ws-name" maxlength="100"></div>
@@ -487,7 +487,7 @@ details[open] summary{margin-bottom:8px}
       <div class="row auto"><input id="retention-days" type="number" min="1" max="3650" value="180" style="width:120px"><button id="retention-save" class="ghost">Salvar</button><span class="small muted" id="retention-hint"></span></div>
     </div>
     <div>
-      <h3>Webhook</h3>
+      <h3>Webhook</h3><p class="small muted">Payload reduzido: ID, título, prioridade, status e ativo da tarefa; notas e responsável não são enviados. Confirme que controla ou autorizou o destino. Em modo no-cors, o navegador não permite confirmar a resposta do endpoint.</p>
       <div class="row auto"><input id="webhook-url" placeholder="https://hooks.exemplo.com/..." style="flex:1;min-width:200px"><button id="webhook-save" class="ghost">Salvar</button></div>
     </div>
     <div class="card stack" id="supabase-sync-card">
@@ -546,7 +546,7 @@ details[open] summary{margin-bottom:8px}
 
 <script>
 "use strict";
-const APP = { schema: 4, key: 'secpulse.studio.v4', demoKey: 'secpulse.studio.v4.demo', retentionKey: 'secpulse.studio.v4.retention', webhookKey: 'secpulse.studio.v4.webhook', version: '4.3.0' };
+const APP = { schema: 4, key: 'secpulse.studio.v4', demoKey: 'secpulse.studio.v4.demo', retentionKey: 'secpulse.studio.v4.retention', webhookKey: 'secpulse.studio.v4.webhook', version: '4.3.1' };
 const $ = (s, el=document) => el.querySelector(s);
 const $$ = (s, el=document) => [...el.querySelectorAll(s)];
 const esc = (s='') => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -570,12 +570,6 @@ async function sha256Hex(text){
   const h = await crypto.subtle.digest('SHA-256', buf);
   return [...new Uint8Array(h)].map(b=>b.toString(16).padStart(2,'0')).join('');
 }
-async function hmacHex(text, secret='demo-secret-local'){
-  if(!hasCrypto) throw new Error('WebCrypto indisponível');
-  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(secret), {name:'HMAC', hash:'SHA-256'}, false, ['sign']);
-  const sig = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(text));
-  return [...new Uint8Array(sig)].map(b=>b.toString(16).padStart(2,'0')).join('');
-}
 
 function blankWorkspace(name){ return { id: uid(), name: name||'Workspace padrão', role:'admin', createdAt: nowISO(), tasks:[], evidence:[], snaps:[], acceptances:[], logs:[] }; }
 function defaultState(){ const w = blankWorkspace(); return { schema: APP.schema, version: APP.version, activeWorkspace: w.id, workspaces:[w] }; }
@@ -584,7 +578,7 @@ function loadState(){
   catch(e){ console.warn('Falha', e); return defaultState(); }
 }
 function migrate(obj){
-  obj.workspaces.forEach(w=>{ w.tasks ??= []; w.evidence ??= []; w.snaps ??= []; w.acceptances ??= []; w.logs ??= []; w.role ??= 'admin'; w.createdAt ??= nowISO(); });
+  obj.workspaces.forEach(w=>{ w.tasks ??= []; w.evidence ??= []; w.snaps ??= []; w.acceptances ??= []; w.logs ??= []; w.role ??= 'admin'; w.createdAt ??= nowISO(); w.acceptances.forEach(a=>{ if(a.hmac){ a.legacyHmac=a.hmac; delete a.hmac; } }); });
   obj.schema = APP.schema; obj.version = APP.version;
   if(!obj.activeWorkspace || !obj.workspaces.some(w=>w.id===obj.activeWorkspace)) obj.activeWorkspace = obj.workspaces[0].id;
   return obj;
@@ -601,7 +595,16 @@ function setDemo(on){ localStorage.setItem(APP.demoKey, on?'1':'0'); $('#demo-ba
 function retentionDays(){ return Math.max(1, parseInt(localStorage.getItem(APP.retentionKey)||'180',10)); }
 function webhookURL(){ return localStorage.getItem(APP.webhookKey)||''; }
 function purgeOld(){ const limit = Date.now() - days(retentionDays()); const w = ws(); const before = w.logs.length; w.logs = w.logs.filter(l => new Date(l.at).getTime() >= limit); if(w.logs.length !== before) save(); }
-async function fireWebhook(event, payload){ const url = webhookURL(); if(!url || !/^https:\/\//i.test(url)) return; try{ await fetch(url, { method:'POST', mode:'no-cors', headers:{'Content-Type':'application/json'}, body: JSON.stringify({event, at: nowISO(), workspace: ws().name, payload}) }); }catch(e){} }
+async function fireWebhook(event, payload){
+  const url = webhookURL(); if(!url || !/^https:\/\//i.test(url)) return;
+  const safePayload = payload && typeof payload==='object' ? {
+    id: String(payload.id||'').slice(0,100), title: String(payload.title||'').slice(0,200),
+    priority: String(payload.priority||'').slice(0,30), status: String(payload.status||'').slice(0,40),
+    asset: String(payload.asset||'').slice(0,150), updated: String(payload.updated||'').slice(0,40)
+  } : {};
+  try{ await fetch(url, { method:'POST', mode:'no-cors', headers:{'Content-Type':'text/plain;charset=UTF-8'}, body: JSON.stringify({event, at: nowISO(), payload:safePayload}) }); }
+  catch(e){ console.warn('Webhook não enviado',e); }
+}
 
 function go(page){
   $$('.page').forEach(x=>x.classList.toggle('active', x.id==='page-'+page));
@@ -627,7 +630,7 @@ function refresh(){
   $('#m-risk').innerHTML = scores.length ? avg.toFixed(1)+'<small>/10</small>' : '—';
   $('#m-risk-hint').textContent = scores.length ? 'Média das tarefas abertas' : 'Calculado a partir de tarefas locais';
   $('#m-evidence').textContent = w.evidence.length; $('#m-accept').textContent = w.acceptances.length;
-  $('#role-badge').textContent = role(); $('#pill-status').textContent = demoOn() ? '● demo' : '● local-first';
+  $('#role-badge').textContent = 'Perfil local: '+role(); $('#pill-status').textContent = demoOn() ? '● demo' : '● local-first';
   $('#footer-state').textContent = 'Workspace: '+w.name;
   renderRecent(); renderTasks(); renderEvidence(); renderSnaps(); renderPlayLogs(); renderAcceptances(); renderWorkspaces(); renderInsights();
 }
@@ -719,14 +722,14 @@ $('#btn-scan-domain').onclick = async () => {
       { h: 'referrer-policy', name: 'Referrer Policy' }
     ];
     
-    let html = `<div class="notice ok">Conexão bem-sucedida e leitura permitida (HTTP ${res.status}).</div><div class="grid">`;
+    let html = `<div class="notice ok">Resposta HTTP obtida (${res.status}); apenas cabeçalhos expostos ao navegador podem ser lidos</div><div class="grid">`;
     
     checks.forEach(c => {
       const val = headers.get(c.h);
       if (val) {
         html += `<div class="card"><small>${c.name}</small><div class="pill green">Configurado</div><p class="small" style="margin-top:8px">${val}</p></div>`;
       } else {
-        html += `<div class="card"><small>${c.name}</small><div class="pill red">Ausente</div><p class="small" style="margin-top:8px">Este cabeçalho não foi encontrado na resposta do servidor.</p></div>`;
+        html += `<div class="card"><small>${c.name}</small><div class="pill red">Ausente</div><p class="small" style="margin-top:8px">Não visível na resposta acessível ao navegador. Pode estar ausente ou não exposto por CORS</p></div>`;
       }
     });
     
@@ -738,7 +741,7 @@ $('#btn-scan-domain').onclick = async () => {
     $('#scanner-result').innerHTML = `
       <div class="notice danger">
         <strong>Análise limitada pelo navegador (CORS).</strong><br>
-        O site <b>${esc(url)}</b> está online, mas não permite que o SecPulse leia seus cabeçalhos de segurança diretamente do navegador.
+        O site <b>${esc(url)}</b> não foi possível confirmar a disponibilidade ou ler os cabeçalhos pelo navegador (CORS, DNS, TLS, rede ou bloqueio podem interferir).
         <br><br>
         <span class="small">Para auditar este domínio de forma completa, é necessário conectar um backend de auditoria.</span>
       </div>
@@ -987,11 +990,11 @@ $('#doc-form').addEventListener('submit', async e=>{
   if(!rows.length){ toast('Informe um controle.','err'); return; }
   const meta = { produto:'SecPulse', versao:APP.version, workspace: ws().name, organizacao: org||'—', escopo: scope||'—', referencial: fw, responsavel: ass||'—', emitidoEm: nowISO() };
   const tableHtml = rows.map(r=>`<tr><td>${esc(r.control)}</td><td>${esc(r.status)}</td><td>${esc(r.evidence)}</td><td>${esc(r.action)}</td></tr>`).join('');
-  const bodyForHash = JSON.stringify({meta, rows, notes}); let hash='', hmac='';
-  try{ hash = await sha256Hex(bodyForHash); hmac = await hmacHex(bodyForHash); }catch(err){}
-  const doc = `<!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>Relatório</title><style>body{font:14px/1.6 Arial;color:#172033;max-width:1000px;margin:40px auto;padding:0 24px}h1,h2{color:#123b5d}table{width:100%;border-collapse:collapse}th,td{border:1px solid #ccd5df;padding:8px;text-align:left}th{background:#eaf1f7}.note{background:#fff5df;padding:12px;border-left:4px solid #e2a43a}.sig{background:#f1f5f9;border:1px solid #ccd5df;border-radius:8px;padding:10px;font:11px monospace;word-break:break-all}</style><h1>Relatório de Conformidade</h1><p><b>Organização:</b> ${esc(meta.organizacao)}<br><b>Escopo:</b> ${esc(meta.escopo)}<br><b>Referencial:</b> ${esc(meta.referencial)}<br><b>Responsável:</b> ${esc(meta.responsavel)}<br><b>Workspace:</b> ${esc(meta.workspace)}<br><b>Data (UTC):</b> ${esc(meta.emitidoEm)}</p><h2>Controles</h2><table><thead><tr><th>Controle</th><th>Status</th><th>Evidência</th><th>Ação</th></tr></thead><tbody>${tableHtml}</tbody></table><h2>Conclusão</h2><p>${esc(notes||'—')}</p><p class="note"><b>Limitação:</b> Documento de apoio. Não é certificação.</p><h2>Assinatura</h2><div class="sig"><b>SHA-256:</b> ${esc(hash||'—')}<br><b>HMAC:</b> ${esc(hmac||'—')}</div><footer>SecPulse Studio 4.1</footer></html>`;
+  const bodyForHash = JSON.stringify({meta, rows, notes}); let hash='';
+  try{ hash = await sha256Hex(bodyForHash); }catch(err){}
+  const doc = `<!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>Relatório</title><style>body{font:14px/1.6 Arial;color:#172033;max-width:1000px;margin:40px auto;padding:0 24px}h1,h2{color:#123b5d}table{width:100%;border-collapse:collapse}th,td{border:1px solid #ccd5df;padding:8px;text-align:left}th{background:#eaf1f7}.note{background:#fff5df;padding:12px;border-left:4px solid #e2a43a}.sig{background:#f1f5f9;border:1px solid #ccd5df;border-radius:8px;padding:10px;font:11px monospace;word-break:break-all}</style><h1>Relatório de Conformidade</h1><p><b>Organização:</b> ${esc(meta.organizacao)}<br><b>Escopo:</b> ${esc(meta.escopo)}<br><b>Referencial:</b> ${esc(meta.referencial)}<br><b>Responsável:</b> ${esc(meta.responsavel)}<br><b>Workspace:</b> ${esc(meta.workspace)}<br><b>Data (UTC):</b> ${esc(meta.emitidoEm)}</p><h2>Controles</h2><table><thead><tr><th>Controle</th><th>Status</th><th>Evidência</th><th>Ação</th></tr></thead><tbody>${tableHtml}</tbody></table><h2>Conclusão</h2><p>${esc(notes||'—')}</p><p class="note"><b>Limitação:</b> Documento de apoio. Não é certificação.</p><h2>Integridade do conteúdo</h2><div class="sig"><b>SHA-256 do JSON de dados:</b> ${esc(hash||'—')}</div><p class="note"><b>Importante:</b> Este hash é uma referência de integridade, não é assinatura digital, não autentica o responsável e não prova autoria. Para assinatura confiável, a operação deve ocorrer em serviço autenticado com chave protegida.</p><footer>SecPulse Studio 4.1</footer></html>`;
   const blob = new Blob([doc], {type:'text/html;charset=utf-8'}); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = 'Relatorio.html'; a.click(); URL.revokeObjectURL(url);
-  $('#doc-result').innerHTML = `<div class="notice ok">Relatório assinado gerado.<div class="sig-box" style="margin-top:8px"><b>SHA-256:</b> ${esc(hash||'—')}<br><b>HMAC:</b> ${esc(hmac||'—')}</div></div>`; log('Relatório gerado','report');
+  $('#doc-result').innerHTML = `<div class="notice info">Relatório com hash de integridade gerado — não é assinatura digital.<div class="sig-box" style="margin-top:8px"><b>SHA-256:</b> ${esc(hash||'—')}</div></div>`; log('Relatório gerado','report');
 });
 $('#doc-print').onclick = ()=>{ toast('Abra o relatório e imprima.','info'); };
 
@@ -1002,11 +1005,11 @@ $('#accept-form').addEventListener('submit', async e=>{
   const docs = docsRaw.split(/\r?\n/).filter(Boolean).map(line=>{ const [k, ...rest] = line.split('='); return { nome:(k||'').trim(), conteudo: rest.join('=').trim() }; });
   const docHashes = {}; try{ for(const d of docs){ docHashes[d.nome] = await sha256Hex(d.conteudo||d.nome); } }catch(err){ toast('Erro no hash.','err'); return; }
   const payload = { name, email, plan, value, docs: docHashes, at: nowISO(), version: APP.version, workspace: ws().name };
-  let hmac=''; try{ hmac = await hmacHex(JSON.stringify(payload)); }catch(err){}
-  ws().acceptances.unshift({ id: uid(), ...payload, hmac }); e.target.reset(); log('Aceite: '+name,'acceptance'); toast('Aceite registrado.','ok');
+  let integrityHash=''; try{ integrityHash = await sha256Hex(JSON.stringify(payload)); }catch(err){ toast('Não foi possível calcular o hash.','err'); return; }
+  ws().acceptances.unshift({ id: uid(), ...payload, integrityHash }); e.target.reset(); log('Aceite: '+name,'acceptance'); toast('Aceite registrado.','ok');
 });
 $('#acc-reset').onclick = ()=>{ $('#accept-form').reset(); };
-function renderAcceptances(){ const el = $('#acc-result'); const w = ws(); el.innerHTML = w.acceptances.length ? w.acceptances.map(a=>`<div class="item"><strong>${esc(a.name)} · ${esc(a.plan)}</strong><small>${esc(a.email)} · ${fmt(a.at)} · ${brl(a.value)}</small><details style="margin-top:6px"><summary>Comprovante</summary><div class="sig-box"><b>ID:</b> ${esc(a.id)}<br><b>HMAC:</b> ${esc(a.hmac||'—')}<br><b>Docs:</b><br>${Object.entries(a.docs||{}).map(([k,v])=>esc(k)+': '+esc(v)).join('<br>')}</div></details></div>`).join('') : '<div class="empty"><span class="ico">◌</span>Nenhum aceite.</div>'; }
+function renderAcceptances(){ const el = $('#acc-result'); const w = ws(); el.innerHTML = w.acceptances.length ? w.acceptances.map(a=>`<div class="item"><strong>${esc(a.name)} · ${esc(a.plan)}</strong><small>${esc(a.email)} · ${fmt(a.at)} · ${brl(a.value)}</small><details style="margin-top:6px"><summary>Comprovante</summary><div class="sig-box"><b>ID:</b> ${esc(a.id)}<br><b>SHA-256 do registro:</b> ${esc(a.integrityHash||'—')}<br>${a.legacyHmac?'<b>HMAC legado:</b> valor antigo com chave demonstrativa; não confiar como assinatura<br>':''}<b>Docs:</b><br>${Object.entries(a.docs||{}).map(([k,v])=>esc(k)+': '+esc(v)).join('<br>')}</div></details></div>`).join('') : '<div class="empty"><span class="ico">◌</span>Nenhum aceite.</div>'; }
 
 $('#ws-create').onclick = ()=>{ if(!guard('settings','criar')) return; const name = $('#ws-name').value.trim(); if(!name){ toast('Informe o nome.','err'); return; } const nw = blankWorkspace(name); nw.role = $('#ws-role').value; state.workspaces.push(nw); state.activeWorkspace = nw.id; $('#ws-name').value=''; save(); toast('Workspace criado.','ok'); };
 function renderWorkspaces(){ const el = $('#ws-list'); el.innerHTML = state.workspaces.map(w=>`<div class="item"><div class="row auto" style="justify-content:space-between"><div style="flex:1;min-width:0"><strong>${esc(w.name)} ${w.id===state.activeWorkspace?'<span class="pill green" style="margin-left:6px">ativo</span>':''}</strong><small>${esc(w.role)} · ${w.tasks.length} tarefas</small></div><div class="module-actions">${w.id!==state.activeWorkspace?`<button data-ws-switch="${w.id}">Ativar</button>`:''}<select data-ws-role="${w.id}" style="width:auto" ${w.id===state.activeWorkspace?'':'disabled'}>${['admin','analista','leitor','auditor'].map(r=>`<option ${r===w.role?'selected':''}>${r}</option>`).join('')}</select>${state.workspaces.length>1?`<button class="danger" data-ws-del="${w.id}">Excluir</button>`:''}</div></div></div>`).join(''); el.querySelectorAll('[data-ws-switch]').forEach(b=>b.onclick=()=>{ state.activeWorkspace = b.dataset.wsSwitch; save(); }); el.querySelectorAll('[data-ws-role]').forEach(sel=>sel.onchange=()=>{ const w = state.workspaces.find(x=>x.id===sel.dataset.wsRole); if(w){ w.role = sel.value; save(); } }); el.querySelectorAll('[data-ws-del]').forEach(b=>b.onclick=()=>{ if(!guard('settings','excluir')) return; if(confirm('Excluir workspace?')){ state.workspaces = state.workspaces.filter(x=>x.id!==b.dataset.wsDel); if(!state.workspaces.some(x=>x.id===state.activeWorkspace)) state.activeWorkspace = state.workspaces[0].id; save(); } }); }
@@ -1019,7 +1022,7 @@ $('#restore').onchange = async e=>{ const f = e.target.files[0]; if(!f) return; 
 
 $('#demo-toggle').checked = demoOn(); $('#demo-toggle').onchange = e=>{ setDemo(e.target.checked); log('Demo: '+(e.target.checked?'on':'off'),'settings'); };
 $('#retention-days').value = retentionDays(); $('#retention-save').onclick = ()=>{ const v = Math.max(1, Math.min(3650, parseInt($('#retention-days').value||'180',10))); localStorage.setItem(APP.retentionKey, String(v)); $('#retention-hint').textContent = 'Retenção: '+v+' dias'; purgeOld(); toast('Salvo','ok'); };
-$('#webhook-url').value = webhookURL(); $('#webhook-save').onclick = ()=>{ const v = $('#webhook-url').value.trim(); if(v && !/^https:\/\//i.test(v)){ toast('Use HTTPS','err'); return; } localStorage.setItem(APP.webhookKey, v); toast('Webhook salvo','ok'); };
+$('#webhook-url').value = webhookURL(); $('#webhook-save').onclick = ()=>{ const v = $('#webhook-url').value.trim(); if(v && !/^https:\/\//i.test(v)){ toast('Use HTTPS','err'); return; } if(v && !confirm('Ativar webhook? O endpoint receberá eventos e campos limitados de tarefas. Confirme que controla ou autorizou esse destino.')) return; localStorage.setItem(APP.webhookKey, v); toast(v?'Webhook salvo e ativado':'Webhook desativado','ok'); };
 $('#clear-local').onclick = ()=>{ if(!guard('settings','apagar')) return; if(!confirm('Apagar tudo?')) return; const w = ws(); w.tasks=[]; w.evidence=[]; w.snaps=[]; w.acceptances=[]; w.logs=[]; save(); toast('Apagado','ok'); };
 $('#btn-clear-log').onclick = ()=>{ if(!guard('write','limpar')) return; ws().logs = []; save(); };
 
