@@ -876,7 +876,7 @@ function auditTraceHtml(report){
     '<b>Arquivo:</b> '+esc(report.fileName||'—'),
     '<b>Tamanho:</b> '+Math.ceil((report.bytes||0)/1024)+' KB',
     '<b>Data da análise (UTC):</b> '+esc(report.at||'—'),
-    '<b>SHA-256 do arquivo:</b> <code>'+esc(report.sourceHash||'—')+'</code>'
+    '<b>SHA-256 do arquivo:</b> <code>'+esc(report.sourceHash||'—')+'</code>',\n    '<b>Hash calculado sobre:</b> '+esc(report.sourceHashMethod||'método não registrado')
   ];
   if(previous){
     rows.push('<b>Auditoria anterior usada:</b> <code>'+esc(previous.scanId||previous.id||'ID legado')+'</code>');
@@ -934,7 +934,7 @@ $('#audit-html-run').onclick=async()=>{
       scanId:uid(),productVersion:APP.version,scannerVersion:AUDIT_ENGINE_VERSION,
       fileName:file.name,bytes:file.size,at:nowISO(),
       client:$('#audit-client').value.trim(),target:$('#audit-target').value.trim(),scope:$('#audit-scope').value.trim(),
-      findings,level:auditLevel(findings),sourceHash:await auditSha256File(file,source),source
+      findings,level:auditLevel(findings),sourceHash:await auditSha256File(file,source),sourceHashMethod:(hasCrypto&&file&&typeof file.arrayBuffer==='function')?'bytes originais do arquivo':'texto decodificado (fallback)',source
     };
     auditSaveHistory(secPulseHtmlAudit);
     auditRender(secPulseHtmlAudit);
@@ -979,7 +979,7 @@ function auditSaveHistory(report){
   const prior=history.find(x=>(x.identity||auditHistoryIdentity(x))===identity);
   const item={
     id:report.scanId,scanId:report.scanId,productVersion:report.productVersion,scannerVersion:report.scannerVersion,
-    fileName:report.fileName,at:report.at,sourceHash:report.sourceHash,bytes:report.bytes,
+    fileName:report.fileName,at:report.at,sourceHash:report.sourceHash,sourceHashMethod:report.sourceHashMethod,bytes:report.bytes,
     client:report.client,target:report.target,scope:report.scope,identity,
     score:auditRiskScore(report.findings),level:report.level,count:report.findings.length,
     findings:report.findings.map(f=>({title:f.title,severity:f.severity,correction:f.correction||auditSuggestedFix(f.title)}))
