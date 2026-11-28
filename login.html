@@ -46,19 +46,20 @@ button{width:100%;border:1px solid #d5dce5;border-radius:12px;background:#fff;co
 (function(){
   const CONFIG_KEY="secpulse.supabase.config.v1";
   const PROJECT_URL="https://xinhgatxufnrxdtpeziy.supabase.co";
+  const DEFAULT_PUBLIC_KEY="sb_publishable_FoSsZGSdzHBDrxh9HdzklA_KPgBWH1B";
   const keyState=document.getElementById("key-state");
   const button=document.getElementById("google-login");
   const status=document.getElementById("status");
   function say(message,kind){status.textContent=message;status.className="status"+(kind?" "+kind:"");}
   let saved={};
   try{saved=JSON.parse(localStorage.getItem(CONFIG_KEY)||"{}");}catch(e){}
-  const savedKey=String(saved.key||"").trim();
+  const savedKey=String(saved.key||DEFAULT_PUBLIC_KEY).trim();
   if(savedKey){
-    keyState.textContent="Configuração Supabase reconhecida neste navegador. A chave pública não precisa ser digitada novamente.";
+    keyState.textContent="Configuração Supabase pronta. Não é necessário configurar a chave neste navegador.";
     keyState.className="status success";
-    say("Pronto para autenticar. Toque em Continuar com Google.");
+    say("Supabase configurado. Toque em Continuar com Google.");
   }else{
-    keyState.textContent="Este navegador ainda não tem a chave pública configurada. Abra SecPulse Studio > Configurações > Supabase e salve a chave pública uma única vez.";
+    keyState.textContent="Configuração Supabase indisponível. Verifique a conexão e recarregue a página.";
     keyState.className="status error";
     button.disabled=true;
     say("Configuração Supabase ausente neste navegador.","error");
