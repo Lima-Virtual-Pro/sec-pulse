@@ -574,13 +574,32 @@ async function sha256Hex(text){
 function blankWorkspace(name){ return { id: uid(), name: name||'Workspace padrão', role:'admin', createdAt: nowISO(), tasks:[], evidence:[], snaps:[], acceptances:[], logs:[] }; }
 function defaultState(){ const w = blankWorkspace(); return { schema: APP.schema, version: APP.version, activeWorkspace: w.id, workspaces:[w] }; }
 function loadState(){
-  try{ const raw = localStorage.getItem(APP.key); if(!raw) return defaultState(); const obj = JSON.parse(raw); if(!obj || !Array.isArray(obj.workspaces) || !obj.workspaces.length) return defaultState(); return migrate(obj); }
-  catch(e){ console.warn('Falha', e); return defaultState(); }
+  try{
+    const raw=localStorage.getItem(APP.key);
+    if(!raw) return defaultState();
+    const obj=JSON.parse(raw);
+    if(!obj||typeof obj!=='object') return defaultState();
+    return migrate(obj);
+  }catch(e){console.warn('Falha ao carregar dados locais; estado padrão iniciado.',e);return defaultState();}
 }
 function migrate(obj){
-  obj.workspaces.forEach(w=>{ w.tasks ??= []; w.evidence ??= []; w.snaps ??= []; w.acceptances ??= []; w.logs ??= []; w.role ??= 'admin'; w.createdAt ??= nowISO(); w.acceptances.forEach(a=>{ if(a.hmac){ a.legacyHmac=a.hmac; delete a.hmac; } }); });
-  obj.schema = APP.schema; obj.version = APP.version;
-  if(!obj.activeWorkspace || !obj.workspaces.some(w=>w.id===obj.activeWorkspace)) obj.activeWorkspace = obj.workspaces[0].id;
+  const workspaces=Array.isArray(obj.workspaces)?obj.workspaces.filter(w=>w&&typeof w==='object'&&!Array.isArray(w)):[];
+  if(!workspaces.length) return defaultState();
+  obj.workspaces=workspaces;
+  const arrayFields=['tasks','evidence','snaps','acceptances','logs'];
+  const validRoles=['admin','analista','leitor','auditor'];
+  workspaces.forEach(w=>{
+    if(!w.id) w.id=uid();
+    if(!w.name) w.name='Workspace padrão';
+    arrayFields.forEach(k=>{if(!Array.isArray(w[k]))w[k]=[];});
+    arrayFields.forEach(k=>{w[k]=w[k].filter(item=>item&&typeof item==='object'&&!Array.isArray(item));});
+    w.snaps.forEach(snap=>{if(!Array.isArray(snap.lines))snap.lines=[];});
+    w.acceptances.forEach(a=>{if(a.hmac){a.legacyHmac=a.hmac;delete a.hmac;}});
+    if(!validRoles.includes(w.role))w.role='leitor';
+    if(!w.createdAt)w.createdAt=nowISO();
+  });
+  obj.schema=APP.schema;obj.version=APP.version;
+  if(!obj.activeWorkspace||!workspaces.some(w=>w.id===obj.activeWorkspace))obj.activeWorkspace=workspaces[0].id;
   return obj;
 }
 let state = loadState();
