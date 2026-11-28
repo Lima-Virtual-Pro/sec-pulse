@@ -736,7 +736,7 @@ function auditHtmlSource(source){
     const src=s.getAttribute('src')||'';
     if(src && /^http:\/\//i.test(src)) auditAdd(findings,source,'Alta','Script externo via HTTP','Um script carregado por HTTP pode ser alterado durante o transporte. Prefira HTTPS e valide a origem.','<script src="'+src.slice(0,120)+'">','Alta');
     if(src && /^https:\/\//i.test(src) && !s.hasAttribute('integrity')) auditAdd(findings,source,'Média','Script externo sem SRI','Script de terceiros sem atributo integrity não possui verificação de integridade Subresource Integrity. Avalie SRI quando compatível.','<script src="'+src.slice(0,100)+'">','Média');
-    if(!src && (s.textContent||'').trim()) auditAdd(findings,source,'Informativa','JavaScript inline encontrado','Scripts inline foram identificados. Revise-os manualmente; a presença isolada não comprova vulnerabilidade.','<script> conteúdo inline </script>','Alta');
+    if(!src && (s.textContent||'').trim()) auditAdd(findings,source,'Informativa','JavaScript inline encontrado','Scripts inline foram identificados. Revise-os manualmente; a presença isolada não comprova vulnerabilidade.','<scr'+'ipt> conteúdo inline </scr'+'ipt>','Alta');
   });
   allElements.filter(el=>el.tagName==='IFRAME').forEach(el=>{
     if(!el.hasAttribute('sandbox')) auditAdd(findings,source,'Média','Iframe sem sandbox','Iframe sem sandbox pode ter permissões amplas. Aplique sandbox e libere apenas capacidades necessárias.','<iframe '+(el.getAttribute('src')||'')+'>','Média');
