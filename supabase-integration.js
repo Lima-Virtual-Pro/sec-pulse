@@ -146,6 +146,7 @@
   }
   function severity(priority) {
     return ({ "Crítica": "critical", "Alta": "high", "Média": "medium", "Baixa": "low" })[priority] || "info";
+  }
   async function syncWorkspaces() {
     const cfg = readConfig();
     if (!$sb("sb-confirm-sync").checked) {
