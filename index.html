@@ -413,6 +413,35 @@ details[open] summary{margin-bottom:8px}
       <h3>Webhook</h3>
       <div class="row auto"><input id="webhook-url" placeholder="https://hooks.exemplo.com/..." style="flex:1;min-width:200px"><button id="webhook-save" class="ghost">Salvar</button></div>
     </div>
+    <div class="card stack" id="supabase-sync-card">
+      <div>
+        <h2>Supabase · conexão e sincronização</h2>
+        <p>Conecte este Studio ao projeto SecPulse. A configuração fica neste navegador; a chave pública não concede acesso administrativo, e o RLS controla os registros do usuário.</p>
+        <div class="notice info">Sincronização manual: nada será enviado automaticamente. Ao sincronizar, o Studio envia tarefas, evidências, snapshots, aceites e logs do workspace para sua conta autenticada. Confira se há dados pessoais antes de confirmar.</div>
+      </div>
+      <div class="formgrid">
+        <div class="wide"><label for="sb-url">URL do projeto Supabase</label><input id="sb-url" type="url" value="https://xinhgatxufnrxdtpeziy.supabase.co" autocomplete="url"></div>
+        <div class="wide"><label for="sb-key">Chave pública (publishable / anon)</label><input id="sb-key" type="password" autocomplete="off" placeholder="sb_publishable_… ou chave anon"></div>
+        <div class="wide"><label for="sb-email">E-mail para receber o link de acesso</label><input id="sb-email" type="email" autocomplete="email" placeholder="seu e-mail"></div>
+      </div>
+      <div class="row auto">
+        <button id="sb-save-config" class="primary">Salvar e testar conexão</button>
+        <button id="sb-send-link">Enviar link de acesso</button>
+        <button id="sb-signout" class="ghost" disabled>Sair</button>
+      </div>
+      <div id="sb-status" class="notice info" role="status" aria-live="polite">Não conectado. Informe a chave pública e teste a conexão.</div>
+      <label class="checkline"><input type="checkbox" id="sb-confirm-sync"><span>Confirmo que quero enviar os dados locais do(s) workspace(s), incluindo possíveis nomes, e-mails e registros de aceite, para o Supabase da minha conta.</span></label>
+      <div class="row auto"><button id="sb-sync-current" class="primary" disabled>Sincronizar workspaces</button></div>
+      <details>
+        <summary>Configuração necessária no Supabase</summary>
+        <ol class="small muted">
+          <li>Authentication → Providers: habilite Email (link mágico/OTP).</li>
+          <li>Authentication → URL Configuration: adicione como URL de redirecionamento permitida <code>https://lima-virtual-pro.github.io/sec-pulse/</code> e, se abrir o arquivo diretamente, <code>https://lima-virtual-pro.github.io/sec-pulse/index.html</code>.</li>
+          <li>Use somente a chave pública (publishable ou anon). Nunca coloque uma chave secret ou service_role no site.</li>
+        </ol>
+      </details>
+      <p class="small muted">A sincronização cria um registro de auditoria por workspace, achados para as tarefas e um relatório JSON de backup. Cada clique gera uma nova cópia; não é sincronização automática bidirecional.</p>
+    </div>
     <div>
       <h3>Privacidade</h3>
       <button class="danger" id="clear-local">Apagar dados do workspace atual</button>
@@ -709,5 +738,6 @@ document.addEventListener('keydown', e=>{ if((e.ctrlKey||e.metaKey) && e.key.toL
 refresh(); setDemo(demoOn()); $('#retention-hint').textContent = 'Retenção: '+retentionDays()+' dias';
 if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
+<script src="supabase-integration.js"></script>
 </body>
 </html>
