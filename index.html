@@ -876,7 +876,8 @@ function auditTraceHtml(report){
     '<b>Arquivo:</b> '+esc(report.fileName||'—'),
     '<b>Tamanho:</b> '+Math.ceil((report.bytes||0)/1024)+' KB',
     '<b>Data da análise (UTC):</b> '+esc(report.at||'—'),
-    '<b>SHA-256 do arquivo:</b> <code>'+esc(report.sourceHash||'—')+'</code>',\n    '<b>Hash calculado sobre:</b> '+esc(report.sourceHashMethod||'método não registrado')
+    '<b>SHA-256 do arquivo:</b> <code>'+esc(report.sourceHash||'—')+'</code>',
+    '<b>Hash calculado sobre:</b> '+esc(report.sourceHashMethod||'método não registrado')
   ];
   if(previous){
     rows.push('<b>Auditoria anterior usada:</b> <code>'+esc(previous.scanId||previous.id||'ID legado')+'</code>');
