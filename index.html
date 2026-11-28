@@ -162,6 +162,7 @@ details[open] summary{margin-bottom:8px}
   <div class="header-actions row auto">
     <span class="badge-role" id="role-badge" title="Papel no workspace atual">admin</span>
     <span class="pill green" id="pill-status" title="Armazenamento local + webhook">● local-first</span>
+    <a class="module-link" href="login.html" aria-label="Abrir tela de entrada com Google">Entrar com Google</a>
     <button id="btn-backup" title="Exportar backup JSON (Ctrl+B)">⭳ Backup</button>
   </div>
 </header>
@@ -435,8 +436,9 @@ details[open] summary{margin-bottom:8px}
       <details>
         <summary>Configuração necessária no Supabase</summary>
         <ol class="small muted">
-          <li>Authentication → Providers: habilite Email (link mágico/OTP).</li>
-          <li>Authentication → URL Configuration: adicione como URL de redirecionamento permitida <code>https://lima-virtual-pro.github.io/sec-pulse/</code> e, se abrir o arquivo diretamente, <code>https://lima-virtual-pro.github.io/sec-pulse/index.html</code>.</li>
+          <li>Authentication → Providers: habilite Google (e Email/OTP, se desejar manter o acesso por link mágico).</li>
+          <li>Authentication → URL Configuration: adicione como URL de redirecionamento permitida <code>https://lima-virtual-pro.github.io/sec-pulse/index.html</code>.</li>
+          <li>Google Cloud → OAuth Client (Web): adicione o callback mostrado em Supabase → Authentication → Providers → Google.</li>
           <li>Use somente a chave pública (publishable ou anon). Nunca coloque uma chave secret ou service_role no site.</li>
         </ol>
       </details>
