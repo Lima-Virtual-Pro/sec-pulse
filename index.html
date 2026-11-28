@@ -787,7 +787,7 @@ function auditHtmlSource(source){
   const findings=[],doc=new DOMParser().parseFromString(source,'text/html');
   const add=(severity,title,detail,evidence,confidence='Média')=>{
     let f=findings.find(x=>x.title===title);
-    if(f){f.occurrences=(f.occurrences||1)+1;if(f.evidence.length<450)f.evidence+='\\n'+String(evidence||'').slice(0,90);return f;}
+    if(f){f.occurrences=(f.occurrences||1)+1;if(f.evidence.length<450)f.evidence+='\n'+String(evidence||'').slice(0,90);return f;}
     auditAdd(findings,source,severity,title,detail,String(evidence||'').slice(0,180),confidence);
     f=findings[findings.length-1];f.occurrences=1;return f;
   };
@@ -796,29 +796,29 @@ function auditHtmlSource(source){
     const tag=el.tagName.toLowerCase(),src=el.getAttribute('src')||'',href=el.getAttribute('href')||'',rel=(el.getAttribute('rel')||'').toLowerCase();
     [...el.attributes].forEach(a=>{if(/^on[a-z]+$/i.test(a.name)){inlineCount++;if(inlineSamples.length<4)inlineSamples.push('<'+tag+' '+a.name+'=…>');}});
     const ev='<'+tag+(src?' src="'+src.slice(0,90)+'"':href?' href="'+href.slice(0,90)+'"':'')+'>';
-    if(tag==='script'&&src){if(/^http:\\/\\//i.test(src))add('Alta','Script externo via HTTP','Script carregado por HTTP pode ser alterado durante o transporte. Prefira HTTPS.',ev,'Alta');if(/^https:\\/\\//i.test(src)&&!el.hasAttribute('integrity'))add('Média','Script externo sem SRI','Script de terceiros sem integrity não possui verificação SRI. Avalie SRI quando compatível.',ev);}
+    if(tag==='script'&&src){if(/^http:\/\//i.test(src))add('Alta','Script externo via HTTP','Script carregado por HTTP pode ser alterado durante o transporte. Prefira HTTPS.',ev,'Alta');if(/^https:\/\//i.test(src)&&!el.hasAttribute('integrity'))add('Média','Script externo sem SRI','Script de terceiros sem integrity não possui verificação SRI. Avalie SRI quando compatível.',ev);}
     if(tag==='iframe'&&!el.hasAttribute('sandbox'))add('Média','Iframe sem sandbox','Iframe sem sandbox pode ter permissões amplas. Restrinja capacidades.',ev);
-    if(tag==='form'&&/^http:\\/\\//i.test(el.getAttribute('action')||''))add('Alta','Formulário envia por HTTP','Dados podem trafegar sem criptografia. Use HTTPS.',ev,'Alta');
+    if(tag==='form'&&/^http:\/\//i.test(el.getAttribute('action')||''))add('Alta','Formulário envia por HTTP','Dados podem trafegar sem criptografia. Use HTTPS.',ev,'Alta');
     if(tag==='a'&&el.getAttribute('target')==='_blank'&&!rel.includes('noopener'))add('Baixa','Link target=_blank sem noopener','Considere rel="noopener noreferrer".',ev);
     const resource=src||href||el.getAttribute('poster')||'';
-    if(['script','link','img','iframe','video','audio','source','object'].includes(tag)&&/^http:\\/\\//i.test(resource))add('Alta','Recurso externo via HTTP','Recurso HTTP pode permitir conteúdo misto ou alteração em trânsito.',ev,'Alta');
+    if(['script','link','img','iframe','video','audio','source','object'].includes(tag)&&/^http:\/\//i.test(resource))add('Alta','Recurso externo via HTTP','Recurso HTTP pode permitir conteúdo misto ou alteração em trânsito.',ev,'Alta');
   });
   if(inlineCount)add('Média','Manipuladores JavaScript inline','Foram encontrados '+inlineCount+' atributos de evento inline. A contagem foi agrupada; presença não confirma XSS explorável.',inlineSamples.join('; '));
   const scripts=[...doc.querySelectorAll('script:not([src])')].map(s=>s.textContent||'');
   if(scripts.some(s=>s.trim()))add('Informativa','JavaScript inline encontrado','Scripts inline foram identificados. A presença isolada não comprova vulnerabilidade.','<script> bloco(s) inline','Alta');
   if(!doc.querySelector('meta[http-equiv="Content-Security-Policy" i]'))add('Média','CSP não encontrada no HTML','Não foi identificada CSP em meta. Pode estar configurada no cabeçalho HTTP; confirme no site publicado.','Content-Security-Policy ausente');
   const patterns=[
-    {name:'Possível token GitHub',re:/\\b(?:ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9_]{30,}\\b/g},
-    {name:'Possível chave AWS',re:/\\bAKIA[0-9A-Z]{16}\\b/g},
-    {name:'Possível chave Google API',re:/\\bAIza[0-9A-Za-z_-]{30,}\\b/g},
+    {name:'Possível token GitHub',re:/\b(?:ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9_]{30,}\b/g},
+    {name:'Possível chave AWS',re:/\bAKIA[0-9A-Z]{16}\b/g},
+    {name:'Possível chave Google API',re:/\bAIza[0-9A-Za-z_-]{30,}\b/g},
     {name:'Chave privada PEM',re:/-----BEGIN (?:RSA |DSA |EC |OPENSSH )?PRIVATE KEY-----/g},
-    {name:'Segredo atribuído no código',re:/\\b(?:api[_-]?key|secret|password|passwd|token)\\s*[:=]\\s*['"][^'"]{8,}['"]/gi}
+    {name:'Segredo atribuído no código',re:/\b(?:api[_-]?key|secret|password|passwd|token)\s*[:=]\s*['"][^'"]{8,}['"]/gi}
   ];
   patterns.forEach(p=>{p.re.lastIndex=0;const m=p.re.exec(source);if(m){const raw=m[0],masked=raw.length>10?raw.slice(0,4)+'••••'+raw.slice(-3):'••••';add('Crítica',p.name,'Possível segredo embutido. Confirme sem divulgar; se real, revogue/rotacione e remova do código.',masked,'Alta');}});
-  const js=scripts.join('\\n').replace(/\\/\\*[\\s\\S]*?\\*\\//g,' ').replace(/(^|[^:])\\/\\/[^\\n]*/g,'$1 ').replace(/(['"]).*?\\1/g,' ');
-  if(/\\beval\\s*\\(|\\bnew\\s+Function\\s*\\(/.test(js))add('Alta','Execução dinâmica de código','Chamada aparente a eval() ou new Function() em script. Revise origem dos argumentos.', 'eval(...) / new Function(...)','Média');
-  if(/\\.innerHTML\\s*=/.test(js))add('Média','Atribuição a innerHTML','Atribuição a innerHTML identificada. O risco depende da origem/sanitização do valor.', 'element.innerHTML = ...');
-  if(/\\bdocument\\.write\\s*\\(/.test(js))add('Média','Uso de document.write()','document.write pode permitir injeção de conteúdo; revise dados inseridos.', 'document.write(...)');
+  const js=scripts.join('\n').replace(/\/\*[\s\S]*?\*\//g,' ').replace(/(^|[^:])\/\/[^\n]*/g,'$1 ').replace(/(['"]).*?\1/g,' ');
+  if(/\beval\s*\(|\bnew\s+Function\s*\(/.test(js))add('Alta','Execução dinâmica de código','Chamada aparente a eval() ou new Function() em script. Revise origem dos argumentos.', 'eval(...) / new Function(...)','Média');
+  if(/\.innerHTML\s*=/.test(js))add('Média','Atribuição a innerHTML','Atribuição a innerHTML identificada. O risco depende da origem/sanitização do valor.', 'element.innerHTML = ...');
+  if(/\bdocument\.write\s*\(/.test(js))add('Média','Uso de document.write()','document.write pode permitir injeção de conteúdo; revise dados inseridos.', 'document.write(...)');
   return findings;
 }
 function auditLevel(findings){
