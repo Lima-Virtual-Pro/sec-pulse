@@ -801,7 +801,7 @@ function auditHtmlSource(source){
     if(tag==='form'&&/^http:\/\//i.test(el.getAttribute('action')||''))add('Alta','Formulário envia por HTTP','Dados podem trafegar sem criptografia. Use HTTPS.',ev,'Alta');
     if(tag==='a'&&el.getAttribute('target')==='_blank'&&!rel.includes('noopener'))add('Baixa','Link target=_blank sem noopener','Considere rel="noopener noreferrer".',ev);
     const resource=src||href||el.getAttribute('poster')||'';
-    if(['script','link','img','iframe','video','audio','source','object'].includes(tag)&&/^http:\/\//i.test(resource))add('Alta','Recurso externo via HTTP','Recurso HTTP pode permitir conteúdo misto ou alteração em trânsito.',ev,'Alta');
+    if(tag!=='script'&&['link','img','iframe','video','audio','source','object'].includes(tag)&&/^http:\/\//i.test(resource))add('Alta','Recurso externo via HTTP','Recurso HTTP pode permitir conteúdo misto ou alteração em trânsito.',ev,'Alta');
   });
   if(inlineCount)add('Média','Manipuladores JavaScript inline','Foram encontrados '+inlineCount+' atributos de evento inline. A contagem foi agrupada; presença não confirma XSS explorável.',inlineSamples.join('; '));
   const scripts=[...doc.querySelectorAll('script:not([src])')].map(s=>s.textContent||'');
