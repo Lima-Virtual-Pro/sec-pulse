@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#07111f">
+<meta name="description" content="Acesso seguro ao SecPulse Studio.">
+<title>Entrar · SecPulse</title>
+<style>
+:root{color-scheme:dark;--bg:#07111f;--panel:#102036;--line:#263c56;--text:#eaf3ff;--muted:#9db1c9;--cyan:#48c8f5;--mint:#6ef0c0}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at 15% 0,#153653 0,transparent 42%),radial-gradient(ellipse at 100% 100%,#102b2c 0,transparent 36%),var(--bg);color:var(--text);font:16px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+.shell{width:min(100%,480px)}.brand{display:flex;align-items:center;gap:12px;margin:0 0 24px}.mark{width:48px;height:48px;border:1px solid #2d5571;border-radius:15px;display:grid;place-items:center;background:#0c2033}.brand strong{display:block;letter-spacing:.08em;font-size:18px}.brand small{color:var(--muted);font-size:12px}
+.card{background:linear-gradient(160deg,#12263c,#0c1a2b);border:1px solid var(--line);border-radius:24px;padding:clamp(22px,6vw,34px);box-shadow:0 24px 70px #0006}
+.eyebrow{display:inline-flex;gap:7px;align-items:center;border:1px solid #2c4e66;border-radius:99px;padding:5px 10px;color:#bdeaff;font-size:12px;font-weight:700}
+h1{font-size:clamp(28px,7vw,36px);line-height:1.15;letter-spacing:-.04em;margin:18px 0 10px}p{color:var(--muted);margin:0 0 22px}
+label{display:block;font-size:13px;color:#b7c9dc;margin:16px 0 7px}input{width:100%;background:#081625;border:1px solid #2b4059;border-radius:11px;padding:13px;color:var(--text);font:inherit}input:focus{outline:2px solid var(--cyan);outline-offset:1px}
+button{width:100%;border:1px solid #d5dce5;border-radius:12px;background:#fff;color:#18212b;padding:13px 16px;font:700 15px system-ui;cursor:pointer;display:flex;justify-content:center;align-items:center;gap:12px;margin-top:18px}button:disabled{opacity:.55;cursor:wait}.google-g{font-size:20px;font-weight:800;background:conic-gradient(from -45deg,#4285f4 0 25%,#34a853 0 50%,#fbbc05 0 75%,#ea4335 0);background-clip:text;color:transparent}
+.status{margin-top:16px;padding:12px 14px;border:1px solid #2b4e68;border-left:3px solid var(--cyan);background:#0b2031;border-radius:10px;color:#c5e9ff;font-size:13px;overflow-wrap:anywhere}.status.error{border-left-color:#ff718b;color:#ffc0cc;background:#2b1721}.status.success{border-left-color:var(--mint);color:#b8f7dd;background:#102a26}
+.foot{font-size:12px;text-align:center;color:#8198b3;margin-top:18px}.foot a{color:#a9dfff;text-decoration:none}.note{font-size:12px;margin-top:14px;color:#829ab4}.divider{height:1px;background:#253950;margin:22px 0 16px}
+@media(max-width:420px){body{padding:16px}.card{border-radius:18px}}
+</style>
+</head>
+<body>
+<main class="shell">
+  <div class="brand">
+    <div class="mark" aria-hidden="true">
+      <svg viewBox="0 0 48 48" width="34" height="34" fill="none"><path d="M24 3 41 10v12c0 11-7 18-17 23C14 40 7 33 7 22V10L24 3Z" stroke="#48c8f5" stroke-width="2.5"/><path d="M11 25h8l3-7 5 14 4-7h6" stroke="#6ef0c0" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+    <div><strong>SECPULSE</strong><small>STUDIO · ACESSO SEGURO</small></div>
+  </div>
+  <section class="card" aria-labelledby="title">
+    <span class="eyebrow">● AUTENTICAÇÃO GOOGLE</span>
+    <h1 id="title">Bem-vindo ao SecPulse</h1>
+    <p>Entre com sua conta Google para acessar sua sessão e sincronizar seus workspaces com segurança.</p>
+    <label for="project-key">Chave pública do Supabase</label>
+    <input id="project-key" type="password" autocomplete="off" placeholder="sb_publishable_… ou anon">
+    <button id="google-login" type="button"><span class="google-g" aria-hidden="true">G</span><span>Continuar com Google</span></button>
+    <div id="status" class="status" role="status" aria-live="polite">A URL do projeto SecPulse já está configurada. Informe ou confirme a chave pública para continuar.</div>
+    <div class="note">A chave pública é usada no navegador. Nunca informe aqui o Client Secret do Google, uma chave service_role ou qualquer credencial administrativa.</div>
+    <div class="divider"></div>
+    <p class="note">Problemas para entrar? Confira se o provedor Google está habilitado no Supabase e se o endereço de retorno do SecPulse está autorizado.</p>
+  </section>
+  <div class="foot"><a href="index.html">Voltar ao SecPulse Studio</a> · © Nailson Rodrigues de Lima</div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2"></script>
+<script>
+(function(){
+  const CONFIG_KEY="secpulse.supabase.config.v1";
+  const PROJECT_URL="https://xinhgatxufnrxdtpeziy.supabase.co";
+  const keyInput=document.getElementById("project-key");
+  const button=document.getElementById("google-login");
+  const status=document.getElementById("status");
+  function say(message,kind){status.textContent=message;status.className="status"+(kind?" "+kind:"");}
+  let saved={};
+  try{saved=JSON.parse(localStorage.getItem(CONFIG_KEY)||"{}");}catch(e){}
+  keyInput.value=String(saved.key||"");
+  if(saved.key)say("Chave pública carregada deste navegador. Toque em Continuar com Google para entrar.");
+  button.addEventListener("click",async function(){
+    const key=keyInput.value.trim();
+    if(!key||key.length<20){say("Cole a chave pública (publishable ou anon) do projeto Supabase.","error");keyInput.focus();return;}
+    if(!window.supabase||!window.supabase.createClient){say("Não foi possível carregar o SDK Supabase. Verifique a conexão e tente novamente.","error");return;}
+    button.disabled=true;
+    say("Redirecionando para a autenticação Google…");
+    try{
+      localStorage.setItem(CONFIG_KEY,JSON.stringify({url:PROJECT_URL,key:key}));
+      const client=window.supabase.createClient(PROJECT_URL,key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+      const result=await client.auth.signInWithOAuth({provider:"google",options:{redirectTo:window.location.origin+"/sec-pulse/index.html"}});
+      if(result.error)throw result.error;
+    }catch(error){say("Não foi possível iniciar o login: "+(error.message||String(error)),"error");button.disabled=false;}
+  });
+})();
+</script>
+</body>
+</html>
