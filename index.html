@@ -722,39 +722,35 @@ function auditAdd(list, source, severity, title, detail, evidence, confidence='M
 }
 function auditHtmlSource(source){
   const findings=[];
-  const dom = new DOMParser().parseFromString(source,'text/html');
-  const allElements=[...dom.querySelectorAll('*')];
-  allElements.forEach(el=>{
-    [...el.attributes].forEach(attr=>{
-      if(/^on[a-z]+$/i.test(attr.name)){
-        auditAdd(findings,source,'Média','Manipulador JavaScript inline','Atributos de evento inline dificultam a aplicação de uma Content Security Policy restritiva e aumentam a superfície de XSS.', '<'+el.tagName.toLowerCase()+' '+attr.name+'="'+attr.value.slice(0,70)+'">','Média');
-      }
-    });
-  });
-  const scripts=[...dom.querySelectorAll('script')];
-  scripts.forEach(s=>{
-    const src=s.getAttribute('src')||'';
-    if(src && /^http:\/\//i.test(src)) auditAdd(findings,source,'Alta','Script externo via HTTP','Um script carregado por HTTP pode ser alterado durante o transporte. Prefira HTTPS e valide a origem.','<script src="'+src.slice(0,120)+'">','Alta');
-    if(src && /^https:\/\//i.test(src) && !s.hasAttribute('integrity')) auditAdd(findings,source,'Média','Script externo sem SRI','Script de terceiros sem atributo integrity não possui verificação de integridade Subresource Integrity. Avalie SRI quando compatível.','<script src="'+src.slice(0,100)+'">','Média');
-    if(!src && (s.textContent||'').trim()) auditAdd(findings,source,'Informativa','JavaScript inline encontrado','Scripts inline foram identificados. Revise-os manualmente; a presença isolada não comprova vulnerabilidade.','<scr'+'ipt> conteúdo inline </scr'+'ipt>','Alta');
-  });
-  allElements.filter(el=>el.tagName==='IFRAME').forEach(el=>{
-    if(!el.hasAttribute('sandbox')) auditAdd(findings,source,'Média','Iframe sem sandbox','Iframe sem sandbox pode ter permissões amplas. Aplique sandbox e libere apenas capacidades necessárias.','<iframe '+(el.getAttribute('src')||'')+'>','Média');
-  });
-  allElements.filter(el=>el.tagName==='FORM').forEach(el=>{
-    const action=el.getAttribute('action')||'';
-    if(/^http:\/\//i.test(action)) auditAdd(findings,source,'Alta','Formulário envia por HTTP','Dados do formulário podem trafegar sem criptografia. Use HTTPS.','<form action="'+action.slice(0,120)+'">','Alta');
-  });
-  allElements.filter(el=>el.tagName==='A' && el.getAttribute('target')==='_blank').forEach(el=>{
-    const rel=(el.getAttribute('rel')||'').toLowerCase();
-    if(!rel.includes('noopener')) auditAdd(findings,source,'Baixa','Link target=_blank sem noopener','Considere rel="noopener noreferrer" para reduzir riscos de controle da página de origem.','<a target="_blank" href="'+(el.getAttribute('href')||'').slice(0,100)+'">','Média');
-  });
-  if(!dom.querySelector('meta[http-equiv="Content-Security-Policy" i]')) auditAdd(findings,source,'Média','CSP não encontrada no HTML','Não foi identificada CSP em meta. A política pode estar configurada no servidor por cabeçalho HTTP; confirme no ambiente publicado.','Content-Security-Policy ausente no documento','Média');
-  const resourceAttrs=[['script','src'],['link','href'],['img','src'],['iframe','src']];
-  resourceAttrs.forEach(([tag,attr])=>[...dom.querySelectorAll(tag+'['+attr+']')].forEach(el=>{
-    const val=el.getAttribute(attr)||'';
-    if(/^http:\/\//i.test(val)) auditAdd(findings,source,'Alta','Recurso externo via HTTP','Recurso carregado por HTTP em página HTTPS pode permitir conteúdo misto ou alteração em trânsito.', '<'+tag+' '+attr+'="'+val.slice(0,100)+'">','Alta');
-  }));
+  const tagRe=/<([a-z][a-z0-9:-]*)\b([^>]*)>/gi;
+  const readAttr=(attrs,name)=>{
+    const re=new RegExp('(?:^|\\s)'+name+'\\s*=\\s*(?:"([^"]*)"|\\x27([^\\x27]*)\\x27|([^\\s>]+))','i');
+    const m=re.exec(attrs);return m?(m[1]!==undefined?m[1]:m[2]!==undefined?m[2]:m[3]):'';
+  };
+  let tagMatch;
+  while((tagMatch=tagRe.exec(source))!==null){
+    const tag=tagMatch[1].toLowerCase(),attrs=tagMatch[2],whole=tagMatch[0].slice(0,180);
+    const attrNames=[...attrs.matchAll(/(?:^|\s)(on[a-z]+)\s*=/gi)];
+    attrNames.forEach(m=>auditAdd(findings,source,'Média','Manipulador JavaScript inline','Atributos de evento inline dificultam uma Content Security Policy restritiva e podem ampliar a superfície de XSS.',whole,'Média'));
+    const src=readAttr(attrs,'src'),href=readAttr(attrs,'href'),rel=readAttr(attrs,'rel').toLowerCase();
+    if(tag==='script'){
+      if(src&&/^http:\/\//i.test(src))auditAdd(findings,source,'Alta','Script externo via HTTP','Um script carregado por HTTP pode ser alterado durante o transporte. Prefira HTTPS e valide a origem.',whole,'Alta');
+      if(src&&/^https:\/\//i.test(src)&&!readAttr(attrs,'integrity'))auditAdd(findings,source,'Média','Script externo sem SRI','Script de terceiros sem atributo integrity não possui verificação Subresource Integrity. Avalie SRI quando compatível.',whole,'Média');
+    }
+    if(tag==='iframe'&&!/(?:^|\s)sandbox(?:\s|=|$)/i.test(attrs))auditAdd(findings,source,'Média','Iframe sem sandbox','Iframe sem sandbox pode ter permissões amplas. Aplique sandbox e libere apenas capacidades necessárias.',whole,'Média');
+    if(tag==='form'&&/^http:\/\//i.test(readAttr(attrs,'action')))auditAdd(findings,source,'Alta','Formulário envia por HTTP','Dados do formulário podem trafegar sem criptografia. Use HTTPS.',whole,'Alta');
+    if(tag==='a'&&readAttr(attrs,'target')==='_blank'&&!rel.includes('noopener'))auditAdd(findings,source,'Baixa','Link target=_blank sem noopener','Considere rel="noopener noreferrer" para reduzir riscos de controle da página de origem.',whole,'Média');
+    const resourceUrl=src||href||readAttr(attrs,'poster');
+    if(['script','link','img','iframe','video','audio','source','object'].includes(tag)&&/^http:\/\//i.test(resourceUrl))auditAdd(findings,source,'Alta','Recurso externo via HTTP','Recurso carregado por HTTP pode permitir conteúdo misto ou alteração em trânsito.',whole,'Alta');
+  }
+  const scriptClose='<'+ '/script>';
+  const scriptBlockRe=new RegExp('<script\\b([^>]*)>([\\s\\S]*?)'+scriptClose,'gi');
+  let scriptMatch;
+  while((scriptMatch=scriptBlockRe.exec(source))!==null){
+    const attrs=scriptMatch[1]||'',body=(scriptMatch[2]||'').trim();
+    if(!readAttr(attrs,'src')&&body)auditAdd(findings,source,'Informativa','JavaScript inline encontrado','Scripts inline foram identificados. Revise-os manualmente; a presença isolada não comprova vulnerabilidade.', '<script> conteúdo inline','Alta');
+  }
+  if(!/<meta\b[^>]*http-equiv\s*=\s*["']?content-security-policy/i.test(source))auditAdd(findings,source,'Média','CSP não encontrada no HTML','Não foi identificada CSP em meta. A política pode estar configurada no servidor por cabeçalho HTTP; confirme no ambiente publicado.','Content-Security-Policy ausente no documento','Média');
   const patterns=[
     {name:'Possível token GitHub',re:/\b(?:ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9_]{30,}\b/g},
     {name:'Possível chave AWS',re:/\bAKIA[0-9A-Z]{16}\b/g},
@@ -763,20 +759,18 @@ function auditHtmlSource(source){
     {name:'Segredo atribuído no código',re:/\b(?:api[_-]?key|secret|password|passwd|token)\s*[:=]\s*['"][^'"]{8,}['"]/gi}
   ];
   patterns.forEach(p=>{
-    p.re.lastIndex=0; let m, count=0;
-    while((m=p.re.exec(source))!==null && count<8){
-      const raw=m[0], masked=raw.length>10?raw.slice(0,4)+'••••'+raw.slice(-3):'••••';
+    p.re.lastIndex=0;let m,count=0;
+    while((m=p.re.exec(source))!==null&&count<8){
+      const raw=m[0],masked=raw.length>10?raw.slice(0,4)+'••••'+raw.slice(-3):'••••';
       auditAdd(findings,source,'Crítica',p.name,'Possível credencial ou segredo embutido no código. Revogue/rotacione se for real e mova o segredo para configuração segura do servidor.',masked,'Alta');
-      findings[findings.length-1].line=auditLine(source,raw);
-      count++;
+      findings[findings.length-1].line=auditLine(source,raw);count++;
       if(m[0].length===0)p.re.lastIndex++;
     }
   });
-  if(/\beval\s*\(|new\s+Function\s*\(/.test(source)) auditAdd(findings,source,'Alta','Execução dinâmica de código','eval() ou new Function() pode executar conteúdo dinâmico. Revise a origem dos dados e substitua quando possível.','eval(...) / new Function(...)','Média');
-  if(/\.innerHTML\s*=/.test(source)) auditAdd(findings,source,'Média','Atribuição a innerHTML','Uso de innerHTML pode introduzir XSS se receber dados não confiáveis. Prefira textContent ou sanitização comprovada.','element.innerHTML = ...','Média');
-  if(/document\.write\s*\(/.test(source)) auditAdd(findings,source,'Média','Uso de document.write()','document.write pode abrir caminho para injeção de conteúdo e prejudicar carregamento. Revise os dados inseridos.','document.write(...)','Média');
-  const seen=new Set();
-  return findings.filter(f=>{const k=f.title+'|'+f.evidence;if(seen.has(k))return false;seen.add(k);return true;});
+  if(/\beval\s*\(|new\s+Function\s*\(/.test(source))auditAdd(findings,source,'Alta','Execução dinâmica de código','eval() ou new Function() pode executar conteúdo dinâmico. Revise a origem dos dados e substitua quando possível.','eval(...) / new Function(...)','Média');
+  if(/\.innerHTML\s*=/.test(source))auditAdd(findings,source,'Média','Atribuição a innerHTML','Uso de innerHTML pode introduzir XSS se receber dados não confiáveis. Prefira textContent ou sanitização comprovada.','element.innerHTML = ...','Média');
+  if(/document\.write\s*\(/.test(source))auditAdd(findings,source,'Média','Uso de document.write()','document.write pode abrir caminho para injeção de conteúdo e prejudicar carregamento. Revise os dados inseridos.','document.write(...)','Média');
+  const seen=new Set();return findings.filter(f=>{const k=f.title+'|'+f.evidence;if(seen.has(k))return false;seen.add(k);return true;});
 }
 function auditLevel(findings){
   if(findings.some(f=>f.severity==='Crítica'))return 'Crítica';
