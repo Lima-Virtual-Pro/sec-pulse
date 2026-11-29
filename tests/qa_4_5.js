@@ -9,7 +9,9 @@ assert.match(html,/id="audit-remediation-panel"/,'Correction Lab UI must exist')
 assert.match(html,/report\.findings=Array\.isArray\(report\.findings\)/,'audit findings must be normalized defensively');
 assert.doesNotMatch(html,/register\(['"]sw\.js['"]\)/,'do not register a missing service worker');
 function extractFunction(name){
-  const re=new RegExp('function '+name+'\\s*\\([^)]*\\)\\s*\\{[\\s\\S]*?\\n\\}');
+  const re=name==='auditFindingKey'
+    ? /function auditFindingKey\\(f\\)\\{[^\\n]*\\}/
+    : new RegExp('function '+name+'\\\\s*\\\\([^)]*\\\\)\\\\s*\\\\{[\\\\s\\\\S]*?\\\\n\\\\}');
   const m=html.match(re);
   assert.ok(m, 'Function '+name+' must exist in the product HTML');
   return m[0];
