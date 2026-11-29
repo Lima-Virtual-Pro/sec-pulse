@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#08111f">
-<meta name="description" content="SecPulse Studio 4.3.2 — plataforma modular de segurança, risco e conformidade.">
+<meta name="description" content="SecPulse Studio 4.5.0 — plataforma modular de segurança, risco e conformidade.">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 96'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2322d3ee'/%3E%3Cstop offset='1' stop-color='%230e7490'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='96' height='96' rx='22' fill='%2308111f'/%3E%3Cg transform='translate(12,10)' fill='none' stroke='url(%23g)' stroke-width='5' stroke-linejoin='round'%3E%3Cpath d='M36 4 C36 4 60 13 68 18 C68 44 61 62 36 74 C11 62 4 44 4 18 C12 13 36 4 36 4 Z'/%3E%3C/g%3E%3Cpath d='M28 50 L38 50 L41 43 L46 58 L51 50 L70 50' fill='none' stroke='%236ef0c0' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-<title>SecPulse Studio 4.3.2</title>
+<title>SecPulse Studio 4.5.0</title>
 <style>
 :root{
   color-scheme:dark;
@@ -175,7 +175,7 @@ details[open] summary{margin-bottom:8px}
       </g>
     </svg>
     <div>
-      <b class="sr-only">SecPulse Studio 4.3.2</b>
+      <b class="sr-only">SecPulse Studio 4.5.0</b>
       <small id="brand-sub">Modular Security &amp; Compliance · evidências locais</small>
     </div>
   </div>
@@ -298,6 +298,17 @@ details[open] summary{margin-bottom:8px}
       <div class="row auto hide" id="audit-html-actions">
         <button class="primary" id="audit-html-download">Baixar parecer HTML</button>
         <button id="audit-html-print">Imprimir / Salvar PDF</button>
+      </div>
+      <div class="item hide" id="audit-remediation-panel" style="margin-top:12px">
+        <h3>Correction Lab · Correção segura assistida</h3>
+        <p class="small muted">Prepara uma cópia corrigida sem sobrescrever o original. Nesta versão, aplica somente a proteção determinística de links target="_blank" sem noopener. Outros achados permanecem como correções orientadas.</p>
+        <div class="notice info">Revise a cópia e teste o comportamento antes de publicar. A aplicação não garante que o arquivo corrigido esteja livre de vulnerabilidades.</div>
+        <div class="row auto">
+          <button class="primary" id="audit-prepare-fixes">Preparar correção segura</button>
+          <button id="audit-download-fixed" disabled>Baixar cópia corrigida</button>
+        </div>
+        <div id="audit-fix-status" class="small muted" role="status" aria-live="polite">Execute uma auditoria para habilitar o laboratório.</div>
+        <textarea id="audit-fix-preview" rows="5" readonly aria-label="Resumo das correções preparadas" placeholder="O resumo das correções aparecerá aqui."></textarea>
       </div>
     </div>
   </div>
@@ -559,14 +570,14 @@ details[open] summary{margin-bottom:8px}
     <g transform="translate(12,10)"><path d="M36 4 C36 4 60 13 68 18 C68 44 61 62 36 74 C11 62 4 44 4 18 C12 13 36 4 36 4 Z" fill="none" stroke="url(#mfG)" stroke-width="5" stroke-linejoin="round"/></g>
     <path d="M28 50 L38 50 L41 43 L46 58 L51 50 L70 50" fill="none" stroke="#6ef0c0" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
   </svg>
-  <span>SecPulse Studio 4.3.2 · © Nailson Rodrigues de Lima · onsite.limavirtual@gmail.com<br>Não é certificação nem substitui avaliação especializada. <span id="footer-state"></span></span>
+  <span>SecPulse Studio 4.5.0 · © Nailson Rodrigues de Lima · onsite.limavirtual@gmail.com<br>Não é certificação nem substitui avaliação especializada. <span id="footer-state"></span></span>
 </div>
 </main></div>
 <div class="toast-stack" id="toasts" aria-live="polite" aria-atomic="false"></div>
 
 <script>
 "use strict";
-const APP = { schema: 4, key: 'secpulse.studio.v4', demoKey: 'secpulse.studio.v4.demo', retentionKey: 'secpulse.studio.v4.retention', webhookKey: 'secpulse.studio.v4.webhook', version: '4.3.2' };
+const APP = { schema: 4, key: 'secpulse.studio.v4', demoKey: 'secpulse.studio.v4.demo', retentionKey: 'secpulse.studio.v4.retention', webhookKey: 'secpulse.studio.v4.webhook', version: '4.5.0' };
 const $ = (s, el=document) => el.querySelector(s);
 const $$ = (s, el=document) => [...el.querySelectorAll(s)];
 const esc = (s='') => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -881,6 +892,7 @@ function auditHtmlSource(source=''){
   return findings;
 }
 function auditLevel(findings){
+  findings=Array.isArray(findings)?findings.filter(f=>f&&typeof f==='object'&&!Array.isArray(f)):[];
   if(findings.some(f=>f.severity==='Crítica'))return 'Crítica';
   if(findings.some(f=>f.severity==='Alta'))return 'Alta';
   if(findings.some(f=>f.severity==='Média'))return 'Média';
@@ -946,6 +958,12 @@ function auditRender(report){
     item.append(head,detail,fix,small,evidence);auditResult.appendChild(item);
   });
   auditActions.classList.remove('hide');
+  const remediation=$('#audit-remediation-panel');
+  if(remediation)remediation.classList.remove('hide');
+  const fixStatus=$('#audit-fix-status'),fixPreview=$('#audit-fix-preview'),fixDownload=$('#audit-download-fixed');
+  if(fixStatus)fixStatus.textContent='Correção disponível apenas após análise concluída. O original permanece intacto.';
+  if(fixPreview)fixPreview.value='';
+  if(fixDownload)fixDownload.disabled=true;
 }
 $('#audit-html-run').onclick=async()=>{
   const file=auditInput && auditInput.files && auditInput.files[0];
@@ -989,7 +1007,40 @@ $('#audit-html-run').onclick=async()=>{
     toast('Falha na análise; tentativa registrada no histórico.','err');
   }
 };
-$('#audit-html-clear').onclick=()=>{auditInput.value='';auditResult.innerHTML='';auditActions.classList.add('hide');auditStatus.textContent='Nenhum arquivo selecionado.';secPulseHtmlAudit=null;$('#audit-score-result').innerHTML='<div class="empty">Execute a auditoria HTML para calcular o score.</div>';};
+$('#audit-html-clear').onclick=()=>{auditInput.value='';auditResult.innerHTML='';auditActions.classList.add('hide');$('#audit-remediation-panel').classList.add('hide');$('#audit-fix-preview').value='';$('#audit-fix-status').textContent='Execute uma auditoria para habilitar o laboratório.';$('#audit-download-fixed').disabled=true;auditStatus.textContent='Nenhum arquivo selecionado.';secPulseHtmlAudit=null;$('#audit-score-result').innerHTML='<div class="empty">Execute a auditoria HTML para calcular o score.</div>';};
+let auditFixedSource=null,auditFixedName='';
+function auditPrepareSafeFixes(report){
+  if(!report||typeof report!=='object'||report.executionStatus!=='completed'||typeof report.source!=='string')throw new Error('É necessário um relatório concluído com fonte disponível.');
+  const source=report.source;let patched=source,count=0;const examples=[];
+  patched=patched.replace(/<a\b[^>]*\btarget\s*=\s*(["'])_blank\1[^>]*>/gi,tag=>{
+    if(/\brel\s*=\s*(["'])[^"']*\bnoopener\b[^"']*\1/i.test(tag))return tag;
+    let next=tag;
+    if(/\brel\s*=\s*(["'])(.*?)\1/i.test(next)){
+      next=next.replace(/\brel\s*=\s*(["'])(.*?)\1/i,(whole,q,value)=>'rel='+q+(value.trim()+' noopener noreferrer').trim()+q);
+    }else next=next.replace(/\s*\/?>$/,m=>' rel="noopener noreferrer"'+m);
+    if(next!==tag){count++;if(examples.length<8)examples.push(tag.slice(0,120).replace(/\s+/g,' '));}
+    return next;
+  });
+  return {source:patched,count,examples};
+}
+$('#audit-prepare-fixes').onclick=()=>{
+  try{
+    if(!secPulseHtmlAudit||secPulseHtmlAudit.executionStatus!=='completed')throw new Error('Conclua uma auditoria antes de preparar correções.');
+    const result=auditPrepareSafeFixes(secPulseHtmlAudit);auditFixedSource=result.source;
+    const original=(auditInput.files&&auditInput.files[0]&&auditInput.files[0].name)||'sistema.html';
+    auditFixedName=original.replace(/[^a-z0-9._-]/gi,'_').replace(/\.html?$/i,'')+'_corrigido.html';
+    $('#audit-fix-status').textContent=result.count?'Patch preparado: '+result.count+' link(s) receberam rel="noopener noreferrer". O arquivo original não foi alterado.':'Nenhuma correção automática segura deste conjunto foi necessária.';
+    $('#audit-fix-preview').value='Patch: proteção contra tabnabbing em links target="_blank".\nLinks alterados: '+result.count+'\n\nExemplos (antes):\n'+(result.examples.join('\n')||'Nenhum')+'\n\nA cópia corrigida será baixada separadamente. Revise e reteste antes de publicar.';
+    $('#audit-download-fixed').disabled=!result.count;
+    toast(result.count?'Patch preparado para revisão.':'Nenhum patch necessário.','ok');
+  }catch(err){$('#audit-fix-status').textContent=String(err&&err.message||err);$('#audit-download-fixed').disabled=true;toast('Não foi possível preparar a correção.','err');}
+};
+$('#audit-download-fixed').onclick=()=>{
+  if(typeof auditFixedSource!=='string'||!auditFixedSource||!auditFixedName)return;
+  const blob=new Blob([auditFixedSource],{type:'text/html;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download=auditFixedName;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);
+  $('#audit-fix-status').textContent='Cópia corrigida baixada. Execute novamente o Scanner e teste manualmente antes de publicar.';
+};
 $('#audit-html-download').onclick=()=>{
   if(!secPulseHtmlAudit)return;
   const blob=new Blob([auditReportHtml(secPulseHtmlAudit)],{type:'text/html;charset=utf-8'});
@@ -1014,7 +1065,7 @@ function auditRiskScore(findings){
 }
 function auditHistoryRead(){try{const a=JSON.parse(localStorage.getItem(AUDIT_HISTORY_KEY)||'[]');return Array.isArray(a)?a.filter(x=>x&&typeof x==='object'&&!Array.isArray(x)).map(x=>({...x,findings:Array.isArray(x.findings)?x.findings.filter(f=>f&&typeof f==='object'&&!Array.isArray(f)):[]})):[];}catch{return [];}}
 function auditHistoryWrite(a){try{localStorage.setItem(AUDIT_HISTORY_KEY,JSON.stringify(a.slice(0,30)));}catch(e){toast('Não foi possível salvar o histórico local (armazenamento cheio ou bloqueado).','err');}}
-function auditFindingKey(f){return (f.title||'')+'|'+(f.severity||'');}
+function auditFindingKey(f){if(!f||typeof f!=='object'||Array.isArray(f))return 'invalid|invalid';return String(f.title||'')+'|'+String(f.severity||'');}
 function auditHistoryIdentity(report){
   const norm=v=>String(v||'').trim().toLocaleLowerCase('pt-BR').replace(/\s+/g,' ');
   return [norm(report.fileName),norm(report.client),norm(report.target)].join('|');
@@ -1025,6 +1076,8 @@ function auditIsCompleted(item){
   return Array.isArray(item.findings);
 }
 function auditSaveHistory(report){
+  if(!report||typeof report!=='object')report={};
+  report.findings=Array.isArray(report.findings)?report.findings.filter(f=>f&&typeof f==='object'&&!Array.isArray(f)):[];
   const history=auditHistoryRead(),identity=auditHistoryIdentity(report);
   const prior=history.find(x=>(x.identity||auditHistoryIdentity(x))===identity&&auditIsCompleted(x));
   const item={
@@ -1070,8 +1123,9 @@ function auditRenderFailure(report){
   auditActions.classList.add('hide');
 }
 function auditCompareFindings(previous,current){
-  const p=new Map((Array.isArray(previous)?previous:[]).filter(Boolean).map(f=>[auditFindingKey(f),f]));
-  const c=new Map((Array.isArray(current)?current:[]).filter(Boolean).map(f=>[auditFindingKey(f),f]));
+  const valid=a=>Array.isArray(a)?a.filter(f=>f&&typeof f==='object'&&!Array.isArray(f)):[];
+  const p=new Map(valid(previous).map(f=>[auditFindingKey(f),f]));
+  const c=new Map(valid(current).map(f=>[auditFindingKey(f),f]));
   return {resolved:[...p.values()].filter(f=>!c.has(auditFindingKey(f))),persistent:[...c.values()].filter(f=>p.has(auditFindingKey(f))),newFindings:[...c.values()].filter(f=>!p.has(auditFindingKey(f)))};
 }
 function auditRenderEnhancements(report){
