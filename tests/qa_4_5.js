@@ -15,7 +15,7 @@ const base={executionStatus:'completed'};
 let r=patchFn({...base,source:'<a href="/page" target="_blank">Open</a>'});
 assert.equal(r.count,1,'adds rel protection to target blank link');
 assert.match(r.source,/rel="noopener noreferrer"/,'writes noopener and noreferrer');
-assert.match(r.source,/<a href="\/page" target="_blank">/,'original opening tag is retained except protection');
+assert.match(r.source,/<a href="\/page" target="_blank" rel="noopener noreferrer">/,'preserves the original link and adds protection');
 r=patchFn({...base,source:'<a target="_blank" rel="external noreferrer" href="/x">X</a>'});
 assert.equal(r.count,1,'augments existing rel');
 assert.match(r.source,/rel="external noreferrer noopener"/,'preserves existing rel tokens and adds noopener');
