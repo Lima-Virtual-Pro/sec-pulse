@@ -1,0 +1,37 @@
+name: SecPulse QA
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  static-and-unit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Extract inline JavaScript
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import os, re
+          html = open('index.html', encoding='utf-8').read()
+          for match in re.finditer(r'<script\\b([^>]*)>([\\s\\S]*?)</script>', html, re.I):
+              attrs, code = match.group(1), match.group(2)
+              if not re.search(r'\\bsrc\\s*=', attrs, re.I) and code.strip():
+                  path = os.path.join(os.environ['RUNNER_TEMP'], 'secpulse-inline.js')
+                  open(path, 'w', encoding='utf-8').write(code)
+                  print('Extracted inline script:', len(code), 'characters')
+                  break
+          else:
+              raise SystemExit('No inline JavaScript block found')
+          PY
+      - name: JavaScript syntax check
+        run: node --check "$RUNNER_TEMP/secpulse-inline.js"
+      - name: Safe remediation and malformed-input unit tests
+        run: node tests/qa_4_5.js index.html
