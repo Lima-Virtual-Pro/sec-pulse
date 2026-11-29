@@ -4,6 +4,10 @@ const vm=require('node:vm');
 const assert=require('node:assert/strict');
 const path=process.argv[2]||'index.html';
 const html=fs.readFileSync(path,'utf8');
+assert.match(html,/version:\s*'4\.5\.0'/,'release version must be 4.5.0');
+assert.match(html,/id="audit-remediation-panel"/,'Correction Lab UI must exist');
+assert.match(html,/report\.findings=Array\.isArray\(report\.findings\)/,'audit findings must be normalized defensively');
+assert.doesNotMatch(html,/register\(['"]sw\.js['"]\)/,'do not register a missing service worker');
 function extractFunction(name){
   const re=new RegExp('function '+name+'\\s*\\([^)]*\\)\\s*\\{[\\s\\S]*?\\n\\}');
   const m=html.match(re);
