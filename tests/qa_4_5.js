@@ -4,7 +4,7 @@ const vm=require('node:vm');
 const assert=require('node:assert/strict');
 const path=process.argv[2]||'index.html';
 const html=fs.readFileSync(path,'utf8');
-assert.match(html,/version:\s*'4\\.5\\.1'/,'release version must be 4.5.1');
+assert.match(html,/version:\s*'4\.5\.1'/,'release version must be 4.5.1');
 assert.match(html,/id="audit-remediation-panel"/,'Correction Lab UI must exist');
 assert.match(html,/report\.findings=Array\.isArray\(report\.findings\)/,'audit findings must be normalized defensively');
 assert.doesNotMatch(html,/register\(['"]sw\.js['"]\)/,'do not register a missing service worker');
