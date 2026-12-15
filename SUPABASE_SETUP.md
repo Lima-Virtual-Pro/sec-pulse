@@ -1,4 +1,4 @@
-# SecPulse Studio — Integração Supabase
+# SecPulse Studio 4.5.1 — Integração Supabase
 
 ## O que foi implementado
 
