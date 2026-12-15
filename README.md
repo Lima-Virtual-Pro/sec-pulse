@@ -1,1 +1,22 @@
+# SecPulse Studio
 
+Plataforma local-first de apoio à análise estática HTML, inventário, priorização de riscos, gestão de correções e documentação de evidências.
+
+## Início rápido
+1. Publique ou sirva os arquivos deste repositório por HTTPS.
+2. Abra `index.html`.
+3. Comece pelo Scanner SecPulse e use apenas ativos próprios ou formalmente autorizados.
+4. Consulte `CORRECTION_LAB_4.5.1.md` para o fluxo de correção assistida.
+5. Consulte `SUPABASE_SETUP.md` antes de configurar sincronização remota.
+
+## Componentes
+- `index.html`: aplicação principal.
+- `supabase-integration.js`: autenticação e sincronização manual opcionais.
+- `lab.html` e `pagina-exposicao.html`: laboratório didático com cenário sintético.
+- `tests/qa_4_5.js`: testes automatizados de lógica e entradas defensivas.
+- `.github/workflows/qa.yml`: workflow de sintaxe e testes.
+
+## Segurança e limitações
+O Scanner é estático e parcial. O score é heurístico. O Correction Lab automatiza apenas a proteção de links `target="_blank"` reconhecidos pelo padrão documentado. Workspaces e papéis locais não são autorização de servidor. Não inclua chaves secretas no frontend. Não trate hash SHA-256 como assinatura digital.
+
+Consulte `RELEASE_4.5.1_QA.md` para escopo, testes e pendências de homologação.
