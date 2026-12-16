@@ -2,6 +2,9 @@
 
 Plataforma local-first de apoio à análise estática HTML, inventário, priorização de riscos, gestão de correções e documentação de evidências.
 
+## Navegação e módulos
+A navegação interna é centralizada no despachante `go(page)`. Cada botão `data-page` e atalho `data-go` aponta para uma seção `#page-*` validada. O fragmento da URL mantém o módulo selecionado; destinos inválidos não escondem a página atual.
+
 ## Início rápido
 1. Publique ou sirva os arquivos deste repositório por HTTPS.
 2. Abra `index.html`.
