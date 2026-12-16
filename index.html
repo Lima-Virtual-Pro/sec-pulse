@@ -727,11 +727,15 @@ function go(page, options={}) {
 $$('nav button[data-page]').forEach(button => {
   button.addEventListener('click', () => go(button.dataset.page));
 });
-document.addEventListener('click', event => {
-  const control = event.target.closest('[data-go]');
-  if (!control) return;
-  event.preventDefault();
-  go(control.dataset.go);
+// Atalhos da visão geral: ligação direta para não depender apenas de delegação.
+$('[data-go]').forEach(control => {
+  if (control.tagName === 'BUTTON') control.type = 'button';
+  control.addEventListener('click', event => {
+    event.preventDefault();
+    event.stopPropagation();
+    const destination = control.getAttribute('data-go');
+    if (!go(destination)) return;
+  });
 });
 window.addEventListener('hashchange', () => {
   const page = decodeURIComponent(location.hash.slice(1));
