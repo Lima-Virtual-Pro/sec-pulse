@@ -56,7 +56,7 @@ nav button.active{background:#17314c;color:var(--text);border-color:#2b4b6b}
 nav button[aria-current="page"]{box-shadow:inset 3px 0 0 var(--accent)}
 nav .nav-label{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:#5b7697;padding:14px 12px 6px;font-weight:700}
 main{padding:24px;min-width:0;max-width:1500px;width:100%;margin:0 auto}
-.page{display:none;animation:fade .2s ease}
+.page{display:none;animation:fade .2s ease;scroll-margin-top:calc(84px + env(safe-area-inset-top, 0px))}
 .page.active{display:block}
 @keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 .hero{padding:22px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(120deg,#132b45,#101b2d);margin-bottom:20px}
@@ -705,14 +705,23 @@ function go(page, options={}) {
   if (target === 'home') renderInsights();
   if (target === 'workspace') renderWorkspaces();
 
-  if (options.focus !== false) {
-    const heading = section.querySelector('h1,h2,[tabindex="-1"]');
-    if (heading) {
-      if (!heading.hasAttribute('tabindex')) heading.setAttribute('tabindex','-1');
-      heading.focus({preventScroll:true});
-    }
-  }
-  window.scrollTo({top:0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // Aguarda o browser aplicar display:block à seção antes de calcular sua posição.
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      const heading = section.querySelector('h1,h2,[tabindex="-1"]');
+      if (options.focus !== false && heading) {
+        if (!heading.hasAttribute('tabindex')) heading.setAttribute('tabindex','-1');
+        heading.focus({preventScroll:true});
+      }
+      // Vai ao conteúdo selecionado, não ao topo da página.
+      section.scrollIntoView({
+        behavior: reduceMotion ? 'auto' : 'smooth',
+        block: 'start',
+        inline: 'nearest'
+      });
+    });
+  });
   return true;
 }
 $$('nav button[data-page]').forEach(button => {
