@@ -32,7 +32,6 @@ button{width:100%;border:1px solid #d5dce5;border-radius:12px;background:#fff;co
     <span class="eyebrow">● AUTENTICAÇÃO GOOGLE</span>
     <h1 id="title">Bem-vindo ao SecPulse</h1>
     <p>Entre com sua conta Google para acessar sua sessão e sincronizar seus workspaces com segurança.</p>
-    <div class="status" id="key-state" role="status">Verificando configuração segura deste navegador…</div>
     <button id="google-login" type="button"><span class="google-g" aria-hidden="true">G</span><span>Continuar com Google</span></button>
     <button id="google-logout" type="button" hidden style="background:#2a1420;color:#ffc0cc;border-color:#7e3045">Sair da conta</button>
     <div id="status" class="status" role="status" aria-live="polite">A URL do projeto SecPulse já está configurada. Informe ou confirme a chave pública para continuar.</div>
@@ -48,22 +47,17 @@ button{width:100%;border:1px solid #d5dce5;border-radius:12px;background:#fff;co
   const CONFIG_KEY="secpulse.supabase.config.v1";
   const PROJECT_URL="https://xacuawtdrdqjoyxmkykg.supabase.co";
   const DEFAULT_PUBLIC_KEY="sb_publishable_G_jbQLjCpqVYxSGT4LC7bw_9YBmjZWI";
-  const keyState=document.getElementById("key-state");
   const button=document.getElementById("google-login");
   const status=document.getElementById("status");
   function say(message,kind){status.textContent=message;status.className="status"+(kind?" "+kind:"");}
   let saved={};
   try{saved=JSON.parse(localStorage.getItem(CONFIG_KEY)||"{}");}catch(e){}
   const savedKey=String(saved.key||DEFAULT_PUBLIC_KEY).trim();
-  if(savedKey){
-    keyState.textContent="Configuração Supabase pronta. Não é necessário configurar a chave neste navegador.";
-    keyState.className="status success";
-    say("Supabase configurado. Toque em Continuar com Google.");
-  }else{
-    keyState.textContent="Configuração Supabase indisponível. Verifique a conexão e recarregue a página.";
-    keyState.className="status error";
+  if(!savedKey || savedKey.length < 20){
     button.disabled=true;
-    say("Configuração Supabase ausente neste navegador.","error");
+    say("Configuração de acesso indisponível. Atualize a página ou contate o suporte.","error");
+  } else {
+    say("Pronto para iniciar o acesso com Google.");
   }
   const logoutButton=document.getElementById("google-logout");
   if(savedKey && window.supabase && window.supabase.createClient){
