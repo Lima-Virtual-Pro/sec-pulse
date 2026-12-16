@@ -49,7 +49,8 @@ button{width:100%;border:1px solid #d5dce5;border-radius:12px;background:#fff;co
   const DEFAULT_PUBLIC_KEY="sb_publishable_G_jbQLjCpqVYxSGT4LC7bw_9YBmjZWI";
   const button=document.getElementById("google-login");
   const status=document.getElementById("status");
-  function say(message,kind){status.textContent=message;status.className="status"+(kind?" "+kind:"");}
+  status.hidden=true;
+  function say(message,kind){status.hidden=false;status.textContent=message;status.className="status"+(kind?" "+kind:"");}
   let saved={};
   try{saved=JSON.parse(localStorage.getItem(CONFIG_KEY)||"{}");}catch(e){}
   const savedKey=String(saved.key||DEFAULT_PUBLIC_KEY).trim();
@@ -57,12 +58,12 @@ button{width:100%;border:1px solid #d5dce5;border-radius:12px;background:#fff;co
     button.disabled=true;
     say("Configuração de acesso indisponível. Atualize a página ou contate o suporte.","error");
   } else {
-    say("Pronto para iniciar o acesso com Google.");
+    status.hidden=true;
   }
   const logoutButton=document.getElementById("google-logout");
   if(savedKey && window.supabase && window.supabase.createClient){
     try{
-      const existing=window.supabase.createClient(PROJECT_URL,savedKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+      const existing=window.supabase.createClient(PROJECT_URL,savedKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:"pkce",storageKey:"sb-xacuawtdrdqjoyxmkykg-auth-token"}});
       existing.auth.getSession().then(({data,error})=>{
         if(error)throw error;
         const user=data&&data.session&&data.session.user;
