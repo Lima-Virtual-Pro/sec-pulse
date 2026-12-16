@@ -18,7 +18,12 @@
   const readConfig = () => {
     try {
       const saved = JSON.parse(localStorage.getItem(CONFIG_KEY) || "{}");
-      return { url: String(saved.url || DEFAULT_URL).trim().replace(/\/+$/, ""), key: String(saved.key || DEFAULT_PUBLIC_KEY).trim() };
+      const savedUrl = String(saved.url || DEFAULT_URL).trim().replace(/\/+$/, "");
+      const migrated = savedUrl === "https://xinhgatxufnrxdtpeziy.supabase.co";
+      return {
+        url: migrated ? DEFAULT_URL : savedUrl,
+        key: migrated ? DEFAULT_PUBLIC_KEY : String(saved.key || DEFAULT_PUBLIC_KEY).trim()
+      };
     } catch (_) {
       return { url: DEFAULT_URL, key: "" };
     }
