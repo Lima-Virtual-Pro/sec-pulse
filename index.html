@@ -190,6 +190,7 @@ details[open] summary{margin-bottom:8px}
     <span class="pill green" id="pill-status" title="Armazenamento local + webhook">● local-first</span>
     <span class="pill" id="auth-status" role="status" aria-live="polite">○ não conectado</span>
     <a class="module-link" id="google-entry" href="login.html" aria-label="Abrir tela de entrada com Google">Entrar com Google</a>
+    <button class="danger" id="auth-signout-header" type="button" hidden>Sair da conta</button>
     <button id="btn-backup" title="Exportar backup JSON (Ctrl+B)">Backup</button>
   </div>
 </header>
@@ -671,7 +672,7 @@ async function fireWebhook(event, payload){
 }
 
 // Navegação centralizada: todo controle interno utiliza o mesmo despachante.
-const PAGE_IDS = new Set($('.page').map(section => section.id.replace(/^page-/,'')));
+const PAGE_IDS = new Set($$('.page').map(section => section.id.replace(/^page-/,'')));
 let activePage = 'home';
 function go(page, options={}) {
   const target = String(page || '').trim();
@@ -683,14 +684,14 @@ function go(page, options={}) {
   const section = document.getElementById('page-' + target);
   if (!section) return false;
 
-  $('.page').forEach(el => {
+  $$('.page').forEach(el => {
     const selected = el === section;
     el.classList.toggle('active', selected);
     el.setAttribute('aria-hidden', selected ? 'false' : 'true');
     if ('inert' in el) el.inert = !selected;
   });
 
-  $('nav button[data-page]').forEach(button => {
+  $$('nav button[data-page]').forEach(button => {
     const selected = button.dataset.page === target;
     button.classList.toggle('active', selected);
     if (selected) button.setAttribute('aria-current','page');
@@ -714,7 +715,7 @@ function go(page, options={}) {
   window.scrollTo({top:0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
   return true;
 }
-$('nav button[data-page]').forEach(button => {
+$$('nav button[data-page]').forEach(button => {
   button.addEventListener('click', () => go(button.dataset.page));
 });
 document.addEventListener('click', event => {
