@@ -124,6 +124,15 @@ details[open] summary{margin-bottom:8px}
   main{padding:16px}.formgrid{grid-template-columns:1fr}.wide{grid-column:auto}
 }
 @media(max-width:560px){
+  /* Evita colunas mínimas de 300px causarem overflow em celulares estreitos. */
+  .grid-2{grid-template-columns:minmax(0,1fr);min-width:0}
+  .grid,.formgrid{grid-template-columns:minmax(0,1fr);min-width:0}
+  .row.auto{flex-wrap:wrap;min-width:0}
+  .row.auto h3{flex:1 1 100%;min-width:0;overflow-wrap:anywhere}
+  .item,.card,.page,main{min-width:0;max-width:100%}
+  .checkline{min-width:0;overflow-wrap:anywhere}
+  .checkline span{min-width:0;overflow-wrap:anywhere}
+
   /* 4.5.2: navegação móvel em duas colunas, sem corte lateral. */
   .layout{display:block;min-width:0}
   nav{display:flex;flex-wrap:wrap;overflow:visible;position:relative;top:auto;scroll-snap-type:none;gap:6px;padding:10px;border-right:0;border-bottom:1px solid var(--line)}
@@ -348,8 +357,16 @@ details[open] summary{margin-bottom:8px}
     <div class="item" style="margin-top:12px">
       <div class="row auto" style="justify-content:space-between"><h3>Checklist manual — alinhamento orientativo OWASP ASVS</h3><button id="audit-checklist-save">Salvar checklist</button></div>
       <p class="small muted">Itens de apoio, não uma declaração de conformidade ASVS. Marque somente após verificação manual documentada.</p>
-      <div id="audit-asvs-checklist" class="stack"></div>
-<label class="checkline"><input type="checkbox" data-asvs="auth"><span>Autenticação e recuperação de conta revisadas manualmente</span></label><label class="checkline"><input type="checkbox" data-asvs="access"><span>Autorização e controle de acesso por função/objeto verificados</span></label><label class="checkline"><input type="checkbox" data-asvs="input"><span>Validação de entrada e codificação de saída verificadas</span></label><label class="checkline"><input type="checkbox" data-asvs="csp"><span>CSP e políticas de navegador revisadas no ambiente publicado</span></label><label class="checkline"><input type="checkbox" data-asvs="deps"><span>Dependências, versões e advisories de segurança verificados</span></label><label class="checkline"><input type="checkbox" data-asvs="secrets"><span>Segredos removidos do cliente e rotacionados quando expostos</span></label><label class="checkline"><input type="checkbox" data-asvs="transport"><span>HTTPS e cabeçalhos de segurança verificados no servidor</span></label><label class="checkline"><input type="checkbox" data-asvs="privacy"><span>Logs, dados pessoais, retenção e exposição de erros revisados</span></label>
+      <div id="audit-asvs-checklist" class="stack">
+        <label class="checkline"><input type="checkbox" data-asvs="auth"><span>Autenticação e recuperação de conta revisadas manualmente</span></label>
+        <label class="checkline"><input type="checkbox" data-asvs="access"><span>Autorização e controle de acesso por função/objeto verificados</span></label>
+        <label class="checkline"><input type="checkbox" data-asvs="input"><span>Validação de entrada e codificação de saída verificadas</span></label>
+        <label class="checkline"><input type="checkbox" data-asvs="csp"><span>CSP e políticas de navegador revisadas no ambiente publicado</span></label>
+        <label class="checkline"><input type="checkbox" data-asvs="deps"><span>Dependências, versões e advisories de segurança verificados</span></label>
+        <label class="checkline"><input type="checkbox" data-asvs="secrets"><span>Segredos removidos do cliente e rotacionados quando expostos</span></label>
+        <label class="checkline"><input type="checkbox" data-asvs="transport"><span>HTTPS e cabeçalhos de segurança verificados no servidor</span></label>
+        <label class="checkline"><input type="checkbox" data-asvs="privacy"><span>Logs, dados pessoais, retenção e exposição de erros revisados</span></label>
+      </div>
       <div id="audit-checklist-status" class="small muted"></div>
     </div>
     <div class="item" style="margin-top:12px">
