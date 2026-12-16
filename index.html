@@ -670,14 +670,65 @@ async function fireWebhook(event, payload){
   catch(e){ console.warn('Webhook não enviado',e); }
 }
 
-function go(page){
-  $$('.page').forEach(x=>x.classList.toggle('active', x.id==='page-'+page));
-  $$('nav button[data-page]').forEach(b=>{ const on = b.dataset.page===page; b.classList.toggle('active', on); if(on) b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current'); });
-  window.scrollTo({top:0, behavior:'smooth'});
-  if(page==='home') renderInsights(); if(page==='workspace') renderWorkspaces();
+// Navegação centralizada: todo controle interno utiliza o mesmo despachante.
+const PAGE_IDS = new Set($('.page').map(section => section.id.replace(/^page-/,'')));
+let activePage = 'home';
+function go(page, options={}) {
+  const target = String(page || '').trim();
+  if (!PAGE_IDS.has(target)) {
+    console.error('[SecPulse] Destino de navegação inexistente:', target);
+    toast('Não foi possível abrir este módulo. Destino não encontrado: ' + (target || '(vazio)'), 'err');
+    return false;
+  }
+  const section = document.getElementById('page-' + target);
+  if (!section) return false;
+
+  $('.page').forEach(el => {
+    const selected = el === section;
+    el.classList.toggle('active', selected);
+    el.setAttribute('aria-hidden', selected ? 'false' : 'true');
+    if ('inert' in el) el.inert = !selected;
+  });
+
+  $('nav button[data-page]').forEach(button => {
+    const selected = button.dataset.page === target;
+    button.classList.toggle('active', selected);
+    if (selected) button.setAttribute('aria-current','page');
+    else button.removeAttribute('aria-current');
+  });
+
+  activePage = target;
+  if (options.updateHash !== false) {
+    try { history.replaceState(null, '', '#' + encodeURIComponent(target)); } catch (_) {}
+  }
+  if (target === 'home') renderInsights();
+  if (target === 'workspace') renderWorkspaces();
+
+  if (options.focus !== false) {
+    const heading = section.querySelector('h1,h2,[tabindex="-1"]');
+    if (heading) {
+      if (!heading.hasAttribute('tabindex')) heading.setAttribute('tabindex','-1');
+      heading.focus({preventScroll:true});
+    }
+  }
+  window.scrollTo({top:0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
+  return true;
 }
-$$('nav button[data-page]').forEach(b=>b.addEventListener('click', ()=>go(b.dataset.page)));
-document.addEventListener('click', e=>{ const t = e.target.closest('[data-go]'); if(t){ e.preventDefault(); go(t.dataset.go); } });
+$('nav button[data-page]').forEach(button => {
+  button.addEventListener('click', () => go(button.dataset.page));
+});
+document.addEventListener('click', event => {
+  const control = event.target.closest('[data-go]');
+  if (!control) return;
+  event.preventDefault();
+  go(control.dataset.go);
+});
+window.addEventListener('hashchange', () => {
+  const page = decodeURIComponent(location.hash.slice(1));
+  if (page && page !== activePage) go(page, {updateHash:false, focus:false});
+});
+const initialPage = decodeURIComponent(location.hash.slice(1));
+go(PAGE_IDS.has(initialPage) ? initialPage : 'home', {updateHash:false, focus:false});
 
 const SEV = { 'Crítica': 10, 'Alta': 7, 'Média': 4, 'Baixa': 1 };
 const SLA_DAYS = { 'Crítica': 7, 'Alta': 30, 'Média': 90, 'Baixa': 180 };
