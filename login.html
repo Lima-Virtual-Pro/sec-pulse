@@ -75,16 +75,12 @@ button{width:100%;border:1px solid #d5dce5;border-radius:12px;background:#fff;co
         if(user){
           say("Sessão Google ativa: "+(user.email||user.id)+". Você já está conectado.","success");
           logoutButton.hidden=false;
-          button.innerHTML="<span>Abrir SecPulse Studio</span>";
-          button.onclick=()=>{window.location.href="index.html";};
           logoutButton.onclick=async()=>{
             logoutButton.disabled=true;
             try{
               const result=await existing.auth.signOut();
               if(result.error)throw result.error;
               logoutButton.hidden=true;
-              button.innerHTML='<span class="google-g" aria-hidden="true">G</span><span>Continuar com Google</span>';
-              button.onclick=null;
               say("Sessão encerrada neste navegador. Você pode entrar novamente quando desejar.","success");
             }catch(err){say("Não foi possível encerrar a sessão: "+(err.message||String(err)),"error");}
             finally{logoutButton.disabled=false;}
