@@ -728,7 +728,7 @@ $$('nav button[data-page]').forEach(button => {
   button.addEventListener('click', () => go(button.dataset.page));
 });
 // Atalhos da visão geral: ligação direta para não depender apenas de delegação.
-$('[data-go]').forEach(control => {
+$$('[data-go]').forEach(control => {
   if (control.tagName === 'BUTTON') control.type = 'button';
   control.addEventListener('click', event => {
     event.preventDefault();
