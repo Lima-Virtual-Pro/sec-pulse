@@ -73,7 +73,7 @@
         authSubscription = null;
       }
       client = window.supabase.createClient(cfg.url, cfg.key, {
-        auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+        auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: "pkce", storageKey: "sb-xacuawtdrdqjoyxmkykg-auth-token" }
       });
       clientConfig = fingerprint;
       const authState = client.auth.onAuthStateChange((_event, session) => {
@@ -303,8 +303,17 @@
   fillConfig();
   const cfg = readConfig();
   if (cfg.key) {
-    getClient(cfg).then((sb) => sb.auth.getSession()).then((r) => {
-      if (r && r.data) renderSession(r.data.session);
-    }).catch(() => {});
+    getClient(cfg).then(async (sb) => {
+      // Aguarda o processamento do callback OAuth/PKCE antes de atualizar o indicador.
+      const result = await sb.auth.getSession();
+      if (result.error) throw result.error;
+      renderSession(result.data.session);
+      if (!result.data.session && (location.search.includes("error=") || location.hash.includes("error="))) {
+        const params = new URLSearchParams(location.search || location.hash.replace(/^#/, ""));
+        setStatus("O Google retornou um erro de autenticação: " + (params.get("error_description") || params.get("error") || "retorno OAuth inválido"), "danger");
+      }
+    }).catch((err) => {
+      setStatus("Não foi possível recuperar a sessão Google neste navegador: " + (err.message || String(err)), "danger");
+    });
   }
 })();
