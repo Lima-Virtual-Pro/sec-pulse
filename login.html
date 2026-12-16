@@ -34,6 +34,7 @@ button{width:100%;border:1px solid #d5dce5;border-radius:12px;background:#fff;co
     <p>Entre com sua conta Google para acessar sua sessão e sincronizar seus workspaces com segurança.</p>
     <div class="status" id="key-state" role="status">Verificando configuração segura deste navegador…</div>
     <button id="google-login" type="button"><span class="google-g" aria-hidden="true">G</span><span>Continuar com Google</span></button>
+    <button id="google-logout" type="button" hidden style="background:#2a1420;color:#ffc0cc;border-color:#7e3045">Sair da conta</button>
     <div id="status" class="status" role="status" aria-live="polite">A URL do projeto SecPulse já está configurada. Informe ou confirme a chave pública para continuar.</div>
     <div class="note">A chave pública é usada no navegador. Nunca informe aqui o Client Secret do Google, uma chave service_role ou qualquer credencial administrativa.</div>
     <div class="divider"></div>
@@ -64,15 +65,29 @@ button{width:100%;border:1px solid #d5dce5;border-radius:12px;background:#fff;co
     button.disabled=true;
     say("Configuração Supabase ausente neste navegador.","error");
   }
+  const logoutButton=document.getElementById("google-logout");
   if(savedKey && window.supabase && window.supabase.createClient){
     try{
       const existing=window.supabase.createClient(PROJECT_URL,savedKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
       existing.auth.getSession().then(({data,error})=>{
         if(error)throw error;
         const user=data&&data.session&&data.session.user;
-        if(user)say("Sessão Google ativa: "+(user.email||user.id)+". Você já está conectado.","success");
-      }).catch(()=>{});
-    }catch(e){}
+        if(user){
+          say("Sessão Google ativa: "+(user.email||user.id)+". Você já está conectado.","success");
+          logoutButton.hidden=false;
+          logoutButton.onclick=async()=>{
+            logoutButton.disabled=true;
+            try{
+              const result=await existing.auth.signOut();
+              if(result.error)throw result.error;
+              logoutButton.hidden=true;
+              say("Sessão encerrada neste navegador. Você pode entrar novamente quando desejar.","success");
+            }catch(err){say("Não foi possível encerrar a sessão: "+(err.message||String(err)),"error");}
+            finally{logoutButton.disabled=false;}
+          };
+        }
+      }).catch(err=>say("Falha ao verificar sessão: "+(err.message||String(err)),"error"));
+    }catch(e){say("Falha ao inicializar autenticação: "+(e.message||String(e)),"error");}
   }
   button.addEventListener("click",async function(){
     const key=savedKey;

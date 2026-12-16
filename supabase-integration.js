@@ -90,6 +90,8 @@
       authBadge.title = signedIn ? "Sessão Supabase/Google ativa neste navegador" : "Nenhuma sessão autenticada detectada";
     }
     if (loginLink) loginLink.textContent = signedIn ? "Conta Google" : "Entrar com Google";
+    const headerLogout = document.getElementById("auth-signout-header");
+    if (headerLogout) headerLogout.hidden = !signedIn;
     if (signedIn) {
       setStatus("Autenticado como " + (session.user.email || session.user.id) + ". A sincronização é manual.", "ok");
     } else {
@@ -285,6 +287,8 @@
   $sb("sb-save-config").addEventListener("click", testConnection);
   $sb("sb-send-link").addEventListener("click", sendLoginLink);
   $sb("sb-signout").addEventListener("click", signOut);
+  const headerLogout = document.getElementById("auth-signout-header");
+  if (headerLogout) headerLogout.addEventListener("click", signOut);
   $sb("sb-sync-current").addEventListener("click", syncWorkspaces);
   $sb("sb-confirm-sync").addEventListener("change", async () => {
     const sessionResult = client ? await client.auth.getSession().catch(() => null) : null;
