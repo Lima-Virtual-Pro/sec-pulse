@@ -73,7 +73,7 @@
         authSubscription = null;
       }
       client = window.supabase.createClient(cfg.url, cfg.key, {
-        auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: "pkce", storageKey: "sb-xacuawtdrdqjoyxmkykg-auth-token" }
+        auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: "implicit", storageKey: "sb-xacuawtdrdqjoyxmkykg-auth-token" }
       });
       clientConfig = fingerprint;
       const authState = client.auth.onAuthStateChange((_event, session) => {
