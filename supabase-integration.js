@@ -304,9 +304,28 @@
   const cfg = readConfig();
   if (cfg.key) {
     getClient(cfg).then(async (sb) => {
-      // Aguarda o processamento do callback OAuth/PKCE antes de atualizar o indicador.
-      const result = await sb.auth.getSession();
+      // Primeiro, permite ao SDK concluir o processamento automático do retorno OAuth.
+      let result = await sb.auth.getSession();
       if (result.error) throw result.error;
+
+      // Fallback explícito para retornos Implicit que ainda tragam tokens no fragmento.
+      // Os tokens nunca são exibidos, registrados ou enviados a outro serviço.
+      if (!result.data.session && location.hash) {
+        const params = new URLSearchParams(location.hash.replace(/^#/, ""));
+        const accessToken = params.get("access_token");
+        const refreshToken = params.get("refresh_token");
+        if (accessToken && refreshToken && (params.get("token_type") || "").toLowerCase() === "bearer") {
+          const restored = await sb.auth.setSession({
+            access_token: accessToken,
+            refresh_token: refreshToken
+          });
+          if (restored.error) throw restored.error;
+          result = { data: { session: restored.data.session }, error: null };
+          // Remove credenciais da barra de endereço após persistir a sessão.
+          history.replaceState(null, document.title, location.pathname + location.search);
+        }
+      }
+
       renderSession(result.data.session);
       if (!result.data.session && (location.search.includes("error=") || location.hash.includes("error="))) {
         const params = new URLSearchParams(location.search || location.hash.replace(/^#/, ""));
