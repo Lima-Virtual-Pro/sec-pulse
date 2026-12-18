@@ -63,7 +63,7 @@ button{width:100%;border:1px solid #d5dce5;border-radius:12px;background:#fff;co
   const logoutButton=document.getElementById("google-logout");
   if(savedKey && window.supabase && window.supabase.createClient){
     try{
-      const existing=window.supabase.createClient(PROJECT_URL,savedKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:"implicit",storageKey:"sb-xacuawtdrdqjoyxmkykg-auth-token"}});
+      const existing=window.supabase.createClient(PROJECT_URL,savedKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:"pkce",storageKey:"sb-xacuawtdrdqjoyxmkykg-auth-token"}});
       existing.auth.getSession().then(({data,error})=>{
         if(error)throw error;
         const user=data&&data.session&&data.session.user;
