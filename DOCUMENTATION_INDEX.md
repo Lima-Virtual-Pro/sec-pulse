@@ -1,4 +1,4 @@
-# Documentação SecPulse Studio 4.5.4
+# Documentação SecPulse Studio 4.5.5
 
 Documentação oficial e materiais operacionais do SecPulse Studio.
 
@@ -10,7 +10,7 @@ Documentação oficial e materiais operacionais do SecPulse Studio.
 ## Documentação técnica e segurança
 - [Documentação completa do software](docs/SECPULSE_SOFTWARE_DOCUMENTATION_4.5.4.md)
 - [Segurança, privacidade e operação](docs/SECURITY_OPERATIONS_4.5.4.md)
-- [Análise da versão publicada 4.5.4](docs/PUBLICATION_AUDIT_4.5.4_2026-12-19.md)
+- [Análise da baseline publicada 4.5.4; candidata 4.5.5](docs/PUBLICATION_AUDIT_4.5.4_2026-12-19.md)
 - [Configuração Supabase](SUPABASE_SETUP.md)
 - [Guia Correction Lab](CORRECTION_LAB_4.5.2.md)
 - [Qualidade da auditoria 4.5.4](AUDIT_QUALITY_4.5.4.md)
