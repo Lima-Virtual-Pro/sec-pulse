@@ -35,8 +35,7 @@ Checklist:
 7. Não registrar tokens ou credenciais nos relatórios.
 
 Redirects documentados:
-- `https://lima-virtual-pro.github.io/sec-pulse/`
-- `https://lima-virtual-pro.github.io/sec-pulse/index.html`
+- `https://secpulse.limavirtual.com.br/`
 
 MFA permanece desativado por decisão do responsável do projeto. Alterações globais de Auth exigem avaliação do impacto nas demais aplicações que utilizam o mesmo projeto Supabase.
 
