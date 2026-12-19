@@ -19,7 +19,7 @@ assert.match(login, /secpulse\.supabase\.config\.v2/);
 assert.match(auth, /secpulse\.supabase\.config\.v2/);
 assert.match(html, /Perfil local: /);
 
-assert.match(html, /version: '4\.5\.4'/);
+assert.match(html, /version: '4.5.5'/);
 assert.match(html, /audit-trace\.3/);
 assert.match(html, /add\('Informativa','CSP não encontrada no HTML'/);
 assert.match(html, /Índice de triagem:/);
