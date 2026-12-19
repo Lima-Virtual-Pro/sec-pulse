@@ -171,8 +171,7 @@ A publicação é realizada pelo GitHub Pages do repositório. O workflow `SecPu
 8. Revise os dados locais e marque a confirmação antes de sincronizar.
 
 Redirects documentados:
-- `https://lima-virtual-pro.github.io/sec-pulse/`
-- `https://lima-virtual-pro.github.io/sec-pulse/index.html`
+- `https://secpulse.limavirtual.com.br/`
 
 Não altere configurações globais de autenticação sem avaliar o impacto em outras aplicações que compartilham o projeto Supabase. MFA permanece desativado conforme decisão do responsável pelo projeto.
 
