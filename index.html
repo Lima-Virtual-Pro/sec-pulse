@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#08111f">
-<meta name="description" content="SecPulse Studio 4.5.3 — plataforma modular de segurança, risco e conformidade.">
+<meta name="description" content="SecPulse Studio 4.5.4 — plataforma modular de segurança, risco e conformidade.">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 96'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2322d3ee'/%3E%3Cstop offset='1' stop-color='%230e7490'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='96' height='96' rx='22' fill='%2308111f'/%3E%3Cg transform='translate(12,10)' fill='none' stroke='url(%23g)' stroke-width='5' stroke-linejoin='round'%3E%3Cpath d='M36 4 C36 4 60 13 68 18 C68 44 61 62 36 74 C11 62 4 44 4 18 C12 13 36 4 36 4 Z'/%3E%3C/g%3E%3Cpath d='M28 50 L38 50 L41 43 L46 58 L51 50 L70 50' fill='none' stroke='%236ef0c0' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-<title>SecPulse Studio 4.5.3</title>
+<title>SecPulse Studio 4.5.4</title>
 <style>
 :root{
   color-scheme:dark;
@@ -602,7 +602,7 @@ details[open] summary{margin-bottom:8px}
 
 <script>
 "use strict";
-const APP = { schema: 4, key: 'secpulse.studio.v4', demoKey: 'secpulse.studio.v4.demo', retentionKey: 'secpulse.studio.v4.retention', webhookKey: 'secpulse.studio.v4.webhook', version: '4.5.3' };
+const APP = { schema: 4, key: 'secpulse.studio.v4', demoKey: 'secpulse.studio.v4.demo', retentionKey: 'secpulse.studio.v4.retention', webhookKey: 'secpulse.studio.v4.webhook', version: '4.5.4' };
 const $ = (s, el=document) => el.querySelector(s);
 const $$ = (s, el=document) => [...el.querySelectorAll(s)];
 const esc = (s='') => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -900,20 +900,20 @@ $('#btn-scan-domain').onclick = async () => {
       { h: 'referrer-policy', name: 'Referrer Policy' }
     ];
     
-    let html = `<div class="notice ok">Resposta HTTP obtida (${res.status}); apenas cabeçalhos expostos ao navegador podem ser lidos</div><div class="grid">`;
+    let html = `<div class="notice info">Resposta HTTP obtida (${res.status}); a consulta confirma conectividade, não a ausência de cabeçalhos que o navegador não expõe.</div><div class="grid">`;
     
     checks.forEach(c => {
       const val = headers.get(c.h);
       if (val) {
         html += `<div class="card"><small>${c.name}</small><div class="pill green">Configurado</div><p class="small" style="margin-top:8px">${val}</p></div>`;
       } else {
-        html += `<div class="card"><small>${c.name}</small><div class="pill red">Ausente</div><p class="small" style="margin-top:8px">Não visível na resposta acessível ao navegador. Pode estar ausente ou não exposto por CORS</p></div>`;
+        html += `<div class="card"><small>${c.name}</small><div class="pill amber">Não verificável</div><p class="small" style="margin-top:8px">O cabeçalho não está visível para JavaScript. Isso não comprova ausência no servidor; a política CORS pode impedir sua leitura.</p></div>`;
       }
     });
     
     html += `</div>`;
     $('#scanner-result').innerHTML = html;
-    toast('Análise concluída com sucesso.', 'ok');
+    toast('Consulta concluída; cabeçalhos não expostos permanecem não verificáveis.', 'ok');
     
   } catch (e) {
     $('#scanner-result').innerHTML = `
@@ -962,7 +962,7 @@ function auditSuggestedFix(title){
   return fixes[title]||'Revise o trecho evidenciado, confirme se o risco é aplicável ao contexto e implemente uma mitigação específica. Reexecute a inspeção e valide a correção em ambiente de teste.';
 }
 function auditAdd(list, source, severity, title, detail, evidence, confidence='Média'){
-  list.push({severity,title,detail,correction:auditSuggestedFix(title),evidence:String(evidence||'').slice(0,180),line:auditLine(source,String(evidence||'')),confidence});
+  list.push({severity,title,detail,correction:auditSuggestedFix(title),evidence:String(evidence||'').slice(0,180),line:auditLine(source,String(evidence||'')),confidence,status:'needs-review',evidenceType:'static-source'});
 }
 async function readAuditFile(file){
   if(file && typeof file.text==='function') return file.text();
@@ -997,7 +997,7 @@ function auditHtmlSource(source=''){
   if(inlineCount)add('Média','Manipuladores JavaScript inline','Foram encontrados '+inlineCount+' atributos de evento inline. A contagem foi agrupada; presença não confirma XSS explorável.',inlineSamples.join('; '));
   const scripts=[...doc.querySelectorAll('script:not([src])')].map(s=>s.textContent||'');
   if(scripts.some(s=>s.trim()))add('Informativa','JavaScript inline encontrado','Scripts inline foram identificados. A presença isolada não comprova vulnerabilidade.','<script> bloco(s) inline','Alta');
-  if(!doc.querySelector('meta[http-equiv="Content-Security-Policy" i]'))add('Média','CSP não encontrada no HTML','Não foi identificada CSP em meta. Pode estar configurada no cabeçalho HTTP; confirme no site publicado.','Content-Security-Policy ausente');
+  if(!doc.querySelector('meta[http-equiv="Content-Security-Policy" i]'))add('Informativa','CSP não encontrada no HTML','Não foi identificada CSP em meta. Isso não comprova ausência da política: ela pode ser entregue por cabeçalho HTTP. Verifique a resposta publicada por método externo autorizado.','Content-Security-Policy ausente','Alta');
   const patterns=[
     {name:'Possível token GitHub',re:/\b(?:ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9_]{30,}\b/g},
     {name:'Possível chave AWS',re:/\bAKIA[0-9A-Z]{16}\b/g},
@@ -1184,7 +1184,7 @@ $('#audit-html-print').onclick=()=>{
 // --- MELHORIAS PROFISSIONAIS DE AUDITORIA ---
 const AUDIT_HISTORY_KEY='secpulse.audit.html.history.v1';
 const AUDIT_CHECKLIST_KEY='secpulse.audit.html.asvs.v1';
-const AUDIT_ENGINE_VERSION=APP.version+'-audit-trace.2';
+const AUDIT_ENGINE_VERSION=APP.version+'-audit-trace.3';
 const auditRiskWeights={'Crítica':30,'Alta':18,'Média':9,'Baixa':4,'Informativa':0};
 function auditRiskScore(findings){
   const unique=new Map();(Array.isArray(findings)?findings:[]).filter(f=>f&&typeof f==='object'&&!Array.isArray(f)).forEach(f=>{const k=String(f.title||'')+'|'+String(f.severity||'');unique.set(k,Math.max(unique.get(k)||0,auditRiskWeights[f.severity]||0));});
@@ -1263,7 +1263,7 @@ function auditRenderEnhancements(report){
   report.level=String(report.level||auditLevel(report.findings));
   const score=auditRiskScore(report.findings);report.score=score;
   const scoreClass=score>=75?'danger':score>=45?'amber':'ok';
-  $('#audit-score-result').innerHTML='<div class="item"><div class="row auto"><span class="pill '+scoreClass+'">Risco estimado: '+score+'/100</span><span class="pill">'+esc(report.level)+'</span><span class="pill">'+report.findings.length+' achados</span></div><p class="small muted" style="margin-top:8px">Score heurístico por categorias únicas (Crítica 30, Alta 18, Média 9, Baixa 4; Informativa 0), limitado a 100. Repetições do mesmo tipo não aumentam a pontuação. Não é probabilidade de comprometimento nem modelo validado.</p></div>';
+  $('#audit-score-result').innerHTML='<div class="item"><div class="row auto"><span class="pill '+scoreClass+'">Índice de triagem: '+score+'/100</span><span class="pill">'+esc(report.level)+'</span><span class="pill">'+report.findings.length+' achados</span></div><p class="small muted" style="margin-top:8px">Indicador heurístico para priorizar revisão do HTML: Crítica 30, Alta 18, Média 9, Baixa 4; Informativa 0. Repetições do mesmo tipo não aumentam a pontuação. Não representa probabilidade de exploração, conformidade ou segurança global. Achados exigem validação contextual; itens informativos não elevam o índice.</p></div>';
   const deps=new Map();
   const source=report.source||'';
   const re=/<(?:script|link)\b[^>]*(?:src|href)\s*=\s*["']([^"']+)["'][^>]*>/gi;let m;
@@ -1296,9 +1296,9 @@ $('#audit-headers-run').onclick=async()=>{
   try{
     const response=await fetch(url.href,{method:'GET',mode:'cors',credentials:'omit',cache:'no-store',redirect:'follow'});
     const names=['content-security-policy','strict-transport-security','x-content-type-options','referrer-policy','permissions-policy','x-frame-options'];
-    const rows=names.map(n=>{const v=response.headers.get(n);return '<div class="item"><strong>'+esc(n)+'</strong><small>'+esc(v||'Ausente ou não exposto via CORS')+'</small></div>';}).join('');
-    const missing=names.filter(n=>!response.headers.get(n));
-    box.innerHTML='<div class="notice '+(missing.length?'info':'ok')+'">Resposta HTTP '+response.status+'. A leitura depende de CORS; cabeçalhos ausentes ou não expostos devem ser confirmados com curl/DevTools ou pelo administrador do servidor.</div>'+rows+'<div class="notice">O navegador valida TLS durante a conexão; esta ferramenta não emite um relatório de certificado, cadeia ou configuração TLS. HSTS deve ser avaliado somente após confirmar HTTPS estável.</div>';
+    const exposed=names.filter(n=>response.headers.get(n));
+    const rows=names.map(n=>{const v=response.headers.get(n);return '<div class="item"><strong>'+esc(n)+'</strong><div class="pill '+(v?'green':'amber')+'">'+(v?'Presente (exposto)':'Não verificável pelo navegador')+'</div><small>'+esc(v||'O cabeçalho não foi exposto à leitura JavaScript. Isso não comprova ausência no servidor; CORS pode ocultá-lo.')+'</small></div>';}).join('');
+    box.innerHTML='<div class="notice info">Resposta HTTP '+response.status+'. Cabeçalhos confirmados como expostos: '+exposed.length+'/'+names.length+'. Valores legíveis são evidência de presença; valores não legíveis ficam como “Não verificável”, nunca como “Ausente”.</div>'+rows+'<div class="notice">O navegador valida TLS durante a conexão; esta ferramenta não emite relatório de certificado, cadeia ou configuração TLS. Para confirmar ausência, consulte cabeçalhos no servidor, proxy/CDN ou use um verificador externo autorizado.</div>';
     log('Verificação de cabeçalhos: '+url.hostname,'scanner');
   }catch(err){box.innerHTML='<div class="notice">Não foi possível ler a resposta: provável bloqueio CORS, rede ou política do destino. Não foi possível concluir se os cabeçalhos estão ausentes. Use DevTools ou curl em ambiente autorizado.</div>'; }
 };
