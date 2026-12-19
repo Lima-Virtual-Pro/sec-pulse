@@ -877,7 +877,7 @@ $('#btn-scan-secrets').onclick = () => {
     toast('Análise concluída: limpo.', 'ok');
   } else {
     $('#scanner-result').innerHTML = `<div class="notice danger">Atenção: ${results.length} possível(is) segredo(s) encontrado(s)!</div>` + 
-      results.map(r => `<div class="item"><strong>${r.type}</strong><div class="sig-box">${r.value.substring(0, 10)}... (mascarado)</div></div>`).join('');
+      results.map(r => `<div class="item"><strong>${r.type}</strong><div class="sig-box">${esc(r.value.substring(0, 10))}... (mascarado)</div></div>`).join('');
     toast('Análise concluída: risco encontrado.', 'err');
   }
 };
@@ -905,7 +905,7 @@ $('#btn-scan-domain').onclick = async () => {
     checks.forEach(c => {
       const val = headers.get(c.h);
       if (val) {
-        html += `<div class="card"><small>${c.name}</small><div class="pill green">Configurado</div><p class="small" style="margin-top:8px">${val}</p></div>`;
+        html += `<div class="card"><small>${c.name}</small><div class="pill green">Configurado</div><p class="small" style="margin-top:8px">${esc(val)}</p></div>`;
       } else {
         html += `<div class="card"><small>${c.name}</small><div class="pill amber">Não verificável</div><p class="small" style="margin-top:8px">O cabeçalho não está visível para JavaScript. Isso não comprova ausência no servidor; a política CORS pode impedir sua leitura.</p></div>`;
       }
