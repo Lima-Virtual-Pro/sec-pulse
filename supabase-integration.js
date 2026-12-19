@@ -165,24 +165,59 @@
   function severity(priority) {
     return ({ "Crítica": "critical", "Alta": "high", "Média": "medium", "Baixa": "low" })[priority] || "info";
   }
+  let syncInProgress = false;
+  async function workspaceFingerprint(workspace) {
+    const snapshot = {
+      id: workspace.id,
+      name: workspace.name || "",
+      role: workspace.role || "",
+      tasks: workspace.tasks || [],
+      evidence: workspace.evidence || [],
+      snapshots: workspace.snaps || [],
+      acceptances: workspace.acceptances || []
+    };
+    const bytes = new TextEncoder().encode(JSON.stringify(snapshot));
+    const digest = await crypto.subtle.digest("SHA-256", bytes);
+    return Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, "0")).join("");
+  }
   async function syncWorkspaces() {
-    const cfg = readConfig();
+    if (syncInProgress) return;
     if (!$sb("sb-confirm-sync").checked) {
       setStatus("Marque a confirmação de envio dos dados antes de sincronizar.", "danger");
       return;
     }
-    if (!window.confirm("Enviar uma cópia dos dados locais de " + state.workspaces.length + " workspace(s) para a conta Supabase autenticada? Esta ação inclui registros de aceite e possíveis dados pessoais.")) return;
+    syncInProgress = true;
     const button = $sb("sb-sync-current");
     button.disabled = true;
+    const confirmed = window.confirm("Enviar uma cópia dos dados locais dos workspaces ainda não sincronizados para a conta Supabase autenticada? O sistema ignorará automaticamente conteúdos idênticos já concluídos. O envio inclui possíveis nomes, e-mails e registros de aceite.");
+    if (!confirmed) {
+      syncInProgress = false;
+      button.disabled = false;
+      return;
+    }
     button.textContent = "Sincronizando…";
     try {
-      const sb = await getClient(cfg);
+      const sb = await getClient(readConfig());
       const userResult = await sb.auth.getUser();
       if (userResult.error) throw userResult.error;
       const user = userResult.data.user;
-      if (!user) throw new Error("Sessão não autenticada. Envie e abra primeiro o link de acesso.");
+      if (!user) throw new Error("Sessão não autenticada. Entre com Google antes de sincronizar.");
       let completed = 0;
+      let skipped = 0;
       for (const workspace of state.workspaces) {
+        const fingerprint = await workspaceFingerprint(workspace);
+        const existingResult = await sb.from("secpulse_scans")
+          .select("id")
+          .eq("user_id", user.id)
+          .eq("scan_type", "workspace_sync")
+          .eq("status", "completed")
+          .contains("metadata", { workspace_id: workspace.id, sync_fingerprint: fingerprint })
+          .limit(1);
+        if (existingResult.error) throw existingResult.error;
+        if (existingResult.data && existingResult.data.length) {
+          skipped++;
+          continue;
+        }
         const startedAt = new Date().toISOString();
         const scanResult = await sb.from("secpulse_scans").insert({
           user_id: user.id,
@@ -195,6 +230,7 @@
             app: "SecPulse Studio",
             app_version: APP.version,
             workspace_id: workspace.id,
+            sync_fingerprint: fingerprint,
             task_count: (workspace.tasks || []).length,
             evidence_count: (workspace.evidence || []).length,
             snapshot_count: (workspace.snaps || []).length,
@@ -259,7 +295,8 @@
               tasks: tasks.length,
               evidence: (workspace.evidence || []).length,
               acceptances: (workspace.acceptances || []).length,
-              report: "json_backup"
+              report: "json_backup",
+              sync_fingerprint: fingerprint
             }
           });
           if (auditResult.error) throw auditResult.error;
@@ -273,16 +310,25 @@
           await sb.from("secpulse_scans").update({
             status: "failed",
             completed_at: new Date().toISOString(),
-            metadata: { app: "SecPulse Studio", workspace_id: workspace.id, error: String(workspaceError.message || workspaceError).slice(0, 500) }
+            metadata: {
+              app: "SecPulse Studio",
+              workspace_id: workspace.id,
+              sync_fingerprint: fingerprint,
+              error: String(workspaceError.message || workspaceError).slice(0, 500)
+            }
           }).eq("id", scanId).eq("user_id", user.id);
           throw new Error("Workspace \"" + (workspace.name || "") + "\": " + (workspaceError.message || String(workspaceError)));
         }
       }
-      setStatus("Sincronização concluída: " + completed + " workspace(s) enviados. Confira os registros no banco e nos relatórios.", "ok");
-      if (typeof log === "function") log("Sincronização Supabase concluída (" + completed + " workspace(s))", "sync");
+      const summary = completed
+        ? "Sincronização concluída: " + completed + " workspace(s) novo(s) enviados" + (skipped ? "; " + skipped + " sem alterações ignorado(s)." : ".")
+        : "Nenhum envio necessário: os " + skipped + " workspace(s) já estavam sincronizados e sem alterações.";
+      setStatus(summary, "ok");
+      if (typeof log === "function") log("Sincronização Supabase: " + completed + " novo(s), " + skipped + " ignorado(s)", "sync");
     } catch (err) {
-      setStatus("Sincronização interrompida: " + (err.message || String(err)) + ". Se já havia iniciado, pode existir uma cópia parcial; verifique o banco antes de repetir.", "danger");
+      setStatus("Sincronização interrompida: " + (err.message || String(err)) + ". Verifique o histórico antes de tentar novamente.", "danger");
     } finally {
+      syncInProgress = false;
       button.textContent = "Sincronizar workspaces";
       const sessionResult = client ? await client.auth.getSession().catch(() => null) : null;
       const session = sessionResult && sessionResult.data ? sessionResult.data.session : null;
