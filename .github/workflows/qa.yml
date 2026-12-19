@@ -21,13 +21,13 @@ jobs:
           node --input-type=module <<'NODE'
           import { readFileSync, writeFileSync } from 'node:fs';
           const html = readFileSync('index.html', 'utf8');
-          const scripts = [...html.matchAll(/<script(?:\\s[^>]*)?>([\\s\\S]*?)<\\/script>/gi)]
+          const scripts = [...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)]
             .map(match => match[1]).filter(code => code.trim());
           if (!scripts.length) throw new Error('No inline scripts found in index.html');
           scripts.forEach((code, index) => {
-            const path = `/tmp/secpulse-inline-${index}.js`;
+            const path = \`/tmp/secpulse-inline-\${index}.js\`;
             writeFileSync(path, code);
-            console.log(`Checking ${path}`);
+            console.log(\`Checking \${path}\`);
           });
           NODE
           for file in /tmp/secpulse-inline-*.js; do node --check "$file"; done
