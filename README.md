@@ -26,3 +26,9 @@ Consulte `RELEASE_4.5.2_QA.md` para escopo, testes e pendências de homologaçã
 
 ## Backend audit
 - `BACKEND_AUDIT_4.5.1.md`: findings, current access limitation, security risks, and remediation/homologation plan.
+
+## Documentação oficial 4.5.4
+
+- [Documentação completa do software](docs/SECPULSE_SOFTWARE_DOCUMENTATION_4.5.4.md)
+- [Segurança, privacidade e operação](docs/SECURITY_OPERATIONS_4.5.4.md)
+- [Índice da documentação](DOCUMENTATION_INDEX.md)
