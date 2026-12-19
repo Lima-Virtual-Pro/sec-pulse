@@ -19,8 +19,8 @@ assert.match(login, /secpulse\.supabase\.config\.v2/);
 assert.match(auth, /secpulse\.supabase\.config\.v2/);
 assert.match(html, /Perfil local: /);
 
-assert.match(html, /version: '4\\.5\\.4'/);
-assert.match(html, /audit-trace\\.3/);
+assert.match(html, /version: '4\.5\.4'/);
+assert.match(html, /audit-trace\.3/);
 assert.match(html, /CSP não encontrada no HTML','Informativa'/);
 assert.match(html, /Índice de triagem:/);
 assert.match(html, /Não verificável pelo navegador/);
