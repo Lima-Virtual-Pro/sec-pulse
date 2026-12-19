@@ -11,7 +11,7 @@ Procedimento de preparação, validação, publicação e rollback do SecPulse S
 - Autenticação/sincronização: `login.html`, `supabase-integration.js`
 - Laboratório: `lab.html`, `pagina-exposicao.html`
 - QA: `scripts/qa.mjs`, `.github/workflows/qa.yml`
-- Hospedagem: GitHub Pages.
+- Hospedagem: GitHub Pages com domínio personalizado `https://secpulse.limavirtual.com.br/`.
 
 ## 3. Pré-implantação
 1. Confirmar branch e commit de origem.
@@ -36,6 +36,8 @@ Etapas atualmente definidas:
 O workflow é estático/regressivo. Não executa browser automation, DAST, teste físico mobile, nem teste de login real.
 
 ## 5. Publicação GitHub Pages
+URL canônica: `https://secpulse.limavirtual.com.br/`. O arquivo `CNAME` deve conter `secpulse.limavirtual.com.br`. O fluxo Google OAuth deve usar esse domínio como `redirectTo`; no Supabase, configurar Site URL e Redirect URLs para o mesmo endereço. O callback do provedor Google permanece `https://xacuawtdrdqjoyxmkykg.supabase.co/auth/v1/callback`.
+
 O repositório deve estar configurado para servir o conteúdo correto por GitHub Pages. A configuração de Pages e o deployment efetivo devem ser conferidos na área Settings → Pages e em Actions/Deployments do GitHub.
 
 Checklist pós-publicação:
