@@ -9,7 +9,7 @@ A navegação interna é centralizada no despachante `go(page)`. Cada botão `da
 1. Publique ou sirva os arquivos deste repositório por HTTPS.
 2. Abra `index.html`.
 3. Comece pelo Scanner SecPulse e use apenas ativos próprios ou formalmente autorizados.
-4. Consulte `CORRECTION_LAB_4.5.2.md` para o fluxo de correção assistida.
+4. Consulte o [guia Correction Lab](CORRECTION_LAB_4.5.2.md) como referência histórica do fluxo de correção assistida.
 5. Consulte `SUPABASE_SETUP.md` antes de configurar sincronização remota.
 
 ## Componentes
@@ -22,7 +22,7 @@ A navegação interna é centralizada no despachante `go(page)`. Cada botão `da
 ## Segurança e limitações
 O Scanner é estático e parcial. O score é heurístico. O Correction Lab automatiza apenas a proteção de links `target="_blank"` reconhecidos pelo padrão documentado. Workspaces e papéis locais não são autorização de servidor. Não inclua chaves secretas no frontend. Não trate hash SHA-256 como assinatura digital.
 
-Consulte `RELEASE_4.5.2_QA.md` para escopo, testes e pendências de homologação.
+Consulte a [documentação oficial 4.5.4](DOCUMENTATION_INDEX.md) para escopo, operação, segurança e critérios de publicação.
 
 ## Backend audit
 - `BACKEND_AUDIT_4.5.1.md`: findings, current access limitation, security risks, and remediation/homologation plan.
