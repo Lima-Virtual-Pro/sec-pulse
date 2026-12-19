@@ -93,7 +93,7 @@ button{width:100%;border:1px solid #d5dce5;border-radius:12px;background:#fff;co
     try{
       localStorage.setItem(CONFIG_KEY,JSON.stringify({url:PROJECT_URL,key:key}));
       const client=window.supabase.createClient(PROJECT_URL,key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:"pkce",storageKey:"sb-xacuawtdrdqjoyxmkykg-auth-token"}});
-      const result=await client.auth.signInWithOAuth({provider:"google",options:{redirectTo:window.location.origin+"/sec-pulse/index.html"}});
+      const result=await client.auth.signInWithOAuth({provider:"google",options:{redirectTo:"https://secpulse.limavirtual.com.br/"}});
       if(result.error)throw result.error;
     }catch(error){say("Não foi possível iniciar o login: "+(error.message||String(error)),"error");button.disabled=false;}
   });
