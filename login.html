@@ -34,7 +34,7 @@ button{width:100%;border:1px solid #d5dce5;border-radius:12px;background:#fff;co
     <p>Entre com sua conta Google para acessar sua sessão e sincronizar seus workspaces com segurança.</p>
     <button id="google-login" type="button"><span class="google-g" aria-hidden="true">G</span><span>Continuar com Google</span></button>
     <button id="google-logout" type="button" hidden style="background:#2a1420;color:#ffc0cc;border-color:#7e3045">Sair da conta</button>
-    <div id="status" class="status" role="status" aria-live="polite">A URL do projeto SecPulse já está configurada. Informe ou confirme a chave pública para continuar.</div>
+    <div id="status" class="status" role="status" aria-live="polite">Configuração segura do projeto SecPulse carregada. Você pode entrar com sua conta Google.</div>
     <div class="note">A chave pública é usada no navegador. Nunca informe aqui o Client Secret do Google, uma chave service_role ou qualquer credencial administrativa.</div>
     <div class="divider"></div>
     <p class="note">Problemas para entrar? Confira se o provedor Google está habilitado no Supabase e se o endereço de retorno do SecPulse está autorizado.</p>
@@ -44,7 +44,7 @@ button{width:100%;border:1px solid #d5dce5;border-radius:12px;background:#fff;co
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2"></script>
 <script>
 (function(){
-  const CONFIG_KEY="secpulse.supabase.config.v1";
+  const CONFIG_KEY="secpulse.supabase.config.v2";
   const PROJECT_URL="https://xacuawtdrdqjoyxmkykg.supabase.co";
   const DEFAULT_PUBLIC_KEY="sb_publishable_G_jbQLjCpqVYxSGT4LC7bw_9YBmjZWI";
   const button=document.getElementById("google-login");
