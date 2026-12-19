@@ -1,6 +1,6 @@
 (function () {
   "use strict";
-  const CONFIG_KEY = "secpulse.supabase.config.v1";
+  const CONFIG_KEY = "secpulse.supabase.config.v2";
   const DEFAULT_URL = "https://xacuawtdrdqjoyxmkykg.supabase.co";
   const DEFAULT_PUBLIC_KEY = "sb_publishable_G_jbQLjCpqVYxSGT4LC7bw_9YBmjZWI";
   const SDK_URL = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2";
