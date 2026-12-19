@@ -85,6 +85,9 @@
   }
   function renderSession(session) {
     const signedIn = !!(session && session.user);
+    window.dispatchEvent(new CustomEvent("secpulse:auth-user-change", {
+      detail: { userId: signedIn ? session.user.id : null }
+    }));
     $sb("sb-signout").disabled = !signedIn;
     $sb("sb-sync-current").disabled = !signedIn || !$sb("sb-confirm-sync").checked;
     const authBadge = document.getElementById("auth-status");
