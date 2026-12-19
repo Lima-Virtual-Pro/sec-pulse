@@ -1,0 +1,36 @@
+name: SecPulse QA
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  static-qa:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validate JavaScript syntax
+        run: |
+          node --input-type=module <<'NODE'
+          import { readFileSync, writeFileSync } from 'node:fs';
+          const html = readFileSync('index.html', 'utf8');
+          const scripts = [...html.matchAll(/<script(?:\\s[^>]*)?>([\\s\\S]*?)<\\/script>/gi)]
+            .map(match => match[1]).filter(code => code.trim());
+          if (!scripts.length) throw new Error('No inline scripts found in index.html');
+          scripts.forEach((code, index) => {
+            const path = `/tmp/secpulse-inline-${index}.js`;
+            writeFileSync(path, code);
+            console.log(`Checking ${path}`);
+          });
+          NODE
+          for file in /tmp/secpulse-inline-*.js; do node --check "$file"; done
+          node --check supabase-integration.js
+      - name: Run SecPulse regression checks
+        run: node scripts/qa.mjs
