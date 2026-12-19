@@ -22,11 +22,11 @@ A navegação interna é centralizada no despachante `go(page)`. Cada botão `da
 ## Segurança e limitações
 O Scanner é estático e parcial. O score é heurístico. O Correction Lab automatiza apenas a proteção de links `target="_blank"` reconhecidos pelo padrão documentado. Workspaces e papéis locais não são autorização de servidor. Não inclua chaves secretas no frontend. Não trate hash SHA-256 como assinatura digital.
 
-Consulte a [documentação oficial 4.5.4](DOCUMENTATION_INDEX.md) para escopo, operação, segurança e critérios de publicação.
+Consulte a [documentação e auditoria da release 4.5.5](DOCUMENTATION_INDEX.md) para escopo, operação, segurança e critérios de publicação.
 
 ## Backend audit
 - `BACKEND_AUDIT_4.5.1.md`: findings, current access limitation, security risks, and remediation/homologation plan.
-## Documentação oficial 4.5.4
+## Documentação de referência e prontidão 4.5.5
 
 - [Manual do usuário](docs/USER_GUIDE_4.5.4.md)
 - [Manual do administrador](docs/ADMIN_GUIDE_4.5.4.md)
