@@ -109,3 +109,24 @@ O código-fonte versionado apresenta uma base funcional organizada e o workflow 
 - Homologação integral da versão publicada: **pendente**.
 
 Não se declara certificação de segurança, DAST, pentest ou homologação completa do conteúdo em produção.
+
+
+## 9. Registro complementar — correção do retorno OAuth (19/12/2026)
+
+### Ocorrência
+Após autenticação Google, o navegador retornava para o host legado `lima-virtual-pro.github.io`, terminando em erro 404 e exibindo um parâmetro/token na URL. O responsável confirmou posteriormente que o fluxo passou a funcionar após ajuste da configuração de URL no Supabase.
+
+### Evidências e validação
+- Código de `login.html` na branch `main`: `signInWithOAuth` define `redirectTo: https://secpulse.limavirtual.com.br/`.
+- O cliente Supabase usa PKCE, `detectSessionInUrl: true`, persistência de sessão e a mesma chave de armazenamento nas páginas de login e integração.
+- A configuração do Supabase foi ajustada pelo responsável; o login foi repetido e o responsável informou que o retorno passou a funcionar.
+- Classificação: **teste funcional OAuth aprovado por confirmação do responsável do projeto**. Não equivale a teste automatizado de navegador independente.
+- Não foram alteradas políticas RLS, MFA, grants ou configurações globais compartilhadas do projeto Supabase durante esta correção.
+
+### Resultado e escopo
+O incidente de redirecionamento OAuth fica **resolvido conforme teste informado**. A prontidão da autenticação Google fica aprovada no fluxo principal observado pelo responsável. Recomenda-se ainda confirmar persistência após refresh e logout/login em nova sessão, se esses passos não tiverem sido exercitados no mesmo teste.
+
+### Pendências gerais que permanecem
+Este registro não encerra os achados PUB-02 a PUB-06 nem comprova equivalência completa entre o commit e o conteúdo servido em produção. Permanecem necessários os testes de navegador, responsividade, validação de backup/restauração, resiliência da sincronização e verificação independente da publicação listados nas seções anteriores.
+
+**Conclusão atualizada:** correção do retorno Google OAuth — **aprovada no teste informado pelo responsável**; prontidão integral da release 4.5.4 — **condicional, não homologada integralmente** até fechamento das pendências técnicas e evidências de produção.
