@@ -636,9 +636,11 @@ async function auditSha256File(file,text){
 
 function blankWorkspace(name){ return { id: uid(), name: name||'Workspace padrão', role:'admin', createdAt: nowISO(), tasks:[], evidence:[], snaps:[], acceptances:[], logs:[] }; }
 function defaultState(){ const w = blankWorkspace(); return { schema: APP.schema, version: APP.version, activeWorkspace: w.id, workspaces:[w] }; }
-function loadState(){
+let activeStorageKey = APP.key;
+let activeStorageUserId = null;
+function loadStateFromKey(storageKey){
   try{
-    const raw=localStorage.getItem(APP.key);
+    const raw=localStorage.getItem(storageKey);
     if(!raw) return defaultState();
     const obj=JSON.parse(raw);
     if(!obj||typeof obj!=='object') return defaultState();
@@ -665,8 +667,42 @@ function migrate(obj){
   if(!obj.activeWorkspace||!workspaces.some(w=>w.id===obj.activeWorkspace))obj.activeWorkspace=workspaces[0].id;
   return obj;
 }
-let state = loadState();
-function save(){ try{ localStorage.setItem(APP.key, JSON.stringify(state)); }catch(e){ toast('Falha ao salvar','err'); } refresh(); }
+let state = loadStateFromKey(activeStorageKey);
+function save(){ try{ localStorage.setItem(activeStorageKey, JSON.stringify(state)); }catch(e){ toast('Falha ao salvar','err'); } refresh(); }
+function switchLocalIdentity(userId){
+  const nextUserId = userId || null;
+  if(nextUserId === activeStorageUserId) return;
+  try{ localStorage.setItem(activeStorageKey, JSON.stringify(state)); }catch(e){ toast('Não foi possível preservar os dados locais antes da troca de conta.','err'); return; }
+  activeStorageUserId = nextUserId;
+  activeStorageKey = nextUserId ? APP.key + '.user.' + nextUserId : APP.key;
+  const existing = localStorage.getItem(activeStorageKey);
+  if(existing){
+    state = loadStateFromKey(activeStorageKey);
+  } else if(nextUserId && localStorage.getItem(APP.key)){
+    const migrateLegacy = window.confirm('Esta conta Google ainda não possui workspaces próprios neste navegador. Deseja copiar os dados locais antigos para esta conta? Os dados originais serão preservados e não serão compartilhados com outras contas.');
+    if(migrateLegacy){
+      try{
+        const legacy = JSON.parse(localStorage.getItem(APP.key));
+        state = migrate(legacy);
+        localStorage.setItem(activeStorageKey, JSON.stringify(state));
+      }catch(error){
+        state = defaultState();
+        toast('Não foi possível migrar os dados antigos. O conteúdo original foi preservado.','err');
+      }
+    } else {
+      state = defaultState();
+      localStorage.setItem(activeStorageKey, JSON.stringify(state));
+    }
+  } else {
+    state = defaultState();
+    localStorage.setItem(activeStorageKey, JSON.stringify(state));
+  }
+  refresh();
+}
+window.addEventListener('secpulse:auth-user-change', event => {
+  const userId = event && event.detail ? event.detail.userId : null;
+  switchLocalIdentity(userId);
+});
 function ws(){ return state.workspaces.find(w=>w.id===state.activeWorkspace) || state.workspaces[0]; }
 function log(text, type){ const w = ws(); w.logs.unshift({ id: uid(), text, type: type||'info', at: nowISO() }); w.logs = w.logs.slice(0, 200); save(); }
 function role(){ return (ws() && ws().role) || 'admin'; }
