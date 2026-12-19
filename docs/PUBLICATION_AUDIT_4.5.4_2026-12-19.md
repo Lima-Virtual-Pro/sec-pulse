@@ -2,7 +2,8 @@
 
 **Data:** 19/12/2026  
 **Repositório:** `Lima-Virtual-Pro/sec-pulse`  
-**URL declarada:** https://lima-virtual-pro.github.io/sec-pulse/  
+**URL canônica definida:** https://secpulse.limavirtual.com.br/  
+**CNAME:** `secpulse.limavirtual.com.br`
 **Versão identificada no código-fonte:** 4.5.4
 
 ## 1. Parecer executivo
@@ -13,7 +14,11 @@ A análise do código-fonte do branch padrão identificou a aplicação 4.5.4 e 
 
 A tentativa de acessar diretamente a URL pública não retornou conteúdo verificável pelo canal automatizado utilizado. Portanto, não foi possível comparar o HTML servido com o arquivo versionado, confirmar o commit de Pages nem executar testes interativos no navegador. Esta limitação não prova indisponibilidade do site; significa apenas que a publicação não foi confirmada nesta auditoria.
 
-## 2. Escopo analisado
+## 2. Atualização do fluxo OAuth
+
+A análise posterior identificou que `login.html` montava o destino OAuth com a origem do navegador acrescida do caminho legado `/sec-pulse/index.html`. O código foi corrigido para usar `https://secpulse.limavirtual.com.br/`, e a orientação de Redirect URLs em `index.html` foi atualizada. A documentação Supabase também foi alinhada ao domínio canônico. A configuração efetiva no painel Supabase e o teste real do login no navegador continuam dependentes de validação operacional após o deployment.
+
+## 3. Escopo analisado
 - `index.html` (versão 4.5.4; 124.060 caracteres no conteúdo retornado).
 - `supabase-integration.js`.
 - `login.html`.
@@ -22,7 +27,7 @@ A tentativa de acessar diretamente a URL pública não retornou conteúdo verifi
 - `.github/workflows/qa.yml`.
 - Documentação e migration de privilégios mínimos.
 
-## 3. Itens positivos verificados
+## 4. Itens positivos verificados
 1. Versão 4.5.4 declarada no título, metadados e objeto de aplicação.
 2. Onze páginas/módulos identificados: visão geral, scanner, inventário, correções, conformidade, evidências, monitor de mudanças, playbooks, aceite, workspace e configurações.
 3. Navegação responsiva prevista por CSS, com regras específicas para telas estreitas.
@@ -33,7 +38,7 @@ A tentativa de acessar diretamente a URL pública não retornou conteúdo verifi
 8. Políticas RLS e grants mínimos das quatro tabelas Supabase foram verificados em auditoria de backend anterior.
 9. O teste funcional de duas contas independentes foi informado e aprovado pelo responsável do projeto.
 
-## 4. Achados e riscos
+## 5. Achados e riscos
 
 ### PUB-01 — Conteúdo servido em produção não comparado com o commit
 **Prioridade:** alta para a homologação da release  
@@ -71,7 +76,7 @@ A tentativa de acessar diretamente a URL pública não retornou conteúdo verifi
 **Impacto:** uma falha intermediária pode deixar registros parciais. Não presumir transação atômica ou rollback completo.  
 **Ação:** considerar operação transacional no backend, idempotência e reconciliação de falhas antes de ampliar o uso multiusuário/comercial.
 
-## 5. Limites do scanner
+## 6. Limites do scanner
 - A auditoria HTML é estática; não executa o conteúdo.
 - O índice de triagem é heurístico, não probabilidade de exploração.
 - A consulta HTTP do navegador depende de CORS e não confirma ausência de cabeçalhos ocultos.
@@ -79,7 +84,7 @@ A tentativa de acessar diretamente a URL pública não retornou conteúdo verifi
 - SHA-256 é hash de integridade, não assinatura digital.
 - O scanner não substitui DAST, pentest ou revisão de infraestrutura.
 
-## 6. Plano de validação em navegador
+## 7. Plano de validação em navegador
 Executar com dados sintéticos e registrar evidências:
 1. Confirmar versão 4.5.4 na URL publicada.
 2. Abrir todos os onze módulos e verificar ausência de erros de console.
@@ -93,7 +98,7 @@ Executar com dados sintéticos e registrar evidências:
 10. Sincronização: confirmar registros e tratar falha parcial.
 11. Confirmar deployment Pages do mesmo commit aprovado.
 
-## 7. Conclusão
+## 8. Conclusão
 O código-fonte versionado apresenta uma base funcional organizada e o workflow de QA do commit consultado está aprovado. Foram identificados dois pontos de interpolação de conteúdo em `innerHTML` que merecem correção preventiva e testes de regressão, além de melhorias de validação de backup e resiliência da sincronização.
 
 **Status final desta análise:**  
