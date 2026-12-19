@@ -6,7 +6,7 @@
 Este manual orienta o uso cotidiano do SecPulse Studio. A ferramenta organiza inspeções estáticas, tarefas, evidências, snapshots, playbooks, documentos e workspaces. Ela não substitui avaliação profissional, pentest ou autorização formal.
 
 ## 2. Acesso
-1. Abra https://lima-virtual-pro.github.io/sec-pulse/.
+1. Abra https://secpulse.limavirtual.com.br/.
 2. Confirme que está no ambiente e na versão esperados.
 3. Para uso local, abra a aplicação por servidor HTTP/HTTPS, não por `file://`.
 4. A autenticação Google é utilizada quando se deseja conectar a conta e sincronizar dados com Supabase. O uso local-first pode manter dados no navegador sem sincronização remota.

@@ -27,5 +27,7 @@ assert.match(html, /Não verificável pelo navegador/);
 assert.match(html, /não comprova ausência no servidor/);
 assert.match(html, /status:f.status\|\|'needs-review'/);
 assert.match(html, /Status da evidência/);
+assert.match(html, /esc\(r\.value\.substring\(0, 10\)\)/, 'secret scanner output must be HTML-escaped');
+assert.match(html, /esc\(val\)/, 'domain header values must be HTML-escaped');
 console.log('SecPulse QA estático: 21 verificações aprovadas.');
 
