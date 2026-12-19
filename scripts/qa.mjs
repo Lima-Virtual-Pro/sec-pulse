@@ -27,5 +27,5 @@ assert.match(html, /Não verificável pelo navegador/);
 assert.match(html, /não comprova ausência no servidor/);
 assert.match(html, /status:f.status\|\|'needs-review'/);
 assert.match(html, /Status da evidência/);
-console.log('SecPulse QA estático: 19 verificações aprovadas.');
+console.log('SecPulse QA estático: 21 verificações aprovadas.');
 
