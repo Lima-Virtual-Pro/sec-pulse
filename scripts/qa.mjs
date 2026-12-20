@@ -29,5 +29,14 @@ assert.match(html, /status:f.status\|\|'needs-review'/);
 assert.match(html, /Status da evidência/);
 assert.match(html, /esc\(r\.value\.substring\(0, 10\)\)/, 'secret scanner output must be HTML-escaped');
 assert.match(html, /esc\(val\)/, 'domain header values must be HTML-escaped');
-console.log('SecPulse QA estático: 21 verificações aprovadas.');
+assert.match(login, /redirectTo:\s*"https:\/\/secpulse\.limavirtual\.com\.br\//, 'Google OAuth must return to canonical SecPulse domain');
+assert.match(auth, /flowType:\s*"pkce"/, 'Supabase auth must use PKCE');
+assert.match(auth, /detectSessionInUrl:\s*true/, 'OAuth callback must be detected from URL');
+assert.match(auth, /persistSession:\s*true/, 'session persistence must remain enabled');
+assert.match(html, /Análise, gestão de riscos e apoio à segurança digital/, 'professional footer positioning must be present');
+assert.match(html, /contexto, o escopo e a criticidade do ambiente analisado/, 'footer must explain contextual interpretation');
+assert.doesNotMatch(html, /Não é certificação nem substitui avaliação especializada/, 'obsolete footer disclaimer must not return');
+assert.match(html, /esc\(r\.value\.substring\(0, 10\)\)/, 'secret scanner output must be escaped');
+assert.match(html, /esc\(val\)/, 'domain header values must be escaped');
+console.log('SecPulse QA automatizado: verificações de versão, isolamento local, OAuth/PKCE, sessão, rodapé e escape HTML aprovadas.');
 
